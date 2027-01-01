@@ -54,20 +54,20 @@ function accueilLigne() {
     `<p>Chacun sur son écran : ordinateur, téléphone ou tablette.</p>
      <p>L'un crée la partie et envoie le lien ou le code à l'autre.</p>
      <form id="formCode"><label for="code">Tu as reçu un code ?</label>
-     <div><input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234"><button>Rejoindre</button></div></form>
+     <div><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AB23"><button>Rejoindre</button></div></form>
      <p id="infoLigne" aria-live="polite"></p>`,
     [["Créer une partie", creer], annuler]
   );
   $("formCode").onsubmit = (e) => {
     e.preventDefault();
     const code = $("code").value.trim().toUpperCase();
-    if (/^[A-Z2-9]{6}$/.test(code)) rejoindre(code);
-    else infoLigne("Un code fait 6 lettres ou chiffres.");
+    if (/^[A-Z2-9]{4}$/.test(code)) rejoindre(code);
+    else infoLigne("Un code fait 4 lettres ou chiffres.");
   };
 }
 
 function creer() {
-  const code = hasardTexte(6);
+  const code = hasardTexte(4);
   const lien = `${ADRESSE}#ami=${code}`;
   const boutons = [annuler];
   boutons.unshift(["Copier le lien", async (b) => {
@@ -173,7 +173,7 @@ function ouvrirLigne() {
 }
 
 function suivreLien() {
-  const code = /^#ami=([A-Z2-9]{6})$/i.exec(location.hash)?.[1].toUpperCase();
+  const code = /^#ami=([A-Z2-9]{4})$/i.exec(location.hash)?.[1].toUpperCase();
   if (!code) return;
   history.replaceState(null, "", location.pathname + location.search);
   if (!$("ligne").open) $("ligne").showModal();

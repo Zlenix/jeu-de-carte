@@ -3,16 +3,16 @@
 
 // coups : l'attaque du perso { numéro du dé: dégâts }. Le dé décide qui attaque, du perso ou de l'arme ; si les deux touchent, on choisit.
 const PERSOS = [
-  { id: "mage", nom: "Mage", pv: 17, coups: { 1: 5, 6: 6 }, pouvoir: "Pioche 2 cartes et garde celle qu'il veut." },
-  { id: "necromancien", nom: "Nécromancien", pv: 15, coups: { 3: 5, 4: 6 }, pouvoir: "Peut reprendre une des 2 dernières cartes de la défausse au lieu de piocher (sauf les objets)." },
+  { id: "mage", nom: "Mage", pv: 15, coups: { 1: 5, 6: 6 }, pouvoir: "Pioche 2 cartes et garde celle qu'il veut." },
+  { id: "necromancien", nom: "Nécromancien", pv: 12, coups: { 3: 5, 4: 5 }, pouvoir: "Au lieu de piocher, peut reprendre la dernière carte de la défausse. Une armure revient avec 2 PV. Pas les objets." },
   { id: "alchimiste", nom: "Alchimiste", pv: 20, coups: { 2: 6, 5: 6 }, pouvoir: "S'il jette sa carte, il en pioche une deuxième." },
-  { id: "marchande", nom: "Marchande", pv: 13, coups: { 3: 5, 6: 6 }, pouvoir: "Pioche 2 fois par tour et peut garder les deux cartes." },
-  { id: "voleur", nom: "Voleur", pv: 22, coups: { 2: 5, 4: 5, 6: 5 }, pouvoir: "S'il touche avec un chiffre pair, il peut échanger son arme avec celle d'en face." },
-  { id: "chevalier", nom: "Chevalier", pv: 21, coups: { 3: 4, 4: 5, 5: 5 }, pouvoir: "1 fois par partie : son armure casse ? Il en enfile une de la défausse." },
-  { id: "paysan", nom: "Paysan", pv: 19, coups: { 4: 6, 6: 7 }, pouvoir: "Quand il rate, il pioche une carte pour se consoler." },
+  { id: "marchande", nom: "Marchande", pv: 13, coups: { 3: 4, 6: 5 }, pouvoir: "Pioche 2 fois par tour et peut garder les deux cartes." },
+  { id: "voleur", nom: "Voleur", pv: 24, coups: { 2: 5, 4: 5, 6: 5 }, pouvoir: "S'il touche avec un chiffre pair, il peut échanger son arme avec celle d'en face." },
+  { id: "chevalier", nom: "Chevalier", pv: 21, coups: { 3: 5, 4: 5, 5: 5 }, pouvoir: "1 fois par partie : son armure casse ? Il en enfile une de la défausse." },
+  { id: "paysan", nom: "Paysan", pv: 20, coups: { 4: 6, 6: 7 }, pouvoir: "Quand il rate, il pioche une carte pour se consoler." },
   { id: "bouffon", nom: "Bouffon", pv: 22, coups: { 1: 8, 4: 5 }, pouvoir: "S'il fait un 1, l'arme adverse part à la défausse." },
-  { id: "barbare", nom: "Barbare", pv: 22, coups: { 5: 6, 6: 8 }, pouvoir: "Jeter une carte l'énerve : +1 dégât ce tour-ci." },
-  { id: "nain", nom: "Nain", pv: 23, coups: { 1: 4, 2: 5, 3: 5 }, pouvoir: "Recycle : chaque carte jetée répare son armure de 3 PV." },
+  { id: "barbare", nom: "Barbare", pv: 24, coups: { 5: 6, 6: 8 }, pouvoir: "Jeter une carte l'énerve : +1 dégât ce tour-ci." },
+  { id: "nain", nom: "Nain", pv: 24, coups: { 1: 4, 2: 5, 3: 5 }, pouvoir: "Recycle : chaque carte jetée répare son armure de 3 PV." },
   { id: "barde", nom: "Barde", pv: 21, coups: { 1: 3, 2: 3, 3: 3, 4: 3, 5: 4, 6: 4 }, pouvoir: "Chaque carte jetée lui rend 1 PV." },
 ];
 
@@ -145,7 +145,10 @@ function nouvellePartie() {
   const pioche = [...persos];
   for (const [type, liste] of [["arme", ARMES], ["armure", ARMURES], ["main", MAINS], ["objet", OBJETS]])
     for (const c of liste) for (let i = 0; i < c.copies; i++) pioche.push({ ...c, type });
-  return { joueurs, pioche: melanger(pioche), defausse: [] };
+  const partie = { joueurs, pioche: melanger(pioche), defausse: [] };
+  // Chacun commence avec un personnage et une armure pris au hasard.
+  for (const j of joueurs) equiper(partie, j, partie.pioche.splice(partie.pioche.findIndex((c) => c.type === "armure"), 1)[0]);
+  return partie;
 }
 
 function piocher(partie) {
@@ -407,13 +410,18 @@ async function jouerTour(partie, i, ctl) {
   if (choque) await ctl.dire(`⚡ ${t(i, "Tu es choqué : tu ne pioches", "Le bot est choqué : il ne pioche")} pas !`);
   else await ctl.pretAPiocher(i);
   const pouvoir = j.perso.id;
+  const reprenable = (c) => c.type !== "objet";
   let aFouille = false;
-  if (!choque && pouvoir === "necromancien" && partie.defausse.some((c) => c.type !== "objet")) {
-    const tas = partie.defausse.filter((c) => c.type !== "objet").slice(-2);
-    const c = await ctl.choisir(i, tas, { refus: "Piocher plutôt", titre: "Reprendre une carte de la défausse ?", seuil: 3 });
+  if (!choque && pouvoir === "necromancien" && partie.defausse.some(reprenable)) {
+    const tas = partie.defausse.filter(reprenable).slice(-1);
+    const c = await ctl.choisir(i, tas, { refus: "Piocher plutôt", titre: "Reprendre cette carte de la défausse ?", seuil: 3 });
     if (c >= 0) {
       partie.defausse.splice(partie.defausse.lastIndexOf(tas[c]), 1);
-      await prendre(i, tas[c]);
+      if (tas[c].type === "armure") {
+        equiper(partie, j, tas[c]);
+        j.pvArmure = 2; // entière, il la remettrait sans fin
+        await ctl.dire(`${t(i, "Tu déterres", "Le bot déterre")} : ${tas[c].nom}, toute rouillée (2 PV).`);
+      } else await prendre(i, tas[c]);
       aFouille = true;
     }
   }
