@@ -4,13 +4,13 @@ const carteDe = (liste, id, type) => htmlCarte({ ...liste.find((c) => c.id === i
 const PAGES = [
   {
     titre: "Jeu de carte : essai",
-    html: () => `<div class="vitrine">${dessin("barbare")}${dessin("bombe")}${dessin("mage")}</div>
-      <p>La version simplifiée : ton personnage attaque, ton arme le renforce. Plus d'argent, plus de secondes mains !</p>`,
+    html: () => `<div class="vitrine">${dessin("epee")}${dessin("bombe")}${dessin("plaques")}</div>
+      <p>La version simplifiée : une arme, une armure, des objets. Pas de personnage, pas d'argent, pas de secondes mains !</p>`,
   },
   {
     titre: "Le but",
-    html: () => `<div class="vitrine">${carteDe(PERSOS, "chevalier", "perso")}</div>
-      <p>Tu as un <strong>personnage</strong> avec des points de vie (PV). Le bot aussi.</p>
+    html: () => `<div class="vitrine">${dessin("coeur")}</div>
+      <p>Tu as <strong>${PV_MAX} points de vie</strong> (PV). Le bot aussi.</p>
       <p>Fais tomber les PV du bot à <strong>0</strong> avant qu'il fasse pareil avec les tiens !</p>`,
   },
   {
@@ -23,19 +23,19 @@ const PAGES = [
   },
   {
     titre: "Le dé décide si tu touches",
-    html: () => `<div class="vitrine">${carteDe(PERSOS, "chevalier", "perso")}</div>
+    html: () => `<div class="vitrine">${carteDe(ARMES, "lance", "arme")}</div>
       <p>Numéro <strong class="vert">vert</strong> : tu touches. Le chiffre en dessous, ce sont les dégâts.</p>
       <p>Essaie ! Imagine que le dé fait :</p>
       <div class="essai">${[1, 2, 3, 4, 5, 6].map((n) => `<button class="secondaire" data-de="${n}">${n}</button>`).join("")}</div>
       <p id="essai" aria-live="polite">Clique sur un numéro.</p>`,
     pret() {
-      const { nom, coups } = PERSOS.find((c) => c.id === "chevalier");
+      const { nom, coups } = ARMES.find((c) => c.id === "lance");
       const cases = $("page").querySelectorAll(".nums > div");
       $("page").querySelectorAll("[data-de]").forEach((b) => {
         b.onclick = () => {
           const n = +b.dataset.de;
           cases.forEach((c, x) => c.classList.toggle("vise", x === n - 1 && !!coups[n]));
-          $("essai").innerHTML = coups[n] ? `<strong>${n} : touché !</strong> Le ${nom} fait ${pluriel(coups[n])}.` : `<strong>${n} : raté !</strong> Pas de dégâts ce coup-ci.`;
+          $("essai").innerHTML = coups[n] ? `<strong>${n} : touché !</strong> La ${nom} fait ${pluriel(coups[n])}.` : `<strong>${n} : raté !</strong> Pas de dégâts ce coup-ci.`;
         };
       });
     },
@@ -48,23 +48,9 @@ const PAGES = [
       <p>À toi de choisir : les dépenser tout de suite, ou les garder pour un gros coup.</p>`,
   },
   {
-    titre: "Les types d'attaques",
-    html: () => `<div class="vitrine">${carteDe(PERSOS, "nain", "perso")}</div>
-      <p>Sous chaque numéro, un dessin montre le <strong>type</strong> de l'attaque.</p>
-      <p>${Object.values(TYPES_DEGATS).map((d) => `<span class="type" style="background:${d.couleur}">${d.icone} ${d.nom}</span>`).join(" ")}</p>
-      <p>Le Nain a des attaques contondantes 🔨, une tranchante 🗡️ et une de feu 🔥.</p>`,
-  },
-  {
-    titre: "Ton arme améliore tes attaques",
-    html: (nain = PERSOS.find((c) => c.id === "nain").coups[2], hache = ARMES.find((c) => c.id === "hache").bonus.contondant) => `<div class="vitrine">${carteDe(PERSOS, "nain", "perso")}${carteDe(ARMES, "hache", "arme")}</div>
-      <p>C'est toujours ton personnage qui attaque. Ton arme <strong>ajoute des dégâts</strong> aux attaques de ses types.</p>
-      <p>La Hache améliore 🔨 et 🗡️ : avec un 2, le Nain fait ${nain} + ${hache} = <strong>${nain + hache} dégâts</strong> ! Mais elle ne change rien à son attaque de feu.</p>
-      <p>Pendant la partie, tout est déjà additionné sur ton personnage. En <strong>orange</strong> : les attaques améliorées.</p>`,
-  },
-  {
     titre: "Les autres cartes",
     html: () => `<div class="vitrine">${carteDe(ARMURES, "cuir", "armure")}${carteDe(OBJETS, "tarte", "objet")}</div>
-      <p><strong>Armure</strong> : elle prend les coups à la place de ton personnage.</p>
+      <p><strong>Armure</strong> : elle prend les coups à ta place.</p>
       <p><strong>Objet</strong> : il va dans ton sac et sert une seule fois.</p>
       <p>👋 Toutes les ${VISITES.tous} manches, <strong>un visiteur</strong> passe et chacun choisit un cadeau.</p>
       <p>Chaque carte explique ce qu'elle fait. Pendant ta partie, je t'aiderai à chaque nouveauté !</p>`,
@@ -136,10 +122,9 @@ async function astuce(id, texte, cible) {
 }
 
 const ASTUCES_CARTES = {
-  arme: "<strong>Une arme !</strong> Elle ajoute des dégâts aux attaques de ses types. L'étiquette jaune te dit combien de tes attaques elle améliore. Clique sur la carte pour la prendre.",
+  arme: "<strong>Une arme !</strong> Les numéros verts sont ceux qui touchent, avec les dégâts en dessous. Clique sur la carte pour la prendre.",
   armure: "<strong>Une armure !</strong> Elle a ses propres PV et prend les coups à ta place. En avoir une est presque toujours mieux que rien.",
   objet: "<strong>Un objet !</strong> Si tu le gardes, il va dans ton sac (3 places). Tu pourras l'utiliser une seule fois, avant de lancer le dé.",
-  perso: "<strong>Un nouveau personnage !</strong> Si tu le prends, il remplace le tien. Tu gardes la même proportion de vie, mais ses numéros sont différents.",
 };
 
 $("tuto").onclose = () => {

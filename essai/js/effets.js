@@ -1,5 +1,10 @@
 // Effets visuels : les dessins sortent de leur carte pour taper, les objets volent, ça explose, ça se casse.
 // Juste pour l'œil : rien ici ne change la partie. Tout est posé sur la page avec la classe « vfx ».
+Object.assign(DESSINS, {
+  coeur: `<path d="M60 108C20 78 8 56 12 36c5-24 36-28 48-6 12-22 43-18 48 6 4 20-8 42-48 72z" fill="#ff5a5f"/><path d="M25 38q3-13 15-14" fill="none" stroke="#fff" opacity=".8"/>`,
+  poing: `<path d="M26 56q-4-20 12-22 4-12 18-8 10-8 20 0 14-2 16 12 10 6 6 24-4 30-26 36v14H42V98Q28 86 26 56z" fill="${PEAU}"/><path d="M44 34v18M62 28v22M80 34v18M34 66q20 8 36 0" fill="none"/>${yeux(60, 78, 0.8)}`,
+});
+
 const duree = (ms) => ms * VITESSE * allure;
 const pos = (x, y, tour = 0, taille = 1) => `translate(${x}px, ${y}px) rotate(${tour}deg) scale(${taille})`;
 const auHasard = (liste) => liste[Math.floor(Math.random() * liste.length)];
@@ -64,21 +69,15 @@ const carteDuCamp = (k, n) => $("camp" + k).children[n];
 const FLECHE = `<svg viewBox="0 0 90 24"><path d="M4 12h64" stroke="#8a5a33" stroke-width="6" stroke-linecap="round"/><path d="M64 2l24 10-24 10z" fill="#c9d3dc" stroke="#2b1b2e" stroke-width="4" stroke-linejoin="round"/><path d="M4 4l12 8-12 8M14 4l12 8-12 8" fill="none" stroke="#e5484d" stroke-width="4"/></svg>`;
 const caillou = (c) => `<svg viewBox="0 0 50 50"><path d="M8 30C4 14 18 4 30 7s18 16 12 28-28 12-34-5z" fill="${c}" stroke="#2b1b2e" stroke-width="5"/></svg>`;
 // Les armes à distance : ce qu'elles tirent, et sa largeur.
-const TIRS = { arc: [FLECHE, 70], arbalete: [FLECHE, 84], arcFeu: [FLECHE, 78, "enflamme"], catapulte: [caillou("#8d8a94"), 62], sarbacane: [FLECHE, 42] };
+const TIRS = { arc: [FLECHE, 70], arbalete: [FLECHE, 84] };
 const BRUITS = { masse: ["BOUM !", "BONG !"], belier: ["BOUM !", "BLAM !"], fleau: ["BONK !"], catapulte: ["BADABOUM !"], baliste: ["TCHAK !"], marteauFoudre: ["ZZZAP !"], forgeron: ["BONG !"], hacheGlace: ["CRRRIC !"], vampire: ["SLURP !"], epeeFeu: ["FWOUSH !"], perso: ["PIF !", "PAF !", "BAFFE !", "BING !"], arme: ["TCHAC !", "SHLAK !", "PAF !", "ZBAM !"] };
 
-// Le personnage quitte sa carte, son arme à la main : une copie vole, l'original se cache.
+// Le dessin quitte sa carte : une copie vole, l'original se cache.
 function sortir(k, n) {
   const svg = carteDuCamp(k, n).querySelector("svg");
   const b = svg.getBoundingClientRect();
   const el = poser("", b.left, b.top, "acteur");
   el.append(svg.cloneNode(true));
-  const arme = partie.joueurs[k].arme && carteDuCamp(k, 1).querySelector("svg");
-  if (arme) {
-    const copie = arme.cloneNode(true);
-    copie.setAttribute("class", "enMain");
-    el.append(copie);
-  }
   el.style.width = b.width + "px";
   el.style.height = b.height + "px";
   svg.style.visibility = "hidden";
@@ -103,16 +102,16 @@ async function frapper(k, r, cible) {
   if (calme.matches) return () => {};
   const but = r.touche ? carteDuCamp(cible, r.surArmure ? 2 : 0) : carteQuiPare(cible, r.pare);
   const [cx, cy] = milieu(but);
-  const a = sortir(k, 0);
+  const a = sortir(k, 1);
   const cote = Math.random() < 0.5 ? -1 : 1;
   const sens = cx >= a.x ? 1 : -1;
   let [dx, dy] = [cx - a.x, cy - a.y];
   if (rate) [dx, dy] = [dx * 0.8 + cote * 70, dy * 0.72]; // il vise à côté
-  const tir = r.parArme && TIRS[j.arme.id];
+  const tir = TIRS[j.arme?.id];
   let fin;
 
   if (tir) {
-    // Il s'avance, recule d'un coup, et le projectile part.
+    // L'arme s'avance, recule d'un coup, et le projectile part.
     const [ax, ay] = [dx * 0.12, dy * 0.16];
     fin = pos(ax, ay, 0, 1.7);
     bouger(a.el, [pos(0, 0), pos(ax * 1.3, ay * 1.3, -10 * sens, 1.8), fin], 300);
@@ -130,11 +129,10 @@ async function frapper(k, r, cible) {
     if (rate) bouger(p, [c + pos(tx, ty, angle), { transform: c + pos(tx * 1.25, ty * 1.25 + 40, angle + 200, 0.7), opacity: 0 }], 260).onfinish = () => p.remove();
     else p.remove();
   } else {
-    // Le bonhomme court en sautillant et saute sur sa cible.
-    const pas = [0.2, 0.4, 0.6].flatMap((p, n) => [pos(dx * (p - 0.1), dy * (p - 0.1) - 26, n % 2 ? 12 : -12, 1.3), pos(dx * p, dy * p, n % 2 ? -8 : 8, 1.35)]);
-    fin = pos(dx * 0.92, dy * 0.9, 18 * sens, 1.7);
-    bouger(a.el, [pos(0, 0), ...pas, pos(dx * 0.8, dy * 0.8 - 46, -25 * sens, 1.8), fin], 620, { easing: "linear" });
-    await attendre(610);
+    // L'arme prend son élan, fonce et donne un grand coup.
+    fin = pos(dx * 0.9, dy * 0.88, 75 * sens, 1.8);
+    bouger(a.el, [pos(0, 0), { transform: pos(-dx * 0.06, -dy * 0.1, -50 * sens, 1.4), offset: 0.35 }, { transform: pos(dx * 0.85, dy * 0.85, -35 * sens, 1.9), offset: 0.8 }, fin], 560);
+    await attendre(550);
   }
 
   if (rate) {
@@ -158,15 +156,15 @@ async function frapper(k, r, cible) {
       fin = rebond;
     }
   } else {
-    bruitage([cx + cote * 30, cy + 30], auHasard(BRUITS[r.parArme ? j.arme.id : "perso"] ?? BRUITS.arme));
+    bruitage([cx + cote * 30, cy + 30], auHasard(BRUITS[j.arme?.id ?? "perso"] ?? BRUITS.arme));
     gicler([cx, cy], r.surArmure ? ["#9cc3ea", "#c9d3dc", "✨"] : ["⭐", "💥", "#e5484d"], { nombre: 6 + Math.min(12, r.degats) });
     if (r.degats >= 7) trembler(Math.min(16, r.degats));
   }
   return () => rentrer(a, fin);
 }
 
-// La carte qui a bloqué le coup, sinon le personnage.
-const carteQuiPare = (k, nom) => [...$("camp" + k).children].find((el) => el.querySelector("h3").textContent === nom) ?? carteDuCamp(k, 0);
+// La carte qui a bloqué le coup, sinon le cœur.
+const carteQuiPare = (k, nom) => [...$("camp" + k).children].find((el) => el.querySelector("h3")?.textContent === nom) ?? carteDuCamp(k, 0);
 
 // ---------- Les objets ----------
 

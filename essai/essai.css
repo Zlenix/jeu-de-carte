@@ -5,39 +5,26 @@
 .camp .carte { flex-basis: 250px; }
 .sac { grid-template-rows: repeat(3, minmax(0, 1fr)); }
 .versions { font-size: 13px; margin: 8px 0; } .versions a { color: inherit; }
-/* Un numéro renforcé par l'arme, sur la carte du personnage */
-.nums .fort i { background: #d9480f; } .nums .fort b { color: #b53b08; }
-.nums .vise i { background: var(--or); }
 .visite .prix { max-width: 100%; white-space: normal; line-height: 1.15; }
-/* L'arme que le personnage tient pendant qu'il attaque */
-.acteur .enMain { position: absolute; width: 72%; height: 72%; right: -42%; top: 4%; overflow: visible; }
+/* La vie : un grand cœur à la place d'une carte */
+.camp .coeur { position: relative; flex: 0 1 190px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.camp .coeur svg { width: 92px; height: 92px; overflow: visible; filter: drop-shadow(0 4px 0 #0003); animation: battre 1.6s ease-in-out infinite; }
+.camp .coeur.faible svg { animation-duration: .6s; }
+@keyframes battre { 0%, 40%, 100% { transform: none; } 15% { transform: scale(1.07); } 28% { transform: scale(.98); } }
+.coeur .pv { position: absolute; top: calc(50% - 46px); font-size: 34px; line-height: 50px; color: #fff; -webkit-text-stroke: 6px var(--encre); paint-order: stroke fill; pointer-events: none; }
+.camp .coeur .jauge { width: 100%; max-width: 170px; } .coeur .badges { position: absolute; top: -4px; z-index: 2; }
+.coeur.e-feu svg { filter: drop-shadow(0 0 10px #ff7a1a); } .coeur.e-poison svg { filter: hue-rotate(100deg); } .coeur.e-gel svg { filter: hue-rotate(200deg) brightness(1.3); } .coeur.e-choc svg { filter: drop-shadow(0 0 10px #ffe14a); }
 @media (max-width: 860px) { .sac { grid-template: auto / repeat(3, minmax(0, 1fr)); } .tresor canvas { width: 40px; } }
 @media (max-width: 700px) {
-  .camp .carte:first-child { grid-column: 1 / -1; }
+  .camp .coeur { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: 8px; min-height: 40px; }
+  .camp .coeur svg { width: 38px; height: 38px; flex: none; } .coeur .pv { top: auto; left: 0; width: 38px; text-align: center; font-size: 17px; line-height: 20px; -webkit-text-stroke-width: 4px; } .camp .coeur .jauge { max-width: none; flex: 1; margin: 0; } .camp .coeur .badges { position: static; flex: none; }
   .sac { grid-template: auto / repeat(3, minmax(0, 1fr)); } .bot .sac, .allie .sac { grid-template-columns: repeat(3, 27px); }
   .bot .tresor canvas, .allie .tresor canvas, .tresor canvas { width: 34px; }
-  .equipes .bot .camp .carte:first-child { grid-column: auto; } .equipes .bot .sac { grid-template-columns: repeat(3, 1fr); }
+  .equipes .bot .sac { grid-template-columns: repeat(3, 1fr); }
 }
 @media (min-width: 701px) { .equipes .sac { grid-template: auto / repeat(3, minmax(0, 1fr)); } .equipes .tresor canvas { width: 44px; } }
-@media (min-width: 701px) and (max-width: 1499px), (min-width: 701px) and (max-height: 879px) { .equipes .camp .carte:first-child { grid-column: 1 / -1; } }
-/* Les bonus d'une arme, type par type */
-.bonus { display: grid; gap: 3px; margin: 5px auto 2px; justify-content: center; }
-.bonus span { display: flex; align-items: center; gap: 5px; padding: 0 8px; border: 2px solid var(--encre); border-radius: 9px; font-size: 14px; line-height: 1.45; transition: transform .25s; }
-.bonus small { flex: 1; text-align: left; font-size: 12.5px; } .bonus b { font-size: 16px; }
-.bonus .compte { transform: scale(1.3); box-shadow: 0 0 0 4px var(--or); position: relative; z-index: 2; }
-.accord span { background: #ffe680; } .aucun span { background: #e3dccb; opacity: .8; }
-@media (max-width: 700px) {
-  .bonus span { padding: 0 5px; font-size: 12px; } .bonus small { font-size: 10.5px; }
-  .camp .bonus { display: flex; flex-wrap: wrap; gap: 2px; margin: 2px 0 0; justify-content: start; } .camp .bonus small { display: none; } .camp .bonus b { font-size: 13px; } .camp .bonus span { gap: 2px; padding: 0 3px; border-width: 1.5px; }
-}
 @media (min-width: 701px) and (max-width: 1499px), (min-width: 701px) and (max-height: 879px) {
-  .equipes .camp .bonus { display: flex; flex-wrap: wrap; gap: 3px; margin: 3px 0 0; } .equipes .camp .bonus small { display: none; } .equipes .camp .bonus span { padding: 0 5px; gap: 3px; }
+  .equipes .camp .coeur { grid-column: 1 / -1; flex-direction: row; gap: 8px; } .equipes .camp .coeur svg { width: 42px; height: 42px; flex: none; }
+  .equipes .coeur .pv { top: auto; left: 0; width: 42px; text-align: center; font-size: 18px; line-height: 20px; -webkit-text-stroke-width: 4px; } .equipes .camp .coeur .jauge { max-width: none; flex: 1; margin: 0; } .equipes .camp .coeur .badges { position: static; flex: none; }
 }
-.type { display: inline-block; padding: 1px 9px; margin: 2px; border: 2px solid var(--encre); border-radius: 9px; }
-/* Le type de chaque attaque, sous son numéro */
-.nums { gap: 4px; } .nums i, .camp .nums i { width: 23px; margin: auto; } .nums em { width: 23px; margin: auto; font-size: 14px; line-height: 21px; min-height: 21px; border-radius: 6px; }
-@media (max-width: 700px) {
-  .camp .nums i { width: auto; margin: 0; } .camp .nums em { width: auto; margin: 0; font-size: 12px; line-height: 16px; min-height: 16px; }
-  .nums, .multi .nums { gap: 1px; } #piochee .nums em, .multi #piochee .nums em { width: 15px; font-size: 10.5px; line-height: 15px; min-height: 15px; }
-}
-@media (min-width: 701px) and (max-width: 1499px), (min-width: 701px) and (max-height: 879px) { .equipes .camp .nums em { font-size: 12px; line-height: 16px; min-height: 16px; } }
+.coeur .jauge span { display: none; } /* le nombre est déjà écrit dans le cœur */

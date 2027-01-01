@@ -1,36 +1,8 @@
-// VERSION D'ESSAI : le personnage attaque, l'arme améliore certains types d'attaques. Ni seconde main, ni or, ni réserve.
+// VERSION D'ESSAI : pas de personnage, l'arme fait toutes les attaques. Ni seconde main, ni or, ni réserve.
 // Données des cartes + règles du jeu (aucun affichage ici).
 // Pour équilibrer le jeu, modifie surtout les tableaux ci-dessous.
 
-// Les types de dégâts : chaque attaque d'un personnage en a un, et les armes améliorent certains types.
-const TYPES_DEGATS = {
-  tranchant: { icone: "🗡️", nom: "Tranchant", couleur: "#a9cdf0" },
-  contondant: { icone: "🔨", nom: "Contondant", couleur: "#d9a679" },
-  distance: { icone: "🏹", nom: "Distance", couleur: "#9ad68a" },
-  magie: { icone: "🪄", nom: "Magie", couleur: "#cfa8f5" },
-  feu: { icone: "🔥", nom: "Feu", couleur: "#ffab5c" },
-  poison: { icone: "🧪", nom: "Poison", couleur: "#dff06a" },
-};
-
-// Les attaques d'un personnage : { numéro du dé: [dégâts, type] }. Un numéro absent = raté.
-const perso = (id, nom, pv, attaques) => ({
-  id, nom, pv,
-  coups: Object.fromEntries(Object.entries(attaques).map(([n, [degats]]) => [n, degats])),
-  types: Object.fromEntries(Object.entries(attaques).map(([n, [, type]]) => [n, type])),
-});
-const PERSOS = [
-  perso("mage", "Mage", 15, { 1: [5, "magie"], 3: [4, "feu"], 5: [4, "magie"], 6: [6, "feu"] }),
-  perso("necromancien", "Nécromancien", 16, { 2: [4, "poison"], 3: [5, "magie"], 4: [5, "magie"], 6: [4, "poison"] }),
-  perso("alchimiste", "Alchimiste", 15, { 2: [5, "poison"], 3: [4, "feu"], 5: [5, "poison"], 6: [4, "feu"] }),
-  perso("marchande", "Marchande", 16, { 3: [4, "distance"], 4: [4, "contondant"], 5: [4, "distance"], 6: [5, "distance"] }),
-  perso("voleur", "Voleur", 16, { 2: [4, "tranchant"], 4: [4, "distance"], 5: [4, "poison"], 6: [5, "tranchant"] }),
-  perso("chevalier", "Chevalier", 16, { 1: [3, "contondant"], 3: [5, "tranchant"], 4: [5, "tranchant"], 5: [4, "contondant"] }),
-  perso("paysan", "Paysan", 16, { 1: [4, "contondant"], 4: [5, "contondant"], 5: [4, "tranchant"], 6: [4, "distance"] }),
-  perso("bouffon", "Bouffon", 15, { 1: [6, "feu"], 2: [3, "distance"], 4: [5, "feu"], 6: [3, "contondant"] }),
-  perso("barbare", "Barbare", 17, { 3: [3, "contondant"], 4: [3, "tranchant"], 5: [5, "tranchant"], 6: [7, "contondant"] }),
-  perso("nain", "Nain", 17, { 1: [4, "contondant"], 2: [5, "contondant"], 3: [4, "tranchant"], 5: [4, "feu"] }),
-  perso("barde", "Barde", 15, { 1: [3, "magie"], 2: [2, "distance"], 3: [3, "magie"], 4: [2, "contondant"], 5: [3, "magie"], 6: [3, "distance"] }),
-];
+const PV_MAX = 20; // la vie de chaque joueur
 
 // Effets élémentaires. tours : durée. valeur : estimation en dégâts, pour le bot.
 const EFFETS = {
@@ -40,26 +12,27 @@ const EFFETS = {
   gel: { icone: "❄️", nom: "Gel", etat: "gelé", tours: 1, valeur: 0.8, texte: "Son prochain dé perd 1 (minimum 1)." },
 };
 
-// bonus : { type de dégâts: dégâts ajoutés } aux attaques de ce type de celui qui la porte.
-// effet, pouvoir : ils servent seulement quand l'arme améliore l'attaque. valeur : ce que le pouvoir rapporte par touche, pour le bot.
+// coups : { numéro du dé: dégâts }. Un numéro absent = raté.
+// effet, pouvoir : ils servent à chaque touche. valeur : ce que le pouvoir rapporte par touche, pour le bot.
 const ARMES = [
-  { id: "epee", nom: "Épée", bonus: { tranchant: 7 }, copies: 2 },
-  { id: "masse", nom: "Masse", bonus: { contondant: 7 }, copies: 2 },
-  { id: "arc", nom: "Arc", bonus: { distance: 7 }, copies: 2 },
-  { id: "hache", nom: "Hache", bonus: { tranchant: 5, contondant: 5 }, copies: 2 },
-  { id: "lance", nom: "Lance", bonus: { tranchant: 5, distance: 5 }, copies: 2 },
-  { id: "arbalete", nom: "Arbalète", bonus: { distance: 5, contondant: 5 }, copies: 2 },
-  { id: "catapulte", nom: "Catapulte", bonus: { contondant: 4, distance: 4, feu: 4 }, copies: 2 },
-  { id: "epeeFeu", nom: "Épée de feu", bonus: { feu: 3, tranchant: 2 }, effet: "feu", copies: 2 },
-  { id: "arcFeu", nom: "Arc enflammé", bonus: { feu: 3, distance: 2 }, effet: "feu", copies: 2 },
-  { id: "daguePoison", nom: "Dague empoisonnée", bonus: { poison: 4, tranchant: 2 }, effet: "poison", copies: 2 },
-  { id: "sarbacane", nom: "Sarbacane", bonus: { poison: 4, distance: 2 }, effet: "poison", copies: 2 },
-  { id: "hacheGlace", nom: "Hache de glace", bonus: { magie: 6, tranchant: 4 }, effet: "gel", copies: 2 },
-  { id: "marteauFoudre", nom: "Marteau de foudre", bonus: { magie: 2, contondant: 2 }, effet: "choc", copies: 2 },
-  { id: "vampire", nom: "Épée vampire", bonus: { magie: 3, poison: 3, tranchant: 3 }, copies: 2, valeur: 1.5, pouvoir: "Chaque attaque améliorée te rend 2 PV." },
+  { id: "dague", nom: "Dague", coups: { 2: 7, 3: 7, 4: 8, 5: 8, 6: 9 }, copies: 3 },
+  { id: "epee", nom: "Épée", coups: { 3: 8, 4: 9, 5: 9, 6: 10 }, copies: 3 },
+  { id: "lance", nom: "Lance", coups: { 2: 9, 4: 10, 6: 11 }, copies: 3 },
+  { id: "masse", nom: "Masse", coups: { 1: 10, 3: 9, 5: 11 }, copies: 3 },
+  { id: "arc", nom: "Arc", coups: { 4: 10, 5: 11, 6: 12 }, copies: 3 },
+  { id: "hache", nom: "Hache", coups: { 5: 13, 6: 14 }, copies: 3 },
+  { id: "fleau", nom: "Fléau", coups: { 1: 14, 2: 13 }, copies: 3 },
+  { id: "arbalete", nom: "Arbalète", coups: { 6: 25 }, copies: 2 },
+  { id: "epeeFeu", nom: "Épée de feu", coups: { 2: 8, 3: 8, 6: 9 }, effet: "feu", copies: 1 },
+  { id: "daguePoison", nom: "Dague empoisonnée", coups: { 1: 6, 2: 7, 3: 7, 4: 7 }, effet: "poison", copies: 1 },
+  { id: "hacheGlace", nom: "Hache de glace", coups: { 3: 11, 4: 11, 5: 11 }, effet: "gel", copies: 1 },
+  { id: "vampire", nom: "Épée vampire", coups: { 1: 8, 4: 9, 6: 9 }, copies: 1, valeur: 1.5, pouvoir: "Chaque touche te rend 2 PV." },
 ];
+// Sans arme, on se bat à mains nues.
+const POINGS = { id: "poings", nom: "Mains nues", coups: { 4: 3, 5: 3, 6: 4 } };
+const armeDe = (j) => j.arme ?? POINGS;
 // Le cadeau du code secret : elle n'est pas dans la pioche.
-const ENCLUME = { id: "enclume", nom: "Enclume", type: "arme", bonus: { tranchant: 3, contondant: 3, distance: 3, magie: 3, feu: 3, poison: 3 }, pouvoir: "Tombée du ciel." };
+const ENCLUME = { id: "enclume", nom: "Enclume", type: "arme", coups: { 1: 9, 2: 9, 3: 9, 4: 9, 5: 9, 6: 9 }, pouvoir: "Tombée du ciel." };
 
 // valeur : estimation du passif, en PV, utilisée seulement par le bot.
 const ARMURES = [
@@ -110,7 +83,7 @@ const REPAS = [
 const VISITEURS = {
   marchand: { icone: "🏪", nom: "Le marchand", court: "Marchand", mot: "Échantillon gratuit, servez-vous !", role: "offre une arme, une armure ou un objet" },
   forgeron: { icone: "🔨", nom: "Le forgeron", court: "Forgeron", mot: "Qui a encore cabossé son armure ?", role: "répare l'armure, aiguise l'arme, ou offre une arme" },
-  brocanteur: { icone: "🎒", nom: "Le brocanteur", court: "Brocanteur", mot: "Ton vieux machin contre un autre !", role: "échange ton arme contre une qui va à ton personnage, ton armure contre une autre, ou ton personnage contre un autre" },
+  brocanteur: { icone: "🎒", nom: "Le brocanteur", court: "Brocanteur", mot: "Ton vieux machin contre une rareté !", role: "échange ton arme ou ton armure contre une rare" },
   epiciere: { icone: "🥕", nom: "L'épicière", court: "Épicière", mot: "Mange, tu es tout pâle !", role: "offre à manger pour regagner des PV" },
   voyante: { icone: "🔮", nom: "La voyante", court: "Voyante", mot: "Je vois… je vois… un gros 6 !", role: "offre des jetons de concentration, ou une bulle qui bloque un coup" },
 };
@@ -175,16 +148,18 @@ function auHasardVisiteur(sauf) {
 }
 
 function nouvellePartie(nombre = 2) {
-  const persos = melanger(PERSOS.map((c) => ({ ...c, type: "perso" })));
-  const joueur = (perso) => ({ perso, pv: perso.pv, arme: null, armure: null, pvArmure: 0, effets: {}, sac: [], jetons: 0, garde: false, parade: false, bulle: false, boost: {} });
-  const joueurs = Array.from({ length: nombre }, () => joueur(persos.pop()));
-  const pioche = [...persos];
+  const joueurs = Array.from({ length: nombre }, () => ({ pv: PV_MAX, arme: null, armure: null, pvArmure: 0, effets: {}, sac: [], jetons: 0, garde: false, parade: false, bulle: false, boost: {} }));
+  const pioche = [];
   for (const [type, liste] of [["arme", ARMES], ["armure", ARMURES], ["objet", OBJETS]])
     for (const c of liste) for (let i = 0; i < c.copies; i++) pioche.push({ ...c, type });
   const partie = { joueurs, pioche: melanger(pioche), defausse: [], tour: 0, manche: 0, joues: [], prochain: null, cible: 1 };
   partie.prochain = auHasardVisiteur();
-  // Chacun commence avec un personnage et une armure pris au hasard.
-  for (const j of joueurs) equiper(partie, j, partie.pioche.splice(partie.pioche.findIndex((c) => c.type === "armure"), 1)[0]);
+  // Chacun commence avec une arme simple et une armure prises au hasard.
+  const tirer = (j, bonne) => equiper(partie, j, partie.pioche.splice(partie.pioche.findIndex(bonne), 1)[0]);
+  for (const j of joueurs) {
+    tirer(j, (c) => c.type === "arme" && c.copies > 1);
+    tirer(j, (c) => c.type === "armure");
+  }
   return partie;
 }
 
@@ -196,17 +171,17 @@ function piocher(partie) {
   return partie.pioche.pop();
 }
 
-// Prend dans la pioche une carte de chacun de ces genres, parmi celles que bonne(carte) accepte.
-function prendreCartes(partie, genres, bonne = () => true, cartes = []) {
+// Prend dans la pioche une carte de chacun de ces genres. rare : seulement celles qui n'existent qu'en un exemplaire.
+function prendreCartes(partie, genres, rare = false, cartes = []) {
   for (let x = partie.pioche.length - 1; x >= 0 && cartes.length < genres.length; x--) {
-    const { type } = partie.pioche[x];
-    if (genres.includes(type) && bonne(partie.pioche[x]) && !cartes.some((c) => c.type === type)) cartes.push(neuve(partie.pioche.splice(x, 1)[0]));
+    const { type, copies = 1 } = partie.pioche[x];
+    if (genres.includes(type) && (!rare || copies === 1) && !cartes.some((c) => c.type === type)) cartes.push(neuve(partie.pioche.splice(x, 1)[0]));
   }
   if (cartes.length === genres.length || !partie.defausse.length) return cartes;
   // Pioche presque finie : la défausse mélangée passe dessous, et on cherche encore.
   partie.pioche.unshift(...melanger(partie.defausse));
   partie.defausse = [];
-  return prendreCartes(partie, genres, bonne, cartes);
+  return prendreCartes(partie, genres, rare, cartes);
 }
 
 // Les cadeaux que le visiteur propose à un joueur. gain : ce que ça vaut pour lui, à peu près en PV (pour les bots).
@@ -216,12 +191,11 @@ function preparerOffres(partie, id, j) {
   const reste = JETONS_MAX - j.jetons;
   if (id === "marchand") return prendreCartes(partie, ["arme", "armure", "objet"]).map((c) => carte(c));
   if (id === "brocanteur") {
-    const genres = ["perso", "arme", "armure"].filter((g) => j[g]);
-    const bonne = (c) => (c.type === "arme" ? ameliorees(j.perso, c).length > 0 : c.type === "armure" ? c.copies === 1 : true);
-    return prendreCartes(partie, genres, bonne).map((c) => carte(c, j[c.type].nom));
+    const genres = ["arme", "armure"].filter((g) => j[g]);
+    return prendreCartes(partie, genres, true).map((c) => carte(c, j[c.type].nom));
   }
   if (id === "epiciere") {
-    const manque = j.perso.pv - j.pv;
+    const manque = PV_MAX - j.pv;
     const malade = Object.values(j.effets).some(Boolean);
     return REPAS.map((r) => offre({ ...r, utile: manque > 0 || (!!r.propre && malade) || (!!r.jetons && reste > 0), gain: Math.min(manque, r.soin) + (r.propre && malade ? 2.5 : 0) + Math.min(reste, r.jetons ?? 0) * 1.1 }));
   }
@@ -235,7 +209,7 @@ function preparerOffres(partie, id, j) {
   const mieux = j.arme ? (moyenne({ ...j, arme: { ...j.arme, lame: (j.arme.lame ?? 0) + 1 } }) - moyenne(j)) * 7 : 0;
   return [
     offre({ dessin: "forgeron", nom: "Réparation", texte: `Armure +${VISITES.reparer} PV`, reparer: VISITES.reparer, utile: casse > 0, gain: Math.min(VISITES.reparer, casse) }),
-    offre({ dessin: "meule", nom: "Aiguisage", texte: "+1 à chaque bonus de ton arme", aiguiser: 1, utile: !!j.arme && (j.arme.lame ?? 0) < LAME_MAX, gain: mieux }),
+    offre({ dessin: "meule", nom: "Aiguisage", texte: "+1 dégât à ton arme, tant que tu la gardes", aiguiser: 1, utile: !!j.arme && (j.arme.lame ?? 0) < LAME_MAX, gain: mieux }),
     ...prendreCartes(partie, ["arme"]).map((c) => carte(c)),
   ];
 }
@@ -245,7 +219,7 @@ function conclure(partie, k, o) {
   const j = partie.joueurs[k];
   const t = (tu, bot) => (k === 0 ? tu : avecNom(bot, j.nom));
   if (o.carte) equiper(partie, j, o.carte);
-  if (o.soin) j.pv = Math.min(j.perso.pv, j.pv + o.soin);
+  if (o.soin) j.pv = Math.min(PV_MAX, j.pv + o.soin);
   if (o.propre) j.effets = {};
   if (o.jetons) j.jetons = Math.min(JETONS_MAX, j.jetons + o.jetons);
   if (o.bulle) j.bulle = true;
@@ -317,9 +291,6 @@ function donner(partie, k, don) {
   for (const e in a.effets) if (immunise(a, e)) a.effets[e] = 0;
 }
 
-// Changer de personnage garde le même pourcentage de vie : ce n'est pas un soin gratuit.
-const pvApresChangement = (j, perso) => Math.max(1, Math.round((j.pv / j.perso.pv) * perso.pv));
-
 const immunise = (j, effet) => j.armure?.id === "benie" || (j.armure?.id === "dragon" && effet === "feu");
 
 // Une carte qui vient de la pioche ou de la défausse n'est plus aiguisée.
@@ -336,17 +307,12 @@ function equiper(partie, j, carte) {
   } else if (carte.type === "objet") {
     j.sac.push(carte);
     if (j.sac.length > TAILLE_SAC) defausser(partie, j.sac.shift()); // sac plein : le plus vieux objet tombe
-  } else if (carte.type === "armure") {
+  } else {
     defausser(partie, j.armure);
     j.armure = carte;
     j.pvArmure = carte.pv;
     carte.recollee = false;
     for (const e in j.effets) if (immunise(j, e)) j.effets[e] = 0;
-  } else {
-    defausser(partie, j.perso);
-    j.pv = pvApresChangement(j, carte);
-    j.perso = carte;
-    j.effets = {}; // le nouveau personnage arrive en pleine forme
   }
 }
 
@@ -370,19 +336,11 @@ function blesser(partie, j, degats, pvMin = 0) {
   return { degats, surArmure: true, casse, mort: false };
 }
 
-// Ce que l'arme ajoute à l'attaque de ce numéro, aiguisage compris.
-function bonusArme({ perso, arme }, de) {
-  const bonus = arme?.bonus[perso.types[de]];
-  return bonus ? bonus + (arme.lame ?? 0) : 0;
-}
-
-// Les numéros de ce personnage que cette arme améliore.
-const ameliorees = (perso, arme) => Object.keys(perso.types).filter((n) => arme?.bonus[perso.types[n]]);
-
 // Dégâts d'une attaque pour un résultat de dé (0 = raté), avant les protections adverses.
 function calculerDegats(j, de) {
-  const base = j.perso.coups[de];
-  return base ? base + bonusArme(j, de) + (j.armure?.id === "doree" ? 1 : 0) : 0;
+  const arme = armeDe(j);
+  const base = arme.coups[de];
+  return base ? base + (arme.lame ?? 0) + (j.armure?.id === "doree" ? 1 : 0) : 0;
 }
 
 const BULLE = { nom: "Bulle de savon" };
@@ -414,17 +372,16 @@ function degatsContre(att, def, de, bonus = 0) {
 
 function attaquer(partie, att, def, de, bonus = 0) {
   if (!calculerDegats(att, de)) return { touche: false };
-  const parArme = bonusArme(att, de) > 0;
   const degats = degatsContre(att, def, de, bonus);
   if (!degats) {
     const garde = protection(def, de) ?? def.armure;
     if (garde === BULLE) def.bulle = false;
-    return { touche: false, parArme, pare: garde.nom };
+    return { touche: false, pare: garde.nom };
   }
   const { contact } = def.armure ?? {};
-  const effet = parArme && att.arme.effet;
+  const { effet } = armeDe(att);
   const epines = def.armure?.id === "epines";
-  const r = { touche: true, parArme, ...blesser(partie, def, degats), retours: [] };
+  const r = { touche: true, ...blesser(partie, def, degats), retours: [] };
   if (epines) r.retours.push({ texte: "Les épines piquent", ...blesser(partie, att, def.garde ? 4 : 2, 1) });
   if (effet && !r.mort && appliquerEffet(def, effet)) r.effet = effet;
   if (contact?.sur.includes(de) && !r.mort && appliquerEffet(att, contact.effet)) r.contact = contact.effet;
@@ -433,7 +390,7 @@ function attaquer(partie, att, def, de, bonus = 0) {
 
 // Un objet qui ne servirait à rien ne peut pas être gaspillé.
 function peutUtiliser(j, adv, { id }) {
-  if (id === "tarte") return j.pv < j.perso.pv;
+  if (id === "tarte") return j.pv < PV_MAX;
   if (id === "colle") return !!j.armure && j.pvArmure < j.armure.pv;
   if (id === "savon") return Object.values(j.effets).some(Boolean);
   if (id === "neige") return !adv.effets.gel && !immunise(adv, "gel");
@@ -507,7 +464,7 @@ async function deroulerTour(partie, i, ctl) {
     const cartes = Array.from({ length: n }, () => piocher(partie)).filter(Boolean);
     if (!cartes.length) return;
     const ami = allie(partie, k);
-    const offrir = cartes.map((c) => ami >= 0 && c.type !== "perso" && !!placeLibre(partie.joueurs[ami], c));
+    const offrir = cartes.map((c) => ami >= 0 && !!placeLibre(partie.joueurs[ami], c));
     const c = await ctl.choisir(k, cartes, { refus: cartes.length > 1 ? "Tout jeter" : "Jeter", offrir, ...options });
     const cadeau = c >= cartes.length; // position + nombre de cartes : pour l'allié
     const gardee = cartes[cadeau ? c - cartes.length : c];
@@ -524,7 +481,7 @@ async function deroulerTour(partie, i, ctl) {
   const apresCasse = async (k, casse) => {
     const enFace = k === i ? a : i;
     if (casse.id === "champignon" && appliquerEffet(partie.joueurs[enFace], "poison")) {
-      await ctl.dire(`Pouf ! Un nuage de spores 🧪 empoisonne ${t(enFace, "ton personnage", "le bot")} !`);
+      await ctl.dire(`Pouf ! Un nuage de spores 🧪 ${t(enFace, "t'empoisonne", "empoisonne le bot")} !`);
     }
     if (casse.id === "tonneau") {
       await ctl.dire(`Le Tonneau éclate : ${t(k, "tu pioches", "le bot pioche")} une carte !`);
@@ -558,7 +515,7 @@ async function deroulerTour(partie, i, ctl) {
     j.pvArmure = Math.min(j.armure.pv, j.pvArmure + 2);
     await ctl.dire("La Robe enchantée se répare.");
   }
-  if (j.armure?.id === "pyjama" && j.pv < j.perso.pv) {
+  if (j.armure?.id === "pyjama" && j.pv < PV_MAX) {
     j.pv++;
     await ctl.dire(`Le Pyjama ${t(i, "te", "lui")} rend 1 PV. Trop confortable !`);
   }
@@ -621,14 +578,14 @@ async function deroulerTour(partie, i, ctl) {
       if (r.mort) return true;
       if (r.casse) await apresCasse(a, r.casse);
     } else if (id === "tarte") {
-      j.pv = Math.min(j.perso.pv, j.pv + 5);
+      j.pv = Math.min(PV_MAX, j.pv + 5);
       await ctl.dire(`Miam ! La Tarte ${t(i, "te", "lui")} rend des PV.`);
     } else if (id === "colle") {
       j.pvArmure = Math.min(j.armure.pv, j.pvArmure + 6);
       await ctl.dire("Splotch ! La colle répare l'armure.");
     } else if (id === "savon") {
       j.effets = {};
-      j.pv = Math.min(j.perso.pv, j.pv + 2);
+      j.pv = Math.min(PV_MAX, j.pv + 2);
       await ctl.dire("Ça mousse ! Tous les effets sont partis.");
     } else if (id === "piment") {
       bonus += 3;
@@ -712,8 +669,8 @@ async function deroulerTour(partie, i, ctl) {
     await ctl.resultat(i, de, r);
     if (r.mort) return i;
 
-    if (j.arme?.id === "vampire" && r.touche && r.parArme && j.pv < j.perso.pv) {
-      j.pv = Math.min(j.perso.pv, j.pv + 2);
+    if (j.arme?.id === "vampire" && r.touche && j.pv < PV_MAX) {
+      j.pv = Math.min(PV_MAX, j.pv + 2);
       await ctl.dire(`Slurp ! L'Épée vampire ${t(i, "te", "lui")} rend des PV.`);
     }
     if (r.casse) await apresCasse(a, r.casse);
@@ -729,8 +686,8 @@ const FACES_DE = [1, 2, 3, 4, 5, 6];
 // Ce que rapporte un numéro, en dégâts. Avec adv, tient compte de ses protections.
 function gainAttaque(j, de, adv, bonus = 0) {
   const degats = adv ? degatsContre(j, adv, de, bonus) : calculerDegats(j, de);
-  if (!degats || !bonusArme(j, de)) return degats;
-  const { effet, valeur = 0 } = j.arme;
+  if (!degats) return 0;
+  const { effet, valeur = 0 } = armeDe(j);
   return degats + valeur + (effet && !(adv && immunise(adv, effet)) ? EFFETS[effet].valeur : 0);
 }
 
@@ -762,7 +719,7 @@ function gainDefense(j, adv) {
 function botAvantLeDe(j, adv, { defendre }, ami) {
   // Son allié est mal en point et lui non : il lui passe sa tarte.
   const tarte = j.sac.findIndex((c) => c.id === "tarte");
-  if (ami && tarte >= 0 && ami.sac.length < TAILLE_SAC && ami.perso.pv - ami.pv >= 5 && j.perso.pv - j.pv < 3) return DONNER - 2 - tarte;
+  if (ami && tarte >= 0 && ami.sac.length < TAILLE_SAC && PV_MAX - ami.pv >= 5 && PV_MAX - j.pv < 3) return DONNER - 2 - tarte;
   const objet = botObjet(j, adv);
   if (objet >= 0 || !defendre || Object.values(j.boost).some(Boolean)) return objet;
   return gainDefense(j, adv) > moyenneContre(j, adv) + 0.4 + MARGE ? DEFENDRE : LANCER; // un raté donne quand même un jeton
@@ -772,8 +729,7 @@ function botAvantLeDe(j, adv, { defendre }, ami) {
 function interet(j, c) {
   if (c.type === "arme") return (moyenne({ ...j, arme: c }) - moyenne(j)) * 5;
   if (c.type === "objet") return c.valeur - (j.sac.length === TAILLE_SAC ? j.sac[0].valeur : 0);
-  if (c.type === "armure") return c.pv + (c.valeur ?? 0) - (j.armure ? j.pvArmure + (j.armure.valeur ?? 0) : 0);
-  return pvApresChangement(j, c) - j.pv + (moyenne({ ...j, perso: c, pv: pvApresChangement(j, c) }) - moyenne(j)) * 5 + (j.effets.poison ?? 0) + 2 * (j.effets.feu ?? 0); // changer guérit les effets
+  return c.pv + (c.valeur ?? 0) - (j.armure ? j.pvArmure + (j.armure.valeur ?? 0) : 0);
 }
 
 // offrir : les cartes qui iraient dans une place libre de son allié. Le bot lui laisse ce qui ne lui sert pas.
@@ -795,7 +751,7 @@ function botVisite(offres) {
 // Le prochain objet que le bot veut utiliser (position dans le sac), ou -1.
 function botObjet(j, adv) {
   const utile = ({ id }) => {
-    if (id === "tarte") return j.perso.pv - j.pv >= 5;
+    if (id === "tarte") return PV_MAX - j.pv >= 5;
     if (id === "colle") return j.armure.pv - j.pvArmure >= 5 || j.pvArmure <= 2;
     if (id === "savon") return j.effets.poison > 1 || j.effets.feu > 0;
     if (id === "bombe") return !adv.armure || adv.pvArmure >= 3 || j.sac.length === TAILLE_SAC; // ne pas la gâcher sur une armure presque cassée
@@ -814,4 +770,4 @@ function botCible(partie, k, places) {
   return places.reduce((x, n) => (note(n) > note(x) ? n : x));
 }
 
-if (typeof module !== "undefined") module.exports = { gainDefense, moyenne, botCible, suivant, allie, lireDon, botVisite, VISITES, VISITEURS, semer, cartesDe, botAvantLeDe, botAjuste, OBJETS, botObjet, degatsContre, PERSOS, ARMES, ARMURES, EFFETS, ameliorees, nouvellePartie, jouerTour, choixBot, attaquer };
+if (typeof module !== "undefined") module.exports = { gainDefense, moyenne, botCible, suivant, allie, lireDon, botVisite, VISITES, VISITEURS, semer, cartesDe, botAvantLeDe, botAjuste, OBJETS, botObjet, degatsContre, ARMES, ARMURES, EFFETS, nouvellePartie, jouerTour, choixBot, attaquer };
