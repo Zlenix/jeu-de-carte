@@ -195,15 +195,23 @@ function piocher(partie) {
   return partie.pioche.pop();
 }
 
-// Le marchand prend dans la pioche les premières cartes de genres différents (pas de personnage).
-function ouvrirBoutique(partie) {
-  const cartes = [];
+// Le marchand complète son étal depuis la pioche, avec des genres qu'il n'a pas déjà (pas de personnage).
+function remplirEtal(partie) {
+  const { cartes } = partie.boutique;
   for (let n = partie.pioche.length - 1; n >= 0 && cartes.length < BOUTIQUE.cartes; n--) {
     const { type } = partie.pioche[n];
     if (type !== "perso" && !cartes.some((c) => c.type === type)) cartes.push(neuve(partie.pioche.splice(n, 1)[0]));
   }
+  if (cartes.length === BOUTIQUE.cartes || !partie.defausse.length) return;
+  // Pioche presque finie : la défausse mélangée passe dessous, et il cherche encore.
+  partie.pioche.unshift(...melanger(partie.defausse));
+  partie.defausse = [];
+  remplirEtal(partie);
+}
+
+function ouvrirBoutique(partie) {
   partie.ouvertAu = partie.tour;
-  partie.boutique = { cartes, attendus: partie.joueurs.filter(enVie) };
+  partie.boutique = { cartes: [], attendus: partie.joueurs.filter(enVie) };
 }
 
 // Ce joueur est passé (ou est KO). Après le dernier, le marchand remballe : renvoie true.
@@ -507,7 +515,7 @@ async function deroulerTour(partie, i, ctl) {
   // Le marchand est de passage
   if (marchandArrive(partie)) {
     ouvrirBoutique(partie);
-    await ctl.dire("🏪 Le marchand ouvre sa boutique !");
+    await ctl.dire("🏪 Le marchand est là ! Chacun ira le voir pendant son tour.");
   }
   if (partie.boutique?.attendus.includes(j)) await visiter();
 
@@ -563,6 +571,7 @@ async function deroulerTour(partie, i, ctl) {
   }
 
   async function visiter() {
+    remplirEtal(partie); // celui qui passe après trouve aussi un étal plein
     const { cartes } = partie.boutique;
     let achats = 0;
     while (cartes.length) {

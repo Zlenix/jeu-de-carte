@@ -168,7 +168,8 @@ function afficherMarchand() {
     if (i === 0) n++;
   }
   $("marchand").hidden = !enVie(partie.joueurs[0]);
-  $("marchand").textContent = n ? `🏪 dans ${n} tour${n > 1 ? "s" : ""}` : "🏪 ce tour-ci !";
+  const bientotMoi = n === 1 && i === 0 && !!partie.boutique?.attendus.includes(partie.joueurs[0]);
+  $("marchand").textContent = bientotMoi ? "🏪 à ton tour !" : n ? `🏪 dans ${n} tour${n > 1 ? "s" : ""}` : "🏪 ce tour-ci !";
   $("marchand").classList.toggle("bientot", n < 2);
 }
 
@@ -453,10 +454,11 @@ const commandes = {
       if (c >= 0) departOr = milieu(etals[c]);
       partager("boutique", c);
     } else {
-      $("message").textContent = nommer(qui(k, "", "Le bot regarde la boutique…"));
+      const suite = partie.boutique.attendus.includes(partie.joueurs[0]) ? " Tu iras pendant ton tour !" : "";
+      $("message").textContent = nommer(qui(k, "", "Le bot regarde la boutique…")) + suite;
       await attendre(1500);
       c = await choixAdverse(k, "boutique", () => botBoutique(j, cartes), (v) =>
-        Number.isInteger(v) && (v === -1 || (!!cartes[v] && prix(cartes[v]) <= j.or) || (v <= VENDRE && !!enVente(j)[VENDRE - v])), "Le bot regarde la boutique…");
+        Number.isInteger(v) && (v === -1 || (!!cartes[v] && prix(cartes[v]) <= j.or) || (v <= VENDRE && !!enVente(j)[VENDRE - v])), "Le bot regarde la boutique…" + suite);
     }
     montrerCartes([]);
     return c;
@@ -722,7 +724,7 @@ function remplirIndex() {
     <li>🎯 <strong>Concentration</strong> : un raté donne 1 jeton (${JETONS_MAX} maximum). ${PRIX_DE} jetons déplacent le dé de 1.</li>
     <li>🛡️ <strong>Se défendre</strong> : au lieu d'attaquer. Les dégâts reçus sont divisés par deux (arrondis, 1 minimum), et tu lances le dé : avec un ${GARDE.parer}, les coups ne te font aucun dégât. Jamais deux tours de suite.</li>
     <li>💰 <strong>Or</strong> : une carte piochée puis jetée rapporte ${OR.jetee} pièce, une carte vendue ${OR.vente}. ${OR.pioche} pièces paient une pioche en plus, une fois par tour.</li>
-    <li>🏪 <strong>Marchand</strong> : il passe tous les ${BOUTIQUE.tous / 2} tours avec ${BOUTIQUE.cartes} cartes. Objet ${BOUTIQUE.prix.objet} 💰, seconde main ${BOUTIQUE.prix.main} 💰, arme ${BOUTIQUE.prix.arme} 💰, armure ${BOUTIQUE.prix.armure} 💰. Une carte achetée n'est plus là pour l'autre joueur.</li>
+    <li>🏪 <strong>Marchand</strong> : il passe tous les ${BOUTIQUE.tous / 2} tours avec ${BOUTIQUE.cartes} cartes. Objet ${BOUTIQUE.prix.objet} 💰, seconde main ${BOUTIQUE.prix.main} 💰, arme ${BOUTIQUE.prix.arme} 💰, armure ${BOUTIQUE.prix.armure} 💰. Chacun va le voir pendant son tour. Une carte achetée est remplacée par une autre.</li>
     <li>⚔️ <strong>2 contre 2</strong> : à chaque tour, tu choisis qui attaquer. Un joueur KO ne joue plus, mais son allié peut encore gagner pour deux.</li>
     <li>🔁 <strong>Réserve</strong> : une arme ou une seconde main de côté, à échanger une fois par tour avant le dé.</li></ul>` +
     rayon("Personnages", "perso", PERSOS) + rayon("Armes", "arme", ARMES) + rayon("Seconde main", "main", MAINS) + rayon("Armures", "armure", ARMURES) + rayon("Objets à usage unique", "objet", OBJETS);
