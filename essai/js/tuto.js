@@ -48,12 +48,18 @@ const PAGES = [
       <p>À toi de choisir : les dépenser tout de suite, ou les garder pour un gros coup.</p>`,
   },
   {
-    titre: "Ton arme renforce ton personnage",
-    html: () => `<div class="vitrine">${carteDe(PERSOS, "chevalier", "perso")}${carteDe(ARMES, "lance", "arme")}</div>
-      <p>C'est toujours ton personnage qui attaque. Ton arme <strong>ajoute</strong> ses dégâts sur ses numéros.</p>
-      <p>Ici, avec un 4 : 5 + 5 = <strong>10 dégâts</strong> !</p>
-      <p>Et avec un 2 ou un 6, le Chevalier raterait, mais la Lance le fait <strong>toucher quand même</strong>.</p>
-      <p>Pendant la partie, tout est déjà additionné sur ton personnage. En <strong>orange</strong> : les numéros renforcés par ton arme.</p>`,
+    titre: "Les types d'attaques",
+    html: () => `<div class="vitrine">${carteDe(PERSOS, "nain", "perso")}</div>
+      <p>Sous chaque numéro, un dessin montre le <strong>type</strong> de l'attaque.</p>
+      <p>${Object.values(TYPES_DEGATS).map((d) => `<span class="type" style="background:${d.couleur}">${d.icone} ${d.nom}</span>`).join(" ")}</p>
+      <p>Le Nain a des attaques contondantes 🔨, une tranchante 🗡️ et une de feu 🔥.</p>`,
+  },
+  {
+    titre: "Ton arme améliore tes attaques",
+    html: (nain = PERSOS.find((c) => c.id === "nain").coups[2], hache = ARMES.find((c) => c.id === "hache").bonus.contondant) => `<div class="vitrine">${carteDe(PERSOS, "nain", "perso")}${carteDe(ARMES, "hache", "arme")}</div>
+      <p>C'est toujours ton personnage qui attaque. Ton arme <strong>ajoute des dégâts</strong> aux attaques de ses types.</p>
+      <p>La Hache améliore 🔨 et 🗡️ : avec un 2, le Nain fait ${nain} + ${hache} = <strong>${nain + hache} dégâts</strong> ! Mais elle ne change rien à son attaque de feu.</p>
+      <p>Pendant la partie, tout est déjà additionné sur ton personnage. En <strong>orange</strong> : les attaques améliorées.</p>`,
   },
   {
     titre: "Les autres cartes",
@@ -130,7 +136,7 @@ async function astuce(id, texte, cible) {
 }
 
 const ASTUCES_CARTES = {
-  arme: "<strong>Une arme !</strong> Sur ses numéros verts, elle ajoute ces dégâts à ton personnage, même là où il rate. Clique sur la carte pour la prendre.",
+  arme: "<strong>Une arme !</strong> Elle ajoute des dégâts aux attaques de ses types. L'étiquette jaune te dit combien de tes attaques elle améliore. Clique sur la carte pour la prendre.",
   armure: "<strong>Une armure !</strong> Elle a ses propres PV et prend les coups à ta place. En avoir une est presque toujours mieux que rien.",
   objet: "<strong>Un objet !</strong> Si tu le gardes, il va dans ton sac (3 places). Tu pourras l'utiliser une seule fois, avant de lancer le dé.",
   perso: "<strong>Un nouveau personnage !</strong> Si tu le prends, il remplace le tien. Tu gardes la même proportion de vie, mais ses numéros sont différents.",

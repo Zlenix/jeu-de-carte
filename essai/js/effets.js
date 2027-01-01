@@ -64,7 +64,7 @@ const carteDuCamp = (k, n) => $("camp" + k).children[n];
 const FLECHE = `<svg viewBox="0 0 90 24"><path d="M4 12h64" stroke="#8a5a33" stroke-width="6" stroke-linecap="round"/><path d="M64 2l24 10-24 10z" fill="#c9d3dc" stroke="#2b1b2e" stroke-width="4" stroke-linejoin="round"/><path d="M4 4l12 8-12 8M14 4l12 8-12 8" fill="none" stroke="#e5484d" stroke-width="4"/></svg>`;
 const caillou = (c) => `<svg viewBox="0 0 50 50"><path d="M8 30C4 14 18 4 30 7s18 16 12 28-28 12-34-5z" fill="${c}" stroke="#2b1b2e" stroke-width="5"/></svg>`;
 // Les armes à distance : ce qu'elles tirent, et sa largeur.
-const TIRS = { arc: [FLECHE, 70], arbalete: [FLECHE, 84] };
+const TIRS = { arc: [FLECHE, 70], arbalete: [FLECHE, 84], arcFeu: [FLECHE, 78, "enflamme"], catapulte: [caillou("#8d8a94"), 62], sarbacane: [FLECHE, 42] };
 const BRUITS = { masse: ["BOUM !", "BONG !"], belier: ["BOUM !", "BLAM !"], fleau: ["BONK !"], catapulte: ["BADABOUM !"], baliste: ["TCHAK !"], marteauFoudre: ["ZZZAP !"], forgeron: ["BONG !"], hacheGlace: ["CRRRIC !"], vampire: ["SLURP !"], epeeFeu: ["FWOUSH !"], perso: ["PIF !", "PAF !", "BAFFE !", "BING !"], arme: ["TCHAC !", "SHLAK !", "PAF !", "ZBAM !"] };
 
 // Le personnage quitte sa carte, son arme à la main : une copie vole, l'original se cache.
