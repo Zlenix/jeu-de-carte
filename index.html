@@ -10,7 +10,12 @@
 <meta property="og:description" content="Jeu de cartes et de dé médiéval et rigolo, gratuit dans le navigateur : pioche des armes, des armures et des personnages, lance le dé et bats le bot !">
 <meta property="og:url" content="https://zlenix.com/jeu-de-carte/">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="style.css?v=541f07e6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/apple-180.png">
+<meta name="apple-mobile-web-app-title" content="Jeu de carte">
+<meta name="theme-color" content="#2b1b2e">
+<link rel="stylesheet" href="style.css?v=f4a811c6">
 </head>
 <body>
 <main>
@@ -38,6 +43,7 @@
   <button id="ouvrirIndex">Index<span class="long"> des cartes</span></button>
   <button id="ouvrirLigne"><span class="long">Jouer</span> <span class="debut">en ligne</span></button>
   <button id="nouvelle" class="secondaire">Nouvelle partie</button>
+  <button id="installerMenu" class="secondaire" hidden>📲 Installer le jeu</button>
   </div>
   <h2>Journal</h2>
   <ol id="journal"></ol>
@@ -50,6 +56,7 @@
   <div id="page"></div>
   <div id="navTuto"></div>
   <p id="points"></p>
+  <div id="proposer" hidden><button id="installer" class="secondaire">📲 Installer le jeu</button><p id="aideInstaller" aria-live="polite" hidden></p></div>
 </dialog>
 <dialog id="ligne" aria-labelledby="titreLigne">
   <h1 id="titreLigne"></h1>
@@ -74,5 +81,6 @@
 <script src="js/tuto.js?v=56d6dbc5"></script>
 <script src="js/reseau.js?v=27a933b8"></script>
 <script src="js/enligne.js?v=c9f8c9c8"></script>
+<script src="js/installer.js?v=af4386ad"></script>
 </body>
 </html>

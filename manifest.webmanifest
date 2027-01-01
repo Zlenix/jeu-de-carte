@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "Jeu de carte",
+  "short_name": "Jeu de carte",
+  "description": "Des cartes, un dé et de la baston médiévale !",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2b1b2e",
+  "theme_color": "#2b1b2e",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "icones/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icones/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icones/icone-pleine-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

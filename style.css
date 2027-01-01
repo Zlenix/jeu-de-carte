@@ -394,3 +394,9 @@ aside button { width: 100%; font-size: 15px; margin-bottom: 12px; padding: 8px; 
   .e-feu::after, .e-poison::after, .e-gel::after, .e-choc::after { font-size: 13px; letter-spacing: 2px; right: auto; left: 3px; } .bruit { width: 130px; }
 }
 @media (max-width: 700px) { main { overflow-x: clip; overflow-clip-margin: 6px; } } /* une animation qui dépasse ferait dézoomer le téléphone */
+
+/* Installer le jeu : proposé sur l'écran d'accueil (la seule page du tutoriel sans numéro) et dans le menu. */
+#proposer { display: none; } #points:empty + #proposer:not([hidden]) { display: block; margin-top: 16px; padding-top: 14px; border-top: 3px dashed #2b1b2e44; }
+#proposer button { font-size: 16px; padding: 8px 16px; } #aideInstaller { margin-top: 12px; }
+#installerMenu[hidden] { display: none; }
+@media (max-width: 700px) { #installerMenu { display: none; } }
