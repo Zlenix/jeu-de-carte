@@ -85,8 +85,8 @@ const MAINS = [
   { id: "pipe", nom: "Dé pipé", copies: 1, pouvoir: "Tes 1 deviennent des 6." },
   { id: "gantelet", nom: "Gantelet", copies: 1, pouvoir: "Ajoute 1 à ton dé (un 6 reste un 6)." },
   { id: "torche", nom: "Torche", copies: 2, pouvoir: "+2 dégâts si tu touches avec un chiffre impair." },
-  { id: "bouclier", nom: "Bouclier", copies: 2, valeur: 3, pouvoir: "Bloque tous les coups adverses faits avec un 5." },
-  { id: "miroir", nom: "Miroir", copies: 1, valeur: 2, pouvoir: "Si on te touche avec un 6, l'attaquant prend 3 dégâts (sans pouvoir en mourir)." },
+  { id: "bouclier", nom: "Bouclier", copies: 2, valeur: 3, pouvoir: "Bloque les coups adverses faits avec un 5. En défense, si ton dé tombe sur 5, tu es immunisé." },
+  { id: "miroir", nom: "Miroir", copies: 1, valeur: 2, pouvoir: "Touché par un 6 : l'attaquant prend 3 dégâts. En défense, si ton dé tombe sur 6, il se reprend toute son attaque (sans pouvoir en mourir)." },
   { id: "potion", nom: "Potion", copies: 1, valeur: 3, pouvoir: "Quand tu fais un 1, tu récupères 3 PV." },
   { id: "grimoire", nom: "Grimoire", copies: 1, valeur: 2, pouvoir: "Quand tu fais un 2, tu pioches une carte après l'attaque." },
   { id: "enclume", nom: "Enclume", copies: 1, valeur: 4, pouvoir: "À chaque touche, forge +2 dégâts répartis au hasard sur tes numéros." },
@@ -304,9 +304,10 @@ const PARADE = { nom: "Parade" };
 
 // Ce qui annule tout coup fait avec ce numéro chez le défenseur, s'il y a quelque chose.
 function protection(def, de) {
+  if (def.parade) return PARADE;
   if ((def.armure?.id === "cape" && de === 6) || (def.armure?.id === "cuir" && de === 1)) return def.armure;
   if ((def.main?.id === "bouclier" && de === 5) || (def.main?.id === "casserole" && de === 2)) return def.main;
-  return def.parade ? PARADE : def.bulle ? BULLE : null;
+  return def.bulle ? BULLE : null;
 }
 
 function appliquerEffet(def, effet) {
@@ -344,7 +345,9 @@ function attaquer(partie, att, def, de, source, bonus = 0) {
   if (!degats) {
     const garde = protection(def, de) ?? def.armure;
     if (garde === BULLE) def.bulle = false;
-    return { touche: false, pare: garde.nom };
+    const renvoi = garde === PARADE && def.main?.id === "miroir"; // avec le Miroir, une parade est forcément un 6
+    const renvoye = calculerDegats(att, de, source) + bonus;
+    return { touche: false, pare: garde.nom, retours: renvoi ? [{ texte: "Le miroir renvoie l'attaque sur", ...blesser(partie, att, renvoye, 1) }] : [] };
   }
   const parArme = source === "arme";
   const traverse = parArme && att.arme.id === "spectral";
@@ -534,9 +537,9 @@ async function deroulerTour(partie, i, ctl) {
       de = Math.min(6, de + 2);
       await ctl.dire(`Armure de plaques : le ${avant} devient un ${de} !`);
     }
-    if (de >= GARDE.parer) {
+    if (de >= GARDE.parer || (de === 5 && j.main?.id === "bouclier")) {
       j.parade = true;
-      await ctl.dire(`${de} : parade parfaite ! Aucun coup ne ${t(i, "te", "lui")} fera de dégâts.`);
+      await ctl.dire(`${de} : ${t(i, "tu es immunisé", "le bot est immunisé")} ! Aucun coup ne ${t(i, "te", "lui")} fera de dégâts.${j.main?.id === "miroir" ? " Et le Miroir les renverra !" : ""}`);
     } else await ctl.dire(`${de} : dégâts divisés par deux.`);
     if (j.armure?.id === "pieces") {
       j.or += 3;
@@ -810,10 +813,11 @@ function botAjuste(j, adv, de, choix, { sources, bonus }) {
 const MARGE = 1.1; // le bot aime attaquer : sinon les parties traînent
 function gainDefense(j, adv) {
   const dur = j.armure?.id === "plaques" ? 2 : 0;
-  const parer = (7 - GARDE.parer + dur) / 6; // chances de parade
+  const parer = (7 - GARDE.parer + dur + (j.main?.id === "bouclier" ? 1 : 0)) / 6; // chances de parade
   const recu = moyenneContre(adv, j);
   const moitie = moyenneContre(adv, { ...j, garde: true });
   let gain = recu - moitie + parer * moitie;
+  if (j.main?.id === "miroir") gain += parer * recu * 0.8;
   if (j.armure?.id === "epines") gain += 1;
   if (j.armure?.id === "pieces") gain += 1.8;
   if (j.arme?.id === "forgeron") gain += 2;

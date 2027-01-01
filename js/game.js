@@ -54,7 +54,7 @@ function badges(j) {
   const actifs = Object.keys(EFFETS).filter((e) => j.effets[e]);
   const liste = actifs.map((e) => `<span title="${EFFETS[e].nom} : ${EFFETS[e].texte}">${EFFETS[e].icone} ${j.effets[e]}</span>`);
   if (j.garde) liste.push(`<span title="Les dégâts reçus sont divisés par deux">🛡️ ÷2</span>`);
-  if (j.parade) liste.push(`<span title="Parade : aucun dégât des coups reçus">✨ Parade</span>`);
+  if (j.parade) liste.push(`<span title="Immunisé : aucun dégât des coups reçus">✨ Immunisé</span>`);
   if (j.bulle) liste.push(`<span title="Bloque le prochain coup">🫧 Bulle</span>`);
   if (j.boost.piment) liste.push(`<span title="Dégâts en plus ce tour-ci">🌶️ +${j.boost.piment}</span>`);
   if (j.boost.patte) liste.push(`<span title="Un raté sera relancé">🐇 Chance</span>`);
@@ -576,7 +576,8 @@ const commandes = {
     colorerDe($("de"), r.touche ? "#a5e6a0" : "#ffb3b5");
     $("de").className = r.touche ? "bravo" : "zut";
     if (!r.touche) {
-      dire(r.pare ? `${de} : coup annulé ! (${r.pare})` : `${de} : raté !`);
+      const retours = (r.retours ?? []).map((x) => ` ${x.texte} ${qui(k, "toi", "le bot")} : ${pluriel(x.degats)} !`).join("");
+      dire(r.pare ? `${de} : coup annulé ! (${r.pare})${retours}` : `${de} : raté !`);
       const garde = r.pare && ([...camps[1].children].find((el) => el.querySelector("h3").textContent === r.pare) ?? camps[1].children[0]);
       if (garde) {
         garde.classList.add("pare");
@@ -609,7 +610,8 @@ const commandes = {
     }
     if (!r.touche) {
       const plein = vus[k].jetons === JETONS_MAX;
-      afficher();
+      if (!r.retours?.some((x) => x.casse)) afficher();
+      r.retours?.forEach((x) => secouer(k, x));
       flotter(camps[0].children[0], plein ? "🎯 max !" : "+1 🎯", "effet");
     }
     await attendre(1200);
