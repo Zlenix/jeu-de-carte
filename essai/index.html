@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeu de carte : version d'essai</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Jeu de cartes et de dé médiéval et rigolo, gratuit dans le navigateur : pioche des armes, des armures et des personnages, lance le dé et bats le bot, ou un ami en ligne !">
+<link rel="stylesheet" href="../style.css?v=541f07e6">
+<link rel="stylesheet" href="essai.css?v=7669499c">
+</head>
+<body>
+<main>
+  <div class="rang">
+    <section class="joueur bot" id="zone1"><h2><span id="nom1">Le bot</span></h2><div class="camp" id="camp1"></div><div class="tresor" id="tresor1"><canvas id="pile1" role="img" aria-label="Pile de jetons"></canvas><div class="bourse" id="bourse1"></div></div><div class="sac" id="sac1" aria-label="Sac de l'adversaire"></div></section>
+    <section class="joueur bot" id="zone3" hidden><h2><span id="nom3">Bot 2</span></h2><div class="camp" id="camp3"></div><div class="tresor" id="tresor3"><canvas id="pile3" role="img" aria-label="Pile de jetons"></canvas><div class="bourse" id="bourse3"></div></div><div class="sac" id="sac3" aria-label="Sac du deuxième adversaire"></div></section>
+  </div>
+  <section class="centre" id="centre">
+    <div class="pioche" aria-label="Pioche"><span id="reste"></span><small>cartes</small><small class="tas"><span id="jetees"></span> jetées</small><span id="marchand"></span></div>
+    <div id="piochee"></div>
+    <div class="commandes">
+      <p id="message" aria-live="polite"></p>
+      <div id="actions"></div>
+    </div>
+    <canvas id="de" width="480" height="400" role="img" aria-label="Dé"></canvas>
+  </section>
+  <div class="rang">
+    <section class="joueur moi" id="zone0"><h2><span id="nom0">Toi</span></h2><div class="camp" id="camp0"></div><div class="tresor" id="tresor0"><canvas id="pile0" role="img" aria-label="Pile de jetons"></canvas><div class="bourse" id="bourse0"></div></div><div class="sac" id="sac0" aria-label="Ton sac"></div></section>
+    <section class="joueur allie" id="zone2" hidden><h2><span id="nom2">Ton allié</span></h2><div class="camp" id="camp2"></div><div class="tresor" id="tresor2"><canvas id="pile2" role="img" aria-label="Pile de jetons"></canvas><div class="bourse" id="bourse2"></div></div><div class="sac" id="sac2" aria-label="Sac de ton allié"></div></section>
+  </div>
+</main>
+<aside>
+  <div class="menu">
+  <button id="ouvrirTuto">Comment jouer ?</button>
+  <button id="ouvrirIndex">Index<span class="long"> des cartes</span></button>
+  <button id="ouvrirLigne"><span class="long">Jouer</span> <span class="debut">en ligne</span></button>
+  <button id="nouvelle" class="secondaire">Nouvelle partie</button>
+  </div>
+  <p class="versions">🧪 Version d'essai · <a href="../">version normale</a></p>
+  <h2>Journal</h2>
+  <ol id="journal"></ol>
+</aside>
+<div id="fin" role="dialog" aria-modal="true" aria-labelledby="finTitre" hidden>
+  <div><div id="finDessin"></div><h1 id="finTitre"></h1><p id="finTexte"></p><button id="rejouer">Rejouer</button> <button id="seulFin" class="secondaire" hidden>Jouer contre le bot</button></div>
+</div>
+<dialog id="tuto" aria-labelledby="titreTuto">
+  <h1 id="titreTuto"></h1>
+  <div id="page"></div>
+  <div id="navTuto"></div>
+  <p id="points"></p>
+</dialog>
+<dialog id="ligne" aria-labelledby="titreLigne">
+  <h1 id="titreLigne"></h1>
+  <div id="pageLigne"></div>
+  <div id="navLigne"></div>
+</dialog>
+<div id="bandeau" role="status" hidden><span id="texteBandeau"></span> <button id="seul" class="secondaire">Jouer contre le bot</button></div>
+<div id="astuce" role="dialog" aria-modal="true" aria-labelledby="texteAstuce" hidden>
+  <div id="bulleAstuce"><p id="texteAstuce"></p><button id="compris">Compris !</button></div>
+</div>
+<dialog id="zoom" aria-label="Détail de la carte"></dialog>
+<dialog id="index" aria-labelledby="titreIndex">
+  <header><h1 id="titreIndex">Index des cartes</h1><button id="fermerIndex">Fermer</button></header>
+  <div id="cartes"></div>
+</dialog>
+<script src="js/rules.js?v=08b07f6a"></script>
+<script src="../js/art.js?v=e125b9e1"></script>
+<script src="../js/de.js?v=83398597"></script>
+<script src="js/game.js?v=e9f5d11e"></script>
+<script src="js/jetons.js?v=988b4851"></script>
+<script src="js/effets.js?v=eb9246e0"></script>
+<script src="js/tuto.js?v=10f43a2e"></script>
+<script src="../js/reseau.js?v=27a933b8"></script>
+<script src="js/enligne.js?v=499c3303"></script>
+</body>
+</html>

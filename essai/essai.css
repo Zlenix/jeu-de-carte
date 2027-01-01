@@ -1,0 +1,22 @@
+/* Version d'essai : trois cartes devant chaque joueur, des jetons et un sac. Le reste vient de ../style.css. */
+@media (min-width: 861px) { .joueur { grid-template-columns: minmax(0, 1fr) 64px 124px; } }
+.tresor canvas { width: 64px; } .bourse { justify-content: center; }
+.carte:nth-child(3) { transform: rotate(1.2deg); }
+.camp .carte { flex-basis: 250px; }
+.sac { grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.versions { font-size: 13px; margin: 8px 0; } .versions a { color: inherit; }
+/* Un numéro renforcé par l'arme, sur la carte du personnage */
+.nums .fort i { background: #d9480f; } .nums .fort b { color: #b53b08; }
+.nums .vise i { background: var(--or); }
+.visite .prix { max-width: 100%; white-space: normal; line-height: 1.15; }
+/* L'arme que le personnage tient pendant qu'il attaque */
+.acteur .enMain { position: absolute; width: 72%; height: 72%; right: -42%; top: 4%; overflow: visible; }
+@media (max-width: 860px) { .sac { grid-template: auto / repeat(3, minmax(0, 1fr)); } .tresor canvas { width: 40px; } }
+@media (max-width: 700px) {
+  .camp .carte:first-child { grid-column: 1 / -1; }
+  .sac { grid-template: auto / repeat(3, minmax(0, 1fr)); } .bot .sac, .allie .sac { grid-template-columns: repeat(3, 27px); }
+  .bot .tresor canvas, .allie .tresor canvas, .tresor canvas { width: 34px; }
+  .equipes .bot .camp .carte:first-child { grid-column: auto; } .equipes .bot .sac { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 701px) { .equipes .sac { grid-template: auto / repeat(3, minmax(0, 1fr)); } .equipes .tresor canvas { width: 44px; } }
+@media (min-width: 701px) and (max-width: 1499px), (min-width: 701px) and (max-height: 879px) { .equipes .camp .carte:first-child { grid-column: 1 / -1; } }

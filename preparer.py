@@ -5,13 +5,14 @@ import pathlib
 import re
 
 ici = pathlib.Path(__file__).parent
-page = ici / "index.html"
+pages = [ici / "index.html", ici / "essai" / "index.html"]
 
 
 def numeroter(m):
-    contenu = (ici / m[2]).read_bytes().replace(b"\r\n", b"\n")
+    contenu = (page.parent / m[2]).read_bytes().replace(b"\r\n", b"\n")
     return f'{m[1]}="{m[2]}?v={hashlib.sha1(contenu).hexdigest()[:8]}"'
 
 
-texte = page.read_text(encoding="utf-8")
-page.write_text(re.sub(r'(src|href)="((?:js/)?\w+\.(?:js|css))(?:\?v=\w+)?"', numeroter, texte), encoding="utf-8", newline="\n")
+for page in pages:
+    texte = page.read_text(encoding="utf-8")
+    page.write_text(re.sub(r'(src|href)="((?:\.\./)?(?:js/)?\w+\.(?:js|css))(?:\?v=\w+)?"', numeroter, texte), encoding="utf-8", newline="\n")
