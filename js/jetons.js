@@ -4,7 +4,7 @@
 const CHUTE = { gravite: 1900, rebond: 0.55, frottement: 0.86, rayon: 15, sol: 1.45 /* secondes avant de rentrer */ };
 
 const pieces = [];
-const enVol = [{ jetons: 0, or: 0 }, { jetons: 0, or: 0 }]; // gagnés mais pas encore arrivés
+const enVol = [0, 1, 2, 3].map(() => ({ jetons: 0, or: 0 })); // gagnés mais pas encore arrivés
 const toile = document.createElement("canvas");
 toile.id = "pluie";
 toile.setAttribute("aria-hidden", "true");
@@ -33,7 +33,7 @@ function afficherBourse(i) {
 // ---------- Les piles en 3D, entre l'armure et le sac ----------
 
 // Trois colonnes : deux pour l'or, une pour les jetons. h : hauteur au-dessus de sa place, v : vitesse.
-const piles = [{ or: [], jetons: [] }, { or: [], jetons: [] }];
+const piles = [0, 1, 2, 3].map(() => ({ or: [], jetons: [] }));
 const PILE = { rayon: 15, epais: 6, plat: 0.42 };
 
 // Où se pose la n-ième pièce, en pixels dans le dessin. m : mesures du dessin.
@@ -105,7 +105,7 @@ function tasser(dt) {
 }
 
 function dessinerPiles() {
-  for (const i of [0, 1]) {
+  for (const i of partie.joueurs.keys()) {
     const canvas = $("pile" + i);
     const m = mesures(canvas);
     const net = devicePixelRatio || 1;
@@ -233,7 +233,7 @@ function demarrer() {
     const c = $("centre").getBoundingClientRect();
     const bords = {
       gauche: c.left, droite: c.right, sol: Math.min(c.bottom, innerHeight - 6),
-      cibles: [0, 1].map((i) => ({ jetons: sommet(i, "jetons"), or: sommet(i, "or") })),
+      cibles: partie.joueurs.map((_, i) => ({ jetons: sommet(i, "jetons"), or: sommet(i, "or") })),
     };
     const pas = Math.min(600, Math.ceil(ecoule * 240));
     let bouge = false;

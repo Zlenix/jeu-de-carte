@@ -5,7 +5,7 @@ const PAGES = [
   {
     titre: "Jeu de carte",
     html: () => `<div class="vitrine">${dessin("barbare")}${dessin("bombe")}${dessin("mage")}</div>
-      <p>Des cartes, un dé, et un bot (l'ordinateur) à aplatir !</p>`,
+      <p>Des cartes, un dé, et un bot (l'ordinateur) à aplatir ! Ou des amis, en ligne.</p>`,
   },
   {
     titre: "Le but",
@@ -51,8 +51,9 @@ const PAGES = [
     titre: "L'or",
     html: () => `<p class="codeAmi">💰</p>
       <p>Chaque carte piochée que tu jettes te donne <strong>${OR.jetee} pièce</strong>.</p>
-      <p>Avant de lancer le dé, tu peux aussi <strong>vendre</strong> tes cartes avec le bouton sous ton or : ${OR.vente} pièces chacune.</p>
-      <p>Avec <strong>${OR.pioche} pièces</strong>, tu paies une pioche en plus.</p>`,
+      <p>Avant de lancer le dé, tu peux aussi <strong>vendre</strong> tes cartes avec le petit bouton au-dessus de chacune : ${OR.vente} pièces chacune.</p>
+      <p>Avec <strong>${OR.pioche} pièces</strong>, tu paies une pioche en plus.</p>
+      <p>🏪 Tous les ${BOUTIQUE.tous / 2} tours, un <strong>marchand</strong> passe : garde un peu d'or pour lui !</p>`,
   },
   {
     titre: "Ton personnage et ton arme",
@@ -91,7 +92,7 @@ function montrerPage(n) {
   const fermer = () => $("tuto").close();
   const boutons =
     n === 0
-      ? [bouton("Apprendre à jouer", () => commencerTuto()), bouton("Je sais déjà jouer", fermer, true), bouton("Jouer avec un ami", () => ouvrirLigne(), true)]
+      ? [bouton("Apprendre à jouer", () => commencerTuto()), bouton("1 contre 1", fermer, true), bouton("2 contre 2", () => (contreLeBot(4), fermer()), true), bouton("Jouer en ligne", () => ouvrirLigne(), true)]
       : [bouton("Retour", () => montrerPage(n - 1), true), bouton(derniere ? (commencee ? "Reprendre la partie" : "C'est parti !") : "Suivant", derniere ? fermer : () => montrerPage(n + 1))];
   $("navTuto").replaceChildren(...boutons);
   $("points").textContent = n === 0 ? "" : `${n} / ${PAGES.length - 1}`;
@@ -153,7 +154,8 @@ $("ouvrirTuto").onclick = () => {
 };
 
 // Au chargement : une table derrière l'écran d'accueil.
-partie = nouvellePartie();
+partie = Object.assign(nouvellePartie(), { siege: 0 });
+document.body.dataset.tour = 0;
 poserDe($("de"));
 afficher();
 montrerPage(0);

@@ -15,7 +15,7 @@ h2 { font-size: 18px; }
 .tresor { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-width: 0; }
 .tresor canvas { display: block; width: 104px; flex: 1 1 90px; min-height: 90px; height: 90px; } .bourse { display: flex; justify-content: space-between; }
 .joueur h2 { grid-column: 1 / -1; text-align: center; margin-bottom: 4px; color: #fff; text-shadow: 0 2px var(--encre); }
-body[data-tour="0"] .moi, body[data-tour="1"] .bot { border-color: var(--or); }
+.joueur.actif { border-color: var(--or); }
 .camp { display: flex; justify-content: center; gap: 14px; }
 
 .carte {
@@ -32,6 +32,10 @@ body[data-tour="0"] .moi, body[data-tour="1"] .bot { border-color: var(--or); }
 .reserver { font-size: 13px; padding: 4px 8px; margin-top: 6px; border-width: 3px; border-radius: 10px; box-shadow: 0 2px 0 var(--encre); }
 #actions.petits { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; } #actions.petits button { font-size: 14px; padding: 6px 4px; white-space: pre-line; } #actions.petits button:last-child:nth-child(even) { grid-column: 1 / -1; }
 #marche { display: grid; gap: 6px; }
+.objet { position: relative; }
+.vendre { position: absolute; z-index: 4; top: -13px; right: 8px; font-size: 12px; line-height: 1.2; padding: 2px 7px; border-width: 2px; border-radius: 9px; box-shadow: 0 2px 0 var(--encre); white-space: nowrap; }
+.moi h2 { text-align: left; padding-left: 14px; }
+.objet .vendre { top: -9px; right: auto; left: -6px; font-size: 11px; padding: 1px 5px; }
 #marche button { font-size: 13px; padding: 3px 4px; border-width: 2px; border-radius: 9px; box-shadow: 0 2px 0 var(--encre); white-space: nowrap; }
 #marche button:disabled { background: #fff; opacity: .45; }
 #pluie { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 25; pointer-events: none; }
@@ -81,6 +85,19 @@ body[data-tour="0"] .moi, body[data-tour="1"] .bot { border-color: var(--or); }
 #reste { font-size: 30px; line-height: 1; }
 .tas { margin-top: 8px; font-size: 12px; }
 #piochee { display: flex; gap: 10px; justify-content: center; }
+.pioche { position: relative; }
+#marchand { position: absolute; top: calc(100% + 16px); left: 50%; translate: -50% 0; font-size: 13px; line-height: 1.3; padding: 1px 8px; white-space: nowrap; color: var(--encre); background: #fff; border: 3px solid var(--encre); border-radius: 10px; }
+#marchand.bientot { background: var(--or); }
+/* La boutique : un auvent rayé au-dessus des cartes */
+.boutique #piochee { position: relative; padding: 36px 12px 14px; background: #8a5a33; border: 4px solid var(--encre); border-radius: 12px; }
+.boutique #piochee::before {
+  content: ""; position: absolute; z-index: 2; inset: -10px -14px auto; height: 34px; border: 4px solid var(--encre); border-radius: 10px 10px 16px 16px;
+  background: repeating-linear-gradient(90deg, #e5484d 0 24px, #fff6df 24px 48px);
+}
+.boutique .prix { display: block; margin: 8px auto 0; font-size: 14px; padding: 4px 10px; border-width: 3px; }
+.boutique #piochee .carte { transform: none; } .boutique #piochee small, .boutique #marchand { display: none; }
+.boutique #piochee .carte svg { width: 60px; height: 60px; } .boutique #piochee .carte { min-height: 0; }
+.tropCher { opacity: .65; }
 .multi { grid-template-columns: auto minmax(200px, 270px); justify-content: center; }
 .multi .pioche, .multi #de { display: none; }
 .multi #actions { flex-direction: column; }
@@ -135,6 +152,9 @@ aside button { width: 100%; font-size: 15px; margin-bottom: 12px; padding: 8px; 
 /* Jouer avec un ami */
 #ligne p { margin: 8px 0; } #infoLigne { min-height: 1.4em; color: var(--rouge); }
 #ligne form { margin-top: 18px; } #ligne form div { display: flex; justify-content: center; gap: 8px; margin-top: 6px; }
+#ligne h2 { font-size: 19px; margin-bottom: 6px; } #liste { display: grid; gap: 8px; max-height: 190px; overflow: auto; padding: 4px 4px 8px; } #liste button { font-size: 16px; padding: 7px 12px; }
+.reglages { display: grid; gap: 10px; text-align: left; font-size: 16px; line-height: 1.3; } .reglages label { display: flex; gap: 12px; align-items: center; padding: 9px 14px; background: #fff; border: 3px solid var(--encre); border-radius: 14px; cursor: pointer; } .reglages input { width: 22px; height: 22px; flex: none; accent-color: #2e7d32; }
+.places { list-style: none; padding: 0; display: grid; gap: 6px; font-size: 16px; } .places li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 14px; background: #fff; border: 3px solid var(--encre); border-radius: 12px; }
 #code { width: 8.5em; min-width: 0; font: inherit; font-size: 20px; text-align: center; text-transform: uppercase; letter-spacing: 2px; border: 4px solid var(--encre); border-radius: 14px; background: #fff; color: inherit; }
 .codeAmi { font-size: 44px; letter-spacing: 6px; user-select: all; }
 #bandeau { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 40; width: max-content; max-width: 94vw; padding: 10px 16px; text-align: center; background: var(--papier); border: 4px solid var(--encre); border-radius: 16px; }
@@ -219,8 +239,9 @@ aside button { width: 100%; font-size: 15px; margin-bottom: 12px; padding: 8px; 
 
   .joueur { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 5px 8px; padding: 4px 5px 7px; border-width: 3px; border-radius: 16px; }
   .joueur h2 { grid-column: 1; margin: 0; font-size: 14px; align-self: center; text-align: left; padding-left: 6px; } .moi h2 { display: none; }
+  .camp .carte .vendre, .objet .vendre { grid-area: 1 / 1 / -1 / -1; justify-self: start; top: -9px; right: auto; left: -5px; font-size: 11px; padding: 2px 4px; }
   #marche button { font-size: 12px; padding: 2px 7px; } .bourse span { font-size: 12px; padding: 0 4px; } .tresor { margin: 0; gap: 5px; } .tresor canvas { width: 54px; height: 31px; }
-  #tresor0 { grid-column: 1 / -1; } #tresor1 { grid-area: 1 / 2; justify-content: flex-start; } #tresor1 canvas { width: 48px; height: 28px; }
+  .moi .tresor { grid-column: 1 / -1; } .bot .tresor { grid-area: 1 / 2; justify-content: flex-start; } .bot .tresor canvas { width: 48px; height: 28px; }
   .camp { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .camp .carte { max-width: none; grid-template-columns: 42px minmax(0, 1fr); column-gap: 5px; padding: 4px 5px; align-content: center; border-width: 3px; border-radius: 13px; box-shadow: 0 3px 0 var(--encre); transform: none; }
   .camp .carte > * { grid-column: 2; } .camp .carte small, .camp .pouvoir { display: none; }
@@ -239,8 +260,8 @@ aside button { width: 100%; font-size: 15px; margin-bottom: 12px; padding: 8px; 
   .sac .objet { min-height: 38px; grid-template-columns: 26px minmax(0, 1fr); padding: 2px 4px; border-width: 2px; border-radius: 10px; box-shadow: 0 2px 0 var(--encre); }
   .sac svg { width: 26px; height: 26px; } .sac h3, .sac p { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* Sac du bot : juste les dessins, à côté de son nom */
-  #sac1 { grid-area: 1 / 3; grid-template-columns: repeat(4, 27px); gap: 3px; }
-  #sac1 .objet { display: grid; place-items: center; grid-template: none; min-height: 28px; padding: 0; } #sac1 svg { grid-row: auto; width: 23px; height: 23px; } #sac1 h3, #sac1 p { display: none; }
+  .bot .sac { grid-area: 1 / 3; grid-template-columns: repeat(4, 27px); gap: 3px; }
+  .bot .sac .objet { display: grid; place-items: center; grid-template: none; min-height: 28px; padding: 0; } .bot .sac svg { grid-row: auto; width: 23px; height: 23px; } .bot .sac h3, .bot .sac p { display: none; }
 
   .centre, .centre.multi { grid-template-columns: 44px 136px minmax(0, 1fr); justify-content: stretch; gap: 8px; min-height: 150px; flex: 1; }
   .pioche { grid-area: 1 / 1; width: 42px; height: 60px; border-width: 3px; border-radius: 9px; box-shadow: 2px 2px 0 var(--encre), 4px 4px 0 #a8453a; }
@@ -270,3 +291,50 @@ aside button { width: 100%; font-size: 15px; margin-bottom: 12px; padding: 8px; 
 #zoom::backdrop { background: #2b1b2ebb; }
 #zoom .carte { width: 230px; max-width: none; margin: 0 auto 18px; transform: none; font-size: 17px; animation: pop .25s; }
 #zoom .carte svg { width: 120px; height: 120px; } #zoom .carte h3 { font-size: 21px; } #zoom .pouvoir { font-size: 16px; } #zoom .nums i { width: 26px; line-height: 26px; } #zoom .nums b { font-size: 20px; }
+@media (max-width: 700px) {
+  #marchand { left: 0; translate: 0; top: calc(100% + 12px); font-size: 11px; padding: 0 5px; border-width: 2px; }
+  .centre.boutique { margin-top: 12px; }
+  .boutique #piochee { padding: 30px 5px 10px; gap: 5px; border-width: 3px; }
+  .boutique #piochee::before { inset: -10px -5px auto; height: 32px; }
+  .trois.boutique #piochee .carte { width: 29.5vw; } .boutique #piochee .carte svg { width: 46px; height: 46px; }
+  .boutique .prix { margin-top: 5px; padding: 3px 9px; }
+}
+
+/* ---------- 2 contre 2 : deux zones par rangée, cartes réduites ---------- */
+.rang { display: contents; }
+.equipes .rang { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.allie { background: #2f7fd03d; } .equipes .moi { background: #2f7fd03d; } .equipes .bot { background: #e5484d33; }
+.joueur.vise { box-shadow: 0 0 0 4px var(--rouge); }
+.aViser { cursor: crosshair; box-shadow: 0 0 0 5px var(--or); } .aViser:hover { filter: brightness(1.12); }
+.ko { opacity: .45; filter: grayscale(1); }
+@media (min-width: 701px) {
+  .equipes .joueur { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 12px; padding: 6px 10px 10px; align-content: start; }
+  .equipes .joueur h2 { grid-area: 1 / 1; margin: 0; align-self: center; padding-left: 6px; }
+  .equipes .tresor { grid-area: 1 / 2; flex-direction: row; align-items: center; gap: 8px; margin: 0; } .equipes .tresor canvas { flex: none; width: 64px; height: 38px; min-height: 0; } .equipes .bourse { gap: 5px; }
+  .equipes .camp { grid-area: 2 / 1 / 3 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .equipes .camp .carte { max-width: none; width: auto; grid-template-columns: 50px minmax(0, 1fr); column-gap: 6px; padding: 4px 6px; border-width: 3px; border-radius: 13px; box-shadow: 0 3px 0 var(--encre); transform: none; cursor: pointer; }
+  .equipes .camp .carte > * { grid-column: 2; } .equipes .camp .carte small { display: none; }
+  .equipes .camp .carte svg { grid-area: 1 / 1 / 6 / 2; width: 48px; height: 48px; align-self: center; }
+  .equipes .camp .carte h3 { grid-area: 1 / 2; font-size: 14px; }
+  .equipes .camp .jauge { height: 18px; margin-top: 2px; border-width: 2px; } .equipes .camp .jauge span { line-height: 14px; font-size: 11px; }
+  .equipes .camp .nums { margin: 3px 0 0; } .equipes .camp .nums i { line-height: 17px; font-size: 12px; } .equipes .camp .nums b { font-size: 14px; line-height: 1.2; } .equipes .camp .nums em { font-size: 11px; line-height: 12px; min-height: 0; }
+  .equipes .camp .pouvoir { font-size: 10.5px; line-height: 1.15; margin-top: 2px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .equipes .camp .badges { grid-area: 1 / 1 / -1 / -1; position: absolute; top: -10px; left: -4px; margin: 0; gap: 2px; z-index: 2; } .equipes .camp .badges span { padding: 0 4px; font-size: 11px; }
+  .equipes .camp .degats { grid-column: auto; font-size: 32px; top: 8%; }
+  .equipes .sac { grid-area: 3 / 1 / 4 / -1; grid-template: auto / repeat(4, minmax(0, 1fr)); margin: 0; }
+  .equipes .sac .objet { min-height: 36px; grid-template-columns: 26px minmax(0, 1fr); padding: 2px 4px; border-width: 2px; } .equipes .sac svg { width: 26px; height: 26px; }
+  .equipes .sac h3, .equipes .sac p { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .equipes .centre { min-height: 160px; } .equipes #de { width: 192px; height: 160px; } .equipes .pouvoir { -webkit-line-clamp: 2; }
+  .equipes .camp .carte .vendre, .equipes .objet .vendre { grid-area: 1 / 1 / -1 / -1; justify-self: start; top: -9px; right: auto; left: -6px; font-size: 11px; padding: 2px 5px; } .equipes .vendre .long { display: none; }
+}
+@media (max-width: 700px) {
+  .allie .tresor { grid-area: 1 / 2; justify-content: flex-start; } .allie .tresor canvas { width: 48px; height: 28px; }
+  .equipes .moi h2 { display: none; } .equipes .rang { gap: 6px; } .equipes .rang:last-child { grid-template-columns: minmax(0, 1fr); }
+  .allie .sac { grid-area: 1 / 3; grid-template-columns: repeat(4, 27px); gap: 3px; }
+  .allie .sac .objet { display: grid; place-items: center; grid-template: none; min-height: 28px; padding: 0; } .allie .sac svg { grid-row: auto; width: 23px; height: 23px; } .allie .sac h3, .allie .sac p { display: none; }
+  /* Les deux adversaires côte à côte */
+  .equipes .bot { grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 4px; } .equipes .bot .tresor { justify-content: flex-end; } .equipes .bot .tresor canvas { display: none; } .equipes .bot .bourse { gap: 2px; } .equipes .bot .bourse span { font-size: 10.5px; padding: 0 2px; }
+  .equipes .bot .camp { grid-template-columns: minmax(0, 1fr); gap: 4px; } .equipes .bot .camp .carte { grid-template-columns: 30px minmax(0, 1fr); padding: 2px 4px; } .equipes .bot .camp .carte svg { width: 30px; height: 30px; }
+  .equipes .bot .camp .vide { min-height: 30px; } .equipes .bot .camp .pouvoir { display: none; }
+  .equipes .bot .sac { grid-area: 3 / 1 / 4 / -1; grid-template-columns: repeat(4, 1fr); }
+}
