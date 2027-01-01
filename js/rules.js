@@ -3,9 +3,9 @@
 
 // coups : l'attaque du perso { numéro du dé: dégâts }. Le dé décide qui attaque, du perso ou de l'arme ; si les deux touchent, on choisit.
 const PERSOS = [
-  { id: "mage", nom: "Mage", pv: 9, coups: { 1: 5, 6: 6 }, pouvoir: "Pioche 3 cartes au lieu de 2, et garde celle qu'il veut." },
-  { id: "necromancien", nom: "Nécromancien", pv: 11, coups: { 3: 4, 4: 5 }, pouvoir: "Peut reprendre la dernière carte de la défausse (sauf objet), puis ne pioche qu'une carte. Une armure revient avec 2 PV." },
-  { id: "alchimiste", nom: "Alchimiste", pv: 15, coups: { 2: 6, 5: 6 }, pouvoir: "S'il ne garde aucune carte, il en pioche 2 autres." },
+  { id: "mage", nom: "Mage", pv: 10, coups: { 1: 5, 6: 6 }, pouvoir: "Pioche 3 cartes au lieu de 2, et garde celle qu'il veut." },
+  { id: "necromancien", nom: "Nécromancien", pv: 10, coups: { 3: 4, 4: 5 }, pouvoir: "Peut reprendre la dernière carte de la défausse (sauf objet), puis ne pioche qu'une carte. Une armure revient avec 2 PV." },
+  { id: "alchimiste", nom: "Alchimiste", pv: 16, coups: { 2: 6, 5: 6 }, pouvoir: "S'il ne garde aucune carte, il en pioche 2 autres." },
   { id: "marchande", nom: "Marchande", pv: 9, coups: { 3: 4, 6: 5 }, pouvoir: "Après avoir choisi, elle pioche une carte en plus et peut la garder aussi." },
   { id: "voleur", nom: "Voleur", pv: 18, coups: { 2: 5, 4: 5, 6: 5 }, pouvoir: "S'il touche avec un chiffre pair, il peut échanger son arme avec celle d'en face." },
   { id: "chevalier", nom: "Chevalier", pv: 15, coups: { 3: 5, 4: 5, 5: 5 }, pouvoir: "1 fois par partie : son armure casse ? Il en enfile une de la défausse." },
@@ -61,7 +61,7 @@ const ARMES = [
 // valeur : estimation du passif, en PV, utilisée seulement par le bot.
 const ARMURES = [
   { id: "cuir", nom: "Armure de cuir", pv: 7, copies: 2, valeur: 2, pouvoir: "Esquive tous les coups faits avec un 1." },
-  { id: "mailles", nom: "Cotte de mailles", pv: 9, copies: 2, valeur: 2, pouvoir: "Bloque les coups de 2 dégâts ou moins." },
+  { id: "mailles", nom: "Cotte de mailles", pv: 9, copies: 2, valeur: 4, pouvoir: "Bloque les coups de 3 dégâts ou moins." },
   { id: "plaques", nom: "Armure de plaques", pv: 12, copies: 2, valeur: 2, pouvoir: "Un coup ne peut pas lui faire plus de 6 dégâts." },
   { id: "epines", nom: "Armure à épines", pv: 8, copies: 2, valeur: 3, pouvoir: "Celui qui te touche prend 2 dégâts (sans pouvoir en mourir)." },
   { id: "dragon", nom: "Écailles de dragon", pv: 9, copies: 1, valeur: 4, pouvoir: "Coups reçus : -1 dégât (minimum 1). Le feu ne te fait rien." },
@@ -285,8 +285,17 @@ function degatsContre(att, def, de, source, bonus = 0) {
   if (def.armure?.id === "dragon") degats = Math.max(1, degats - 1);
   if (def.garde) degats = Math.max(1, degats - GARDE.reduction);
   if (arme === "spectral") return degats;
-  if (def.armure?.id === "mailles" && degats <= 2) return 0;
+  if (def.armure?.id === "mailles" && degats <= 3) return 0;
   return def.armure?.id === "plaques" ? Math.min(6, degats) : degats;
+}
+
+// Frapper avec l'arme changerait-il autre chose que les dégâts, avec ce numéro ?
+function armeSpeciale(att, def, de) {
+  const { id, effet, sur } = att.arme;
+  if (effet && sur.includes(de) && !immunise(def, effet)) return true;
+  if (id === "spectral") return !!def.armure; // sans armure, rien à traverser
+  if (id === "grappin") return !!def.main;
+  return ["vampire", "maudite", "jumelles", "baliste"].includes(id);
 }
 
 function attaquer(partie, att, def, de, source, bonus = 0) {
@@ -327,7 +336,7 @@ function peutUtiliser(j, adv, { id }) {
 }
 
 // Déroule un tour complet. ctl s'occupe des décisions et de l'affichage :
-//   choisirAttaque(k, de, bonus) -> "perso" ou "arme", demandé seulement si les deux touchent
+//   choisirAttaque(k, de, bonus) -> "perso" ou "arme", demandé seulement si les deux touchent et que l'arme a un effet en plus
 //   choisir(k, cartes, options) -> position de la carte prise (+ nombre de cartes pour la réserve), ou -1
 //   avantLeDe(k, { defendre, echanger, acheter, vendre }) -> position de l'objet du sac à utiliser,
 //     ou LANCER, DEFENDRE, ECHANGER, ACHETER, ou VENDRE - place
@@ -372,36 +381,22 @@ async function jouerTour(partie, i, ctl) {
     await ctl.dire(`${t(k, "Tu jettes", "Le bot jette")} : ${cartes.map((c) => c.nom).join(", ")}${effet}`);
   };
 
-  // Un objet va tout seul dans le sac s'il y a de la place.
-  const ranger = async (k, carte) => {
-    const p = partie.joueurs[k];
-    if (carte.type !== "objet" || p.sac.length >= TAILLE_SAC) return false;
-    equiper(partie, p, carte);
-    await ctl.dire(`${t(k, "Dans ton sac", "Dans le sac du bot")} : ${carte.nom} !`);
-    return true;
-  };
-
   // Pioche n cartes, en garde une au maximum, posée ou en réserve. Renvoie true si une carte est gardée.
   const piocherEtChoisir = async (k, n, options = {}) => {
-    const cartes = [];
-    let objets = 0;
-    for (const carte of Array.from({ length: n }, () => piocher(partie)).filter(Boolean)) {
-      if (await ranger(k, carte)) objets++;
-      else cartes.push(carte);
-    }
-    if (!cartes.length) return objets > 0;
+    const cartes = Array.from({ length: n }, () => piocher(partie)).filter(Boolean);
+    if (!cartes.length) return false;
     const c = await ctl.choisir(k, cartes, { refus: cartes.length > 1 ? "Tout jeter" : "Jeter", reserve: true, ...options });
     const enReserve = c >= cartes.length; // position + nombre de cartes : mettre en réserve
     const gardee = cartes[enReserve ? c - cartes.length : c];
     const jetees = cartes.filter((carte) => carte !== gardee);
-    if (jetees.length) await jeter(k, jetees, !gardee && !objets);
+    if (jetees.length) await jeter(k, jetees, !gardee);
     if (enReserve) {
       const p = partie.joueurs[k];
       defausser(partie, p.reserve);
       p.reserve = neuve(gardee);
       await ctl.dire(`${t(k, "Tu mets", "Le bot met")} en réserve : ${gardee.nom}.`);
     } else if (gardee) await prendre(k, gardee);
-    return !!gardee || objets > 0;
+    return !!gardee;
   };
 
   const apresCasse = async (k, casse) => {
@@ -628,6 +623,11 @@ async function jouerTour(partie, i, ctl) {
     dernierDe = de;
     // Le dé décide qui attaque ; on ne choisit que si le perso et l'arme touchent tous les deux.
     const possibles = sources.filter((s) => degatsContre(j, adv, de, s, bonus));
+    // Si seuls les dégâts changent, le plus fort frappe tout seul.
+    if (possibles.length > 1 && !armeSpeciale(j, adv, de)) {
+      const [perso, arme] = possibles.map((s) => degatsContre(j, adv, de, s, bonus));
+      possibles.splice(arme >= perso ? 0 : 1, 1);
+    }
     const source =
       possibles.length > 1 ? await ctl.choisirAttaque(i, de, bonus) : possibles[0] ?? sources.find((s) => calculerDegats(j, de, s)) ?? sources[0];
     const r = attaquer(partie, j, adv, de, source, bonus);
@@ -675,8 +675,7 @@ async function jouerTour(partie, i, ctl) {
     }
     if (j.main?.id === "pelle" && de === 1 && partie.defausse.length) {
       const trouvaille = partie.defausse.at(-1);
-      if (trouvaille.type === "objet" && j.sac.length < TAILLE_SAC) await ranger(i, partie.defausse.pop());
-      else if ((await ctl.choisir(i, [trouvaille], { refus: "Laisser", titre: "La Pelle déterre une carte !" })) >= 0) {
+      if ((await ctl.choisir(i, [trouvaille], { refus: "Laisser", titre: "La Pelle déterre une carte !" })) >= 0) {
         partie.defausse.pop();
         await prendre(i, trouvaille);
       }
@@ -801,4 +800,4 @@ function botObjet(j, adv) {
 
 const botVole = (j, adv) => moyenne({ ...j, arme: adv.arme }) >= moyenne(j);
 
-if (typeof module !== "undefined") module.exports = { semer, enVente, botAvantLeDe, botAjuste, reservable, OBJETS, botObjet, peutUtiliser, degatsContre, PERSOS, ARMES, ARMURES, MAINS, EFFETS, botAttaque, nouvellePartie, jouerTour, choixBot, botVole, attaquer };
+if (typeof module !== "undefined") module.exports = { armeSpeciale, semer, enVente, botAvantLeDe, botAjuste, reservable, OBJETS, botObjet, peutUtiliser, degatsContre, PERSOS, ARMES, ARMURES, MAINS, EFFETS, botAttaque, nouvellePartie, jouerTour, choixBot, botVole, attaquer };

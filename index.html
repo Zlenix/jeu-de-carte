@@ -10,11 +10,11 @@
 <meta property="og:description" content="Jeu de cartes et de dé médiéval et rigolo, gratuit dans le navigateur : pioche des armes, des armures et des personnages, lance le dé et bats le bot !">
 <meta property="og:url" content="https://zlenix.com/jeu-de-carte/">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="style.css?v=858364c0">
+<link rel="stylesheet" href="style.css?v=63e27caa">
 </head>
 <body>
 <main>
-  <section class="joueur bot"><h2><span id="nomAdv">Le bot</span> <span class="bourse" id="bourse1"></span></h2><div class="camp" id="camp1"></div><div class="sac" id="sac1" aria-label="Sac de l'adversaire"></div></section>
+  <section class="joueur bot"><h2><span id="nomAdv">Le bot</span></h2><div class="camp" id="camp1"></div><div class="tresor" id="tresor1"><canvas id="pile1" role="img" aria-label="Piles de pièces et de jetons"></canvas><div class="bourse" id="bourse1"></div></div><div class="sac" id="sac1" aria-label="Sac de l'adversaire"></div></section>
   <section class="centre" id="centre">
     <div class="pioche" aria-label="Pioche"><span id="reste"></span><small>cartes</small><small class="tas"><span id="jetees"></span> jetées</small></div>
     <div id="piochee"></div>
@@ -24,7 +24,7 @@
     </div>
     <canvas id="de" width="480" height="400" role="img" aria-label="Dé"></canvas>
   </section>
-  <section class="joueur moi"><h2>Toi <span class="bourse" id="bourse0"></span> <span id="marche"><button id="vendre" disabled>Vendre</button> <button id="acheter" disabled>Piocher</button></span></h2><div class="camp" id="camp0"></div><div class="sac" id="sac0" aria-label="Ton sac"></div></section>
+  <section class="joueur moi"><h2>Toi</h2><div class="camp" id="camp0"></div><div class="tresor" id="tresor0"><canvas id="pile0" role="img" aria-label="Piles de pièces et de jetons"></canvas><div class="bourse" id="bourse0"></div><div id="marche"><button id="vendre" disabled>Vendre</button><button id="acheter" disabled>Piocher</button></div></div><div class="sac" id="sac0" aria-label="Ton sac"></div></section>
 </main>
 <aside>
   <div class="menu">
@@ -59,12 +59,12 @@
   <header><h1 id="titreIndex">Index des cartes</h1><button id="fermerIndex">Fermer</button></header>
   <div id="cartes"></div>
 </dialog>
-<script src="js/rules.js?v=6890d175"></script>
+<script src="js/rules.js?v=cae7014e"></script>
 <script src="js/art.js?v=a70822d9"></script>
 <script src="js/de.js?v=83398597"></script>
-<script src="js/game.js?v=dc6ba6b9"></script>
-<script src="js/jetons.js?v=d483e0a6"></script>
-<script src="js/tuto.js?v=ab280a5b"></script>
+<script src="js/game.js?v=2563e8a1"></script>
+<script src="js/jetons.js?v=9217cf9c"></script>
+<script src="js/tuto.js?v=9959d650"></script>
 <script src="js/reseau.js?v=27a933b8"></script>
 <script src="js/enligne.js?v=dd2cac93"></script>
 </body>

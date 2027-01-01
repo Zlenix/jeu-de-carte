@@ -351,7 +351,7 @@ const commandes = {
   },
   async pretAPiocher(k) {
     $("message").textContent = k === 0 ? "À toi ! Pioche tes cartes." : nommer("Le bot pioche…");
-    if (k === 0) await astuce("pioche", "<strong>On commence par piocher.</strong> Clique sur le bouton « Piocher » : tu vois 2 cartes et tu en gardes une. Les objets vont tout seuls dans ton sac.", document.querySelector(".pioche"));
+    if (k === 0) await astuce("pioche", "<strong>On commence par piocher.</strong> Clique sur le bouton « Piocher » : tu vois 2 cartes et tu en gardes une.", document.querySelector(".pioche"));
     if (k === 0) return partager("piocher", await choix([["Piocher", 1]]));
     await choixAdverse("piocher", null, undefined, "Le bot va piocher…");
     await attendre(reseau ? 200 : 900);
@@ -388,7 +388,7 @@ const commandes = {
     const [j, adv] = [partie.joueurs[k], partie.joueurs[1 - k]];
     if (k === 1) return choixAdverse("attaque", () => botAttaque(j, adv, de, bonus), (v) => v === "perso" || v === "arme");
     const cartes = [...$("camp0").children].slice(0, 2);
-    await astuce("deux", "<strong>Les deux touchent !</strong> Clique sur la carte qui doit frapper : ton personnage ou ton arme. Regarde les dégâts et les effets pour choisir.", $("camp0"));
+    await astuce("deux", "<strong>Les deux touchent, et ton arme a un effet en plus !</strong> Clique sur la carte qui doit frapper : ton personnage ou ton arme. Regarde les dégâts et les effets pour choisir.", $("camp0"));
     const option = (s) => {
       const { effet, sur } = s === "arme" ? j.arme : {};
       return `${j[s].nom} (${pluriel(degatsContre(j, adv, de, s, bonus))}${sur?.includes(de) && !immunise(adv, effet) ? " " + EFFETS[effet].icone : ""})`;
@@ -607,7 +607,7 @@ function remplirIndex() {
       .join("")}</div>`;
   const effets = Object.values(EFFETS).map((e) => `<li>${e.icone} <strong>${e.nom}</strong> : ${e.texte}</li>`).join("");
   $("cartes").innerHTML =
-    `<h2>Effets</h2><ul class="effets">${effets}<li>Changer de personnage enlève tous les effets.</li><li>🎒 <strong>Sac</strong> : jusqu'à ${TAILLE_SAC} objets, à utiliser pendant ton tour avant de lancer le dé. Un objet pioché y va tout seul s'il y a de la place.</li>
+    `<h2>Effets</h2><ul class="effets">${effets}<li>Changer de personnage enlève tous les effets.</li><li>🎒 <strong>Sac</strong> : jusqu'à ${TAILLE_SAC} objets, à utiliser pendant ton tour avant de lancer le dé.</li>
     <li>🎯 <strong>Concentration</strong> : un raté donne 1 jeton (${JETONS_MAX} maximum). ${PRIX_DE} jetons déplacent le dé de 1.</li>
     <li>🛡️ <strong>Se défendre</strong> : au lieu d'attaquer, les coups te font ${GARDE.reduction} dégâts de moins (1 minimum) et ton armure gagne ${GARDE.armure} PV. Jamais deux tours de suite.</li>
     <li>💰 <strong>Or</strong> : une carte piochée puis jetée rapporte ${OR.jetee} pièce, une carte vendue ${OR.vente}. ${OR.pioche} pièces paient une pioche en plus, une fois par tour.</li>

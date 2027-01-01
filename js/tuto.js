@@ -17,7 +17,7 @@ const PAGES = [
     titre: "Ton tour, en 3 étapes",
     html: () => `<ol class="etapes">
       <li><strong>Pioche</strong> 2 cartes.</li>
-      <li><strong>Gardes-en une</strong> en cliquant dessus. Elle remplace ta carte du même genre. Les objets vont tout seuls dans ton sac.</li>
+      <li><strong>Gardes-en une</strong> en cliquant dessus. Elle remplace ta carte du même genre.</li>
       <li><strong>Lance le dé</strong> pour attaquer, ou <strong>défends-toi</strong>.</li></ol>
       <p>Ensuite, c'est au bot. Il joue tout seul.</p>`,
   },
@@ -51,14 +51,14 @@ const PAGES = [
     titre: "L'or",
     html: () => `<p class="codeAmi">💰</p>
       <p>Chaque carte piochée que tu jettes te donne <strong>${OR.jetee} pièce</strong>.</p>
-      <p>Avant de lancer le dé, tu peux aussi <strong>vendre</strong> tes cartes avec le bouton à côté de ton or : ${OR.vente} pièces chacune.</p>
+      <p>Avant de lancer le dé, tu peux aussi <strong>vendre</strong> tes cartes avec le bouton sous ton or : ${OR.vente} pièces chacune.</p>
       <p>Avec <strong>${OR.pioche} pièces</strong>, tu paies une pioche en plus.</p>`,
   },
   {
     titre: "Ton personnage et ton arme",
     html: () => `<div class="vitrine">${carteDe(PERSOS, "chevalier", "perso")}${carteDe(ARMES, "epee", "arme")}</div>
       <p>Tu lances un seul dé pour les deux. Si un seul touche, il attaque tout seul.</p>
-      <p>Si les deux touchent (ici avec un 3, un 4 ou un 5), <strong>tu choisis</strong> qui frappe en cliquant sur sa carte.</p>`,
+      <p>Si les deux touchent (ici avec un 3, un 4 ou un 5), le plus fort frappe tout seul. Mais si ton arme a un effet en plus (poison, feu, vol de vie…), <strong>tu choisis</strong> en cliquant sur la carte.</p>`,
   },
   {
     titre: "Les autres cartes",
@@ -138,7 +138,7 @@ const ASTUCES_CARTES = {
   arme: "<strong>Une arme !</strong> Les numéros verts sont ceux qui touchent, avec les dégâts en dessous. Clique sur la carte pour la prendre.",
   armure: "<strong>Une armure !</strong> Elle a ses propres PV et prend les coups à ta place. En avoir une est presque toujours mieux que rien.",
   main: "<strong>Une seconde main !</strong> C'est un bonus qui reste avec toi. Lis son texte pour voir ce qu'il fait.",
-  objet: "<strong>Un objet !</strong> Ton sac est plein : si tu le prends, il remplace ton plus vieil objet. Tu pourras l'utiliser une seule fois, avant de lancer le dé.",
+  objet: "<strong>Un objet !</strong> Si tu le gardes, il va dans ton sac (3 places). Tu pourras l'utiliser une seule fois, avant de lancer le dé.",
   perso: "<strong>Un nouveau personnage !</strong> Si tu le prends, il remplace le tien. Tu gardes la même proportion de vie, et ses numéros et son pouvoir sont différents.",
 };
 
