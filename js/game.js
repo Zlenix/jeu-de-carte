@@ -84,6 +84,7 @@ function htmlCarte(c, j) {
     infos = j ? numerosReels(c, j) : numeros(c);
     if (!c.pouvoir) infos += `<p class="pouvoir">${c.effet ? `${EFFETS[c.effet].nom} : ${EFFETS[c.effet].texte}` : "dé → dégâts"}</p>`;
     if (c.charge) infos += `<p class="badges"><span>Chargée : +${c.charge}</span></p>`;
+    if (c.lame) infos += `<p class="badges"><span>🔨 Aiguisée : +${c.lame}</span></p>`;
   } else if (c.type === "armure") {
     infos = j ? jauge(j.pvArmure, c.pv, "metal") : `<p><strong>+${c.pv}</strong> PV</p>`;
   } else if (c.type === "main") {
@@ -156,21 +157,13 @@ function afficher() {
   $("jetees").textContent = partie.defausse.length;
 }
 
-// Dans combien de nos tours on verra le marchand : on déroule les tours à venir.
+// Qui vient, et dans combien de tours.
 function afficherMarchand() {
-  let tour = Math.max(1, partie.tour);
-  let i = +document.body.dataset.tour;
-  let n = i ? 1 : 0;
-  let la = !!partie.boutique?.attendus.includes(partie.joueurs[0]);
-  for (; n < 30 && enVie(partie.joueurs[0]); tour++, i = suivant(partie, i)) {
-    if (marchandArrive(partie, tour) && partie.ouvertAu !== tour) la = true;
-    if (i === 0 && la) break;
-    if (i === 0) n++;
-  }
-  $("marchand").hidden = !enVie(partie.joueurs[0]);
-  const bientotMoi = n === 1 && i === 0 && !!partie.boutique?.attendus.includes(partie.joueurs[0]);
-  $("marchand").textContent = bientotMoi ? "🏪 à ton tour !" : n ? `🏪 dans ${n} tour${n > 1 ? "s" : ""}` : "🏪 ce tour-ci !";
-  $("marchand").classList.toggle("bientot", n < 2);
+  const reste = VISITES.tous - (partie.manche % VISITES.tous);
+  const { icone, court, nom, role } = VISITEURS[partie.prochain];
+  $("marchand").innerHTML = `${icone} ${court}<br>${reste === 1 ? "après ce tour" : `dans ${reste} tours`}`;
+  $("marchand").title = `${nom} ${role}.`;
+  $("marchand").classList.toggle("bientot", reste === 1);
 }
 
 function dire(brut) {
@@ -181,14 +174,76 @@ function dire(brut) {
   $("journal").prepend(li);
 }
 
-function montrerCartes(cartes, boutique = false) {
-  $("centre").classList.toggle("boutique", boutique);
+function montrerCartes(cartes) {
+  $("centre").classList.remove("boutique", "visite");
   $("piochee").innerHTML = cartes.map((c) => htmlCarte(c)).join("");
   $("centre").classList.toggle("multi", cartes.length > 1);
   $("centre").classList.toggle("trois", cartes.length > 2);
   $("centre").classList.toggle("avecCarte", cartes.length > 0);
   $("reste").textContent = partie.pioche.length;
   $("jetees").textContent = partie.defausse.length;
+}
+
+// Le visiteur derrière son étal, avec ce qu'il nous propose.
+function montrerVisiteur(id, offres) {
+  const etal = offres.filter((o) => !o.vendue);
+  montrerCartes([]);
+  $("centre").classList.add("visite", "multi", "avecCarte");
+  $("centre").classList.toggle("boutique", etal.length > 0);
+  $("centre").classList.toggle("trois", etal.length > 2);
+  const html = (o) => (o.carte ? htmlCarte(o.carte) : `<article class="carte service">${dessin(o.dessin)}<h3>${o.nom}</h3><p class="pouvoir">${o.texte}</p></article>`);
+  $("piochee").innerHTML = `<div class="visiteur">${dessin("v-" + id)}<strong>${VISITEURS[id].nom}</strong></div>` + etal.map(html).join("");
+  const cartes = [...$("piochee").querySelectorAll(".carte")];
+  cartes.forEach((el, n) => {
+    const b = document.createElement("button");
+    b.className = "prix";
+    b.textContent = etal[n].utile === false ? "Inutile" : `${etal[n].prix} 💰`;
+    b.disabled = !etal[n].possible;
+    el.classList.toggle("tropCher", !etal[n].possible);
+    el.append(b);
+  });
+  return cartes;
+}
+
+// Notre choix devant le visiteur : la position d'une offre, ou -1. En ligne, on a 15 secondes.
+async function choisirOffre(id, offres) {
+  const { icone, mot } = VISITEURS[id];
+  const j = partie.joueurs[0];
+  const cartes = montrerVisiteur(id, offres);
+  const ouvertes = offres.map((_, n) => n).filter((n) => offres[n].possible);
+  $("message").textContent = `${icone} « ${mot} »`;
+  if (!ouvertes.length) {
+    if (enVie(j)) $("message").textContent += offres.every((o) => o.utile === false) ? " Tu n'as besoin de rien." : ` Tu n'as que ${j.or} 💰 : rien pour toi cette fois.`;
+    await attendre(1300);
+    return -1;
+  }
+  const vente = id === "brocanteur";
+  $("message").textContent += vente ? ` Vends-lui une carte pour ${VISITES.rachat} 💰 : clique sur un bouton jaune.` : ` Tu as ${j.or} 💰 : prends une chose.`;
+  await astuce("visite", `<strong>${icone} De la visite !</strong> Toutes les ${VISITES.tous} manches, quelqu'un passe voir tout le monde en même temps. Tu peux faire une seule affaire avec lui. Sous la pioche, tu vois qui vient ensuite.`, $("piochee"));
+  const moi = numero;
+  setTimeout(() => moi === numero && $("centre").scrollIntoView({ block: "nearest" }), 300); // petit écran : tout voir, bouton compris
+  const offre = vente
+    ? boutonsVente(VISITES.rachat).then((v) => offres.findIndex((o) => o.place === VENDRE - v))
+    : cliquer(ouvertes.map((n) => cartes[n]), "Prendre").then((x) => ouvertes[x]);
+  const courses = [choix([["Non merci", -1, true]]), offre];
+  let rythme;
+  if (reseau) {
+    const fin = Date.now() + 15000 * Math.max(VITESSE, 0.1);
+    courses.push(new Promise((ok) => {
+      rythme = setInterval(() => {
+        const reste = Math.ceil((fin - Date.now()) / 1000);
+        if (moi !== numero || reste <= 0) return clearInterval(rythme), ok(-1);
+        if ($("actions").firstChild) $("actions").firstChild.textContent = `Non merci (${reste})`;
+      }, 250);
+    }));
+  }
+  const c = await Promise.race(courses);
+  clearInterval(rythme);
+  if (moi !== numero) return c;
+  fermerMarche();
+  $("actions").replaceChildren();
+  if (c >= 0 && !vente) departOr = milieu(cartes[c]);
+  return c;
 }
 
 // Rend des cartes cliquables et attend : renvoie la position de celle choisie.
@@ -318,8 +373,12 @@ function marche(acheter) {
 
 // Un petit bouton au-dessus de chacune de nos cartes, pour la vendre. Le clic répond VENDRE - place.
 let surVente = null;
-const boutonsVente = () =>
+let prixVente = OR.vente;
+let aDonner = null; // les places qu'on peut donner, quand les boutons servent à offrir
+const boutonsVente = (prix = OR.vente, dons = null) =>
   new Promise((ok) => {
+    prixVente = prix;
+    aDonner = dons;
     surVente = ok;
     poserVente();
   });
@@ -328,12 +387,17 @@ function poserVente() {
   const [camp, sac] = [$("camp0").children, $("sac0").children];
   const cases = [camp[1], camp[2], camp[3], sac[3], sac[0], sac[1], sac[2]];
   enVente(partie.joueurs[0]).forEach((c, n) => {
-    if (!c || cases[n].querySelector(".vendre")) return;
+    if (!c || cases[n].querySelector(".vendre") || (aDonner && !aDonner.includes(n))) return;
     const b = document.createElement("button");
     b.className = "vendre";
-    b.innerHTML = n < 3 ? `<span class="long">Vendre </span>+${OR.vente} 💰` : `<span class="long">+${OR.vente} </span>💰`;
+    b.innerHTML = n < 3 ? `<span class="long">Vendre </span>+${prixVente} 💰` : `<span class="long">+${prixVente} </span>💰`;
     b.setAttribute("aria-label", `Vendre ${c.nom}`);
-    b.title = `Vendre ${c.nom} : +${OR.vente} pièces`;
+    b.title = `Vendre ${c.nom} : +${prixVente} pièces`;
+    if (aDonner) {
+      b.innerHTML = `🎁<span class="long"> Donner</span>`;
+      b.title = `Donner ${c.nom} à ton allié`;
+      b.setAttribute("aria-label", b.title);
+    }
     b.onclick = (e) => {
       e.stopPropagation(); // sinon le clic utiliserait aussi la carte
       departOr = milieu(cases[n]);
@@ -347,6 +411,23 @@ function fermerMarche() {
   surVente = null;
   $("acheter").disabled = true;
   document.querySelectorAll(".vendre").forEach((b) => b.remove());
+}
+
+// À quatre : choisir un cadeau pour son allié. Renvoie le choix, ou null pour revenir en arrière.
+async function choisirDon() {
+  const { or } = partie.joueurs[0];
+  const places = enVente(partie.joueurs[0]).map((_, n) => n).filter((n) => lireDon(partie, 0, DONNER - n));
+  $("message").textContent = `🎁 ${places.length ? "Clique sur une carte à donner" : "Ton allié n'a pas de place pour tes cartes"}${or ? `${places.length ? ", ou choisis" : " : choisis"} une somme (tu as ${or} 💰)` : ""}.`;
+  const sommes = [...new Set([10, 50, or])].filter((n) => n > 0 && n <= or).sort((a, b) => a - b);
+  const moi = numero;
+  const n = await Promise.race([
+    choix([...sommes.map((x) => [`${x} 💰`, DONNER_OR - x / 10]), ["Retour", null, true]]),
+    boutonsVente(0, places).then((v) => DONNER - (VENDRE - v)),
+  ]);
+  if (moi !== numero) return n;
+  fermerMarche();
+  $("actions").replaceChildren();
+  return n;
 }
 
 const pluriel = (n) => `${n} dégât${n > 1 ? "s" : ""}`;
@@ -373,9 +454,12 @@ const commandes = {
     afficher();
   },
   async pretAPiocher(k) {
-    $("message").textContent = nommer(qui(k, "À toi ! Pioche tes cartes.", "Le bot pioche…"));
-    if (k === 0) await astuce("pioche", "<strong>On commence par piocher.</strong> Clique sur le bouton « Piocher » : tu vois 2 cartes et tu en gardes une.", document.querySelector(".pioche"));
-    if (k === 0) return partager("piocher", await choix([["Piocher", 1]]));
+    $("message").textContent = nommer(qui(k, "À toi ! Tu pioches…", "Le bot pioche…"));
+    if (k === 0) await astuce("pioche", "<strong>On commence par piocher.</strong> À chaque tour, tu vois 2 cartes et tu en gardes une.", document.querySelector(".pioche"));
+    if (k === 0) {
+      partager("piocher", 1);
+      return attendre(350);
+    }
     await choixAdverse(k, "piocher", null, undefined, "Le bot va piocher…");
     await attendre(reseau ? 200 : 900);
   },
@@ -425,43 +509,44 @@ const commandes = {
     camp(c).classList.add("vise");
     return c;
   },
-  // Le marchand : acheter une carte, vendre une des nôtres, ou partir.
-  async boutique(k, cartes) {
-    const j = partie.joueurs[k];
-    const prix = (c) => BOUTIQUE.prix[c.type];
-    montrerCartes(cartes, true);
-    const etals = [...$("piochee").children];
-    etals.forEach((el, n) => {
-      const b = document.createElement("button");
-      b.className = "prix";
-      b.innerHTML = `<span class="long">Acheter </span>${prix(cartes[n])} 💰`;
-      b.disabled = k > 0 || prix(cartes[n]) > j.or;
-      el.classList.toggle("tropCher", prix(cartes[n]) > j.or);
-      el.append(b);
+  // Un visiteur : tout le monde choisit en même temps. En ligne, celui qui a créé la partie rassemble les réponses.
+  async visite(id, offres) {
+    allure = 1;
+    document.querySelectorAll(".joueur").forEach((el) => el.classList.remove("vise", "actif"));
+    const verifier = (k, v) => {
+      if (v !== -1 && !(Number.isInteger(v) && offres[k][v]?.possible)) throw new Error("Choix impossible : visite");
+      return v;
+    };
+    const moi = numero;
+    const mien = choisirOffre(id, offres[0]).then((c) => {
+      if (moi !== numero || !reseau) return c;
+      montrerVisiteur(id, []);
+      $("message").textContent = `${VISITEURS[id].icone} ${nommer("Le bot")} réfléchit encore…`;
+      if (aQuatre()) $("message").textContent = `${VISITEURS[id].icone} Les autres réfléchissent encore…`;
+      return reseau.hote ? c : partager("visite", c);
     });
-    let c;
-    if (k === 0) {
-      await astuce("boutique", `<strong>🏪 Le marchand !</strong> Il passe tous les ${BOUTIQUE.tous / 2} tours. Clique sur une carte pour l'acheter avec ton or. Elle remplace ta carte du même genre. Pas assez d'or ? Vends une de tes cartes !`, $("piochee"));
-      const ouvertes = cartes.map((_, n) => n).filter((n) => prix(cartes[n]) <= j.or);
-      $("message").textContent = `🏪 Tu as ${j.or} 💰. ${ouvertes.length ? "Clique sur une carte pour l'acheter." : "C'est trop cher… Vends une carte, ou repars."}`;
-      const offres = [choix([["Partir", -1, true]]), boutonsVente()];
-      if (ouvertes.length) offres.push(cliquer(ouvertes.map((n) => etals[n]), "Acheter").then((x) => ouvertes[x]));
-      const moi = numero;
-      c = await Promise.race(offres);
-      if (moi !== numero) return c;
-      fermerMarche();
-      $("actions").replaceChildren();
-      if (c >= 0) departOr = milieu(etals[c]);
-      partager("boutique", c);
+    const places = partie.joueurs.map((_, k) => k);
+    let tous;
+    if (!reseau || reseau.hote) {
+      const reponse = async (k) => {
+        if (k === 0) return mien;
+        if (!reseau || reseau.estBot(k)) return botVisite(offres[k]);
+        const m = await reseau.recevoir("visite", k);
+        if (!m) return botVisite(offres[k]); // il est parti
+        if (m.etat !== empreinte()) throw new Error("Les deux parties sont différentes");
+        return verifier(k, m.v);
+      };
+      tous = await Promise.all(places.map(reponse));
+      if (moi === numero) partager("visites", places.map((s) => tous[placeVue(s)]));
     } else {
-      const suite = partie.boutique.attendus.includes(partie.joueurs[0]) ? " Tu iras pendant ton tour !" : "";
-      $("message").textContent = nommer(qui(k, "", "Le bot regarde la boutique…")) + suite;
-      await attendre(1500);
-      c = await choixAdverse(k, "boutique", () => botBoutique(j, cartes), (v) =>
-        Number.isInteger(v) && (v === -1 || (!!cartes[v] && prix(cartes[v]) <= j.or) || (v <= VENDRE && !!enVente(j)[VENDRE - v])), "Le bot regarde la boutique…" + suite);
+      await mien;
+      if (moi !== numero) return [];
+      const m = await reseau.recevoir("visites", 1);
+      if (m.etat !== empreinte()) throw new Error("Les deux parties sont différentes");
+      tous = places.map((k) => verifier(k, m.v[vraiePlace(k)]));
     }
-    montrerCartes([]);
-    return c;
+    if (moi === numero) montrerCartes([]);
+    return tous;
   },
   // Le perso et l'arme touchent tous les deux : lequel frappe ?
   async choisirAttaque(k, de, bonus) {
@@ -486,20 +571,22 @@ const commandes = {
     return partager("attaque", source);
   },
   async avantLeDe(k, options) {
-    const { defendre, echanger, acheter, vendre } = options;
+    const { defendre, echanger, acheter, vendre, donner } = options;
     const [j, adv] = viseur(k);
     if (k) {
       await attendre(500);
-      return choixAdverse(k, "objet", () => botAvantLeDe(j, adv, options), (v) =>
-        v === LANCER || (v === DEFENDRE && defendre) || (v === ECHANGER && echanger) || (v === ACHETER && acheter) || (Number.isInteger(v) && v <= VENDRE && vendre && !!enVente(j)[VENDRE - v]) || (Number.isInteger(v) && !!j.sac[v] && ciblesObjet(partie, k, j.sac[v]).length > 0), "Le bot va lancer le dé…");
+      return choixAdverse(k, "objet", () => botAvantLeDe(j, adv, options, donner && partie.joueurs[allie(partie, k)]), (v) =>
+        v === LANCER || (donner && !!lireDon(partie, k, v)) || (v === DEFENDRE && defendre) || (v === ECHANGER && echanger) || (v === ACHETER && acheter) || (Number.isInteger(v) && v <= VENDRE && vendre && !!enVente(j)[VENDRE - v]) || (Number.isInteger(v) && !!j.sac[v] && ciblesObjet(partie, k, j.sac[v]).length > 0), "Le bot va lancer le dé…");
     }
     await astuce("de", "<strong>C'est l'heure d'attaquer !</strong> Lance le dé : si tu tombes sur un numéro vert de ton personnage ou de ton arme, tu touches.", $("de"));
     const places = j.sac.map((c, n) => n).filter((n) => ciblesObjet(partie, k, j.sac[n]).length);
     const plusieurs = ennemis(partie, k).length > 1;
     const boutons = [[plusieurs ? "⚔️ Attaquer" : "Lancer le dé", LANCER]];
     if (defendre) boutons.push(["🛡️ Défendre", DEFENDRE, true]);
+    const cadeau = donner && (j.or > 0 || enVente(j).some((_, n) => lireDon(partie, 0, DONNER - n)));
+    if (cadeau) boutons.push(["🎁 Donner", "don", true]);
     if (acheter) await astuce("acheter", `<strong>💰 Tu as assez d'or !</strong> Pour ${OR.pioche} pièces, ce bouton te fait piocher encore 2 cartes pour en garder une, une fois par tour.`, $("marche"));
-    if (defendre && astucesVues.has("rate")) await astuce("defendre", `<strong>Attaquer ou se défendre ?</strong> Si tu te défends, tu n'attaques pas, mais les dégâts reçus sont <strong>divisés par deux</strong>. Et tu lances le dé : avec un ${GARDE.parer}, tu ne prends aucun dégât ! Pas deux tours de suite !`, $("actions"));
+    if (defendre && astucesVues.has("rate")) await astuce("defendre", `<strong>Attaquer ou se défendre ?</strong> Si tu te défends, tu n'attaques pas, mais les dégâts reçus sont <strong>divisés par deux</strong> et tu gagnes <strong>${GARDE.jetons} jetons</strong> 🎯. Et tu lances le dé : avec un ${GARDE.parer}, tu ne prends aucun dégât ! Pas deux tours de suite !`, $("actions"));
     if (echanger) await astuce("echange", "<strong>Ta réserve.</strong> Clique dessus pour l'échanger avec la carte que tu portes, une fois par tour.", $("sac0"));
     if (places.length) await astuce("sac", "<strong>Ton sac.</strong> Les objets entourés en doré peuvent servir maintenant : clique dessus pour les utiliser, ou garde-les pour plus tard.", $("sac0"));
     $("message").textContent = plusieurs ? "Que fais-tu ?" : places.length ? "Lance le dé, ou utilise d'abord ton sac !" : echanger ? "Lance le dé, ou échange d'abord avec ta réserve !" : "À l'attaque ! Lance le dé.";
@@ -519,7 +606,16 @@ const commandes = {
     $("actions").replaceChildren();
     if (j !== partie.joueurs[0]) return n; // nouvelle partie lancée entre-temps
     afficherSac(0);
+    if (n === "don") {
+      const don = await choisirDon();
+      return don === null ? commandes.avantLeDe(k, options) : partager("objet", don);
+    }
     return partager("objet", n);
+  },
+  // Un cadeau entre alliés : la carte ou les pièces volent de l'un à l'autre.
+  async donne(k, a, don) {
+    if (don.or) departOr = sommet(k, "or");
+    else await passer(don.carte, milieu($("camp" + k)), milieu(don.vers === "sac" || don.vers === "reserve" ? $("sac" + a) : carteDuCamp(a, ["arme", "main", "armure"].indexOf(don.vers) + 1)));
   },
   // Assez de jetons pour déplacer le dé vers un numéro qui touche ?
   async ajusterDe(k, de, possibles, infos) {
@@ -722,10 +818,11 @@ function remplirIndex() {
   $("cartes").innerHTML =
     `<h2>Effets</h2><ul class="effets">${effets}<li>Changer de personnage enlève tous les effets.</li><li>🎒 <strong>Sac</strong> : jusqu'à ${TAILLE_SAC} objets, à utiliser pendant ton tour avant de lancer le dé.</li>
     <li>🎯 <strong>Concentration</strong> : un raté donne 1 jeton (${JETONS_MAX} maximum). ${PRIX_DE} jetons déplacent le dé de 1.</li>
-    <li>🛡️ <strong>Se défendre</strong> : au lieu d'attaquer. Les dégâts reçus sont divisés par deux (arrondis, 1 minimum), et tu lances le dé : avec un ${GARDE.parer}, les coups ne te font aucun dégât. Jamais deux tours de suite.</li>
-    <li>💰 <strong>Or</strong> : une carte piochée puis jetée rapporte ${OR.jetee} pièce, une carte vendue ${OR.vente}. ${OR.pioche} pièces paient une pioche en plus, une fois par tour.</li>
-    <li>🏪 <strong>Marchand</strong> : il passe tous les ${BOUTIQUE.tous / 2} tours avec ${BOUTIQUE.cartes} cartes. Objet ${BOUTIQUE.prix.objet} 💰, seconde main ${BOUTIQUE.prix.main} 💰, arme ${BOUTIQUE.prix.arme} 💰, armure ${BOUTIQUE.prix.armure} 💰. Chacun va le voir pendant son tour. Une carte achetée est remplacée par une autre.</li>
-    <li>⚔️ <strong>2 contre 2</strong> : à chaque tour, tu choisis qui attaquer. Un joueur KO ne joue plus, mais son allié peut encore gagner pour deux.</li>
+    <li>🛡️ <strong>Se défendre</strong> : au lieu d'attaquer. Tu gagnes ${GARDE.jetons} jetons, les dégâts reçus sont divisés par deux (arrondis, 1 minimum), et tu lances le dé : avec un ${GARDE.parer}, les coups ne te font aucun dégât. Jamais deux tours de suite.</li>
+    <li>💰 <strong>Or</strong> : une carte piochée puis jetée rapporte ${OR.jetee} pièces, une carte vendue ${OR.vente}. ${OR.pioche} pièces paient une pioche en plus, une fois par tour.</li>
+    <li>👋 <strong>Visiteurs</strong> : toutes les ${VISITES.tous} manches, quelqu'un passe voir tout le monde en même temps. Une seule affaire chacun. Sous la pioche, tu vois qui vient ensuite.</li>
+    ${Object.values(VISITEURS).map((v) => `<li>${v.icone} <strong>${v.nom}</strong> ${v.role}.</li>`).join("")}
+    <li>⚔️ <strong>2 contre 2</strong> : à chaque tour, tu choisis qui attaquer. Avec « 🎁 Donner », tu offres des pièces ou une carte à ton allié, s'il a une place libre. Un joueur KO ne joue plus, mais son allié peut encore gagner pour deux.</li>
     <li>🔁 <strong>Réserve</strong> : une arme ou une seconde main de côté, à échanger une fois par tour avant le dé.</li></ul>` +
     rayon("Personnages", "perso", PERSOS) + rayon("Armes", "arme", ARMES) + rayon("Seconde main", "main", MAINS) + rayon("Armures", "armure", ARMURES) + rayon("Objets à usage unique", "objet", OBJETS);
 }

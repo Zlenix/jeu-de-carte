@@ -88,6 +88,11 @@ h2 { font-size: 18px; }
 .pioche { position: relative; }
 #marchand { position: absolute; top: calc(100% + 16px); left: 50%; translate: -50% 0; font-size: 13px; line-height: 1.3; padding: 1px 8px; white-space: nowrap; color: var(--encre); background: #fff; border: 3px solid var(--encre); border-radius: 10px; }
 #marchand.bientot { background: var(--or); }
+/* Un visiteur et son étal */
+.visiteur { align-self: center; width: 130px; flex: none; text-align: center; animation: arriver .5s cubic-bezier(.3, 1.6, .5, 1); } .visiteur svg { display: block; width: 100%; overflow: visible; }
+.visiteur strong { display: inline-block; margin-top: -8px; position: relative; padding: 1px 10px; white-space: nowrap; font-size: 15px; background: #fff; border: 3px solid var(--encre); border-radius: 10px; }
+.visite #marchand { display: none; } .carte.service { background: #fff6df; text-align: center; }
+@keyframes arriver { from { transform: translateX(-60px) rotate(-14deg); opacity: 0; } }
 /* La boutique : un auvent rayé au-dessus des cartes */
 .boutique #piochee { position: relative; padding: 36px 12px 14px; background: #8a5a33; border: 4px solid var(--encre); border-radius: 12px; }
 .boutique #piochee::before {
@@ -95,7 +100,7 @@ h2 { font-size: 18px; }
   background: repeating-linear-gradient(90deg, #e5484d 0 24px, #fff6df 24px 48px);
 }
 .boutique .prix { display: block; margin: 8px auto 0; font-size: 14px; padding: 4px 10px; border-width: 3px; }
-.boutique #piochee .carte { transform: none; } .boutique #piochee small, .boutique #marchand { display: none; }
+.boutique #piochee .carte { transform: none; } .boutique #piochee small { display: none; }
 .boutique #piochee .carte svg { width: 60px; height: 60px; } .boutique #piochee .carte { min-height: 0; }
 .tropCher { opacity: .65; }
 .multi { grid-template-columns: auto minmax(200px, 270px); justify-content: center; }
@@ -290,7 +295,9 @@ aside button { width: 100%; font-size: 15px; margin-bottom: 12px; padding: 8px; 
 #zoom .carte svg { width: 120px; height: 120px; } #zoom .carte h3 { font-size: 21px; } #zoom .pouvoir { font-size: 16px; } #zoom .nums i { width: 26px; line-height: 26px; } #zoom .nums b { font-size: 20px; }
 @media (max-width: 700px) {
   #marchand { left: 0; translate: 0; top: calc(100% + 12px); font-size: 11px; padding: 0 5px; border-width: 2px; }
-  .centre.boutique { margin-top: 12px; }
+  .visiteur { width: 92px; } .visiteur strong { font-size: 12px; padding: 0 5px; border-width: 2px; }
+  .boutique .visiteur { position: absolute; z-index: 4; left: 4px; top: -52px; width: 62px; display: flex; align-items: end; } .boutique .visiteur svg { width: 62px; flex: none; } .boutique .visiteur strong { margin: 0 0 8px -4px; }
+  .centre.boutique { margin-top: 44px; }
   .boutique #piochee { padding: 30px 5px 10px; gap: 5px; border-width: 3px; }
   .boutique #piochee::before { inset: -10px -5px auto; height: 32px; }
   .trois.boutique #piochee .carte { width: 29.5vw; } .boutique #piochee .carte svg { width: 46px; height: 46px; }
@@ -386,3 +393,4 @@ aside button { width: 100%; font-size: 15px; margin-bottom: 12px; padding: 8px; 
   .garde .camp::before, .immunise .camp::before { font-size: 11.5px; padding: 0 8px; border-width: 2px; bottom: -10px; } .garde .camp::after, .immunise .camp::after { inset: -4px; border-width: 3px; border-radius: 17px; }
   .e-feu::after, .e-poison::after, .e-gel::after, .e-choc::after { font-size: 13px; letter-spacing: 2px; right: auto; left: 3px; } .bruit { width: 130px; }
 }
+@media (max-width: 700px) { main { overflow-x: clip; overflow-clip-margin: 6px; } } /* une animation qui dépasse ferait dézoomer le téléphone */

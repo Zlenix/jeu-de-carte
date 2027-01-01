@@ -206,6 +206,16 @@ async function lancerObjet(k, carte, depart) {
   if (carte.id === "bombe") trembler(15);
 }
 
+// Un cadeau : la carte vole jusqu'à l'allié.
+async function passer(carte, [x, y], [x2, y2]) {
+  if (calme.matches) return;
+  const el = poser(dessin(carte.id), x - 45, y - 45, "acteur objetLance");
+  bouger(el, [pos(0, 0, 0, 0.5), { transform: pos((x2 - x) / 2, (y2 - y) / 2 - 70, 180, 1.3), offset: 0.5 }, pos(x2 - x, y2 - y, 360, 0.8)], 600);
+  await attendre(600);
+  el.remove();
+  gicler([x2, y2], ["🎁", "✨", "💛"], { nombre: 9, force: 70 });
+}
+
 // ---------- Ce qui arrive aux cartes ----------
 
 // L'armure vole en morceaux.

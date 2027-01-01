@@ -166,5 +166,32 @@ Object.assign(DESSINS, {
   banane: `<path d="M60 20q-10 34-48 62 6 14 22 12 20-12 24-30 0 26 4 46 14 4 20-6 0-24-6-42 10 18 28 22 10-8 4-18Q80 50 74 20z" fill="#ffd84a"/><path d="M58 22l2-16h12l4 16q-8 6-18 0z" fill="#8a5a35"/>${yeux(66, 42, 0.95)}${langue(67, 54)}`,
 });
 
+// Les visiteurs, et ce qu'ils vendent.
+Object.assign(DESSINS, {
+  "v-marchand": `<path d="M10 118q2-40 50-40t50 40z" fill="#2f8f7d"/><path d="M46 80l14 38 14-38z" fill="#fff6df"/><circle cx="60" cy="102" r="4" fill="#ffd84a"/>
+    <ellipse cx="60" cy="56" rx="32" ry="29" fill="${PEAU}"/><path d="M22 36q38-16 76 0l-4 8q-34-12-68 0z" fill="#8a3fa0"/><path d="M36 32q0-28 26-26 24 2 22 26-24-8-48 0z" fill="#a855c4"/><path d="M80 14Q92-6 106 6 104 20 84 24z" fill="#ffd84a"/>
+    ${yeux(60, 50)}<ellipse cx="61" cy="62" rx="8" ry="6" fill="#ff8b6b"/><path d="M60 69q-14-8-30 6 16 10 30-2 14 12 30 2-16-14-30-6z" fill="#5b3a24"/>`,
+  "v-forgeron": `<path d="M8 118q2-38 52-38t52 38z" fill="#d99368"/><path d="M34 84h52v34H34z" fill="#6b4a35"/><path d="M34 84l-8-8M86 84l8-8" />
+    <rect x="30" y="22" width="60" height="62" rx="26" fill="#e0a07a"/><path d="M30 60q-6 36 30 40 36-4 30-40-10 12-30 10-20 2-30-10z" fill="#3a3038"/>
+    <path d="M36 44l20 5M84 41l-18 7" stroke-width="7"/>${yeux(60, 55)}<circle cx="42" cy="32" r="4" fill="#5b4a45" stroke="none"/><circle cx="80" cy="70" r="3" fill="#8a7a75" stroke="none"/>${dents(60, 78)}
+    <path d="M100 116V62" stroke-width="12"/><path d="M100 116V62" stroke="#8a5a35" stroke-width="5"/><rect x="82" y="44" width="36" height="22" rx="5" fill="#8f98a8"/>`,
+  "v-brocanteur": `<path d="M6 110V58q0-20 20-20h68q20 0 20 20v52z" fill="#8a6a3f"/><path d="M14 40L6 12M6 12l10 6M104 40l8-30M98 14l18-4" /><circle cx="104" cy="52" r="11" fill="#c9d5e3"/><path d="M104 46v6l4 3"/>
+    <path d="M24 118q2-32 36-32t36 32z" fill="#5f7a4a"/><path d="M50 98h16v14H50z" fill="#e5487d"/><ellipse cx="60" cy="62" rx="26" ry="27" fill="${PEAU}"/>
+    <path d="M30 42h60q-2-26-30-26T30 42z" fill="#9aa3b3"/><path d="M90 40l26-8" stroke-width="8"/>${yeux(60, 57)}<path d="M58 64q18 2 14 12-8 4-15-4z" fill="#ff9f7a"/>${dents(56, 78)}`,
+  "v-epiciere": `<path d="M12 118q4-38 48-38t48 38z" fill="#e5484d"/><path d="M36 86h48l6 32H30z" fill="#fff"/><path d="M22 92Q16 18 60 14q44 4 38 78-20 8-38 8t-38-8z" fill="#ffb52e"/>
+    <circle cx="38" cy="30" r="4" fill="#fff" stroke="none"/><circle cx="62" cy="22" r="4" fill="#fff" stroke="none"/><circle cx="84" cy="34" r="4" fill="#fff" stroke="none"/><ellipse cx="60" cy="62" rx="27" ry="27" fill="${PEAU}"/>
+    <path d="M40 46q20-16 40 0" fill="none" stroke="#b5b0bd" stroke-width="7"/>${yeux(60, 58)}<circle cx="42" cy="72" r="6" fill="#ff8f8f" stroke="none"/><circle cx="79" cy="72" r="6" fill="#ff8f8f" stroke="none"/>${langue(60, 76)}
+    <path d="M98 118l-8-34q12-6 16 2z" fill="#ff8a2c"/><path d="M96 82l-6-16M98 82l4-18M99 83l12-10" stroke="#4caf50" stroke-width="6"/>`,
+  "v-voyante": `<path d="M12 118q4-42 48-42t48 42z" fill="#5a3fc0"/><path d="M30 50Q18 88 34 92h52q16-6 4-42z" fill="#2b2436"/><ellipse cx="60" cy="56" rx="24" ry="27" fill="#d39a76"/>
+    <path d="M28 40Q28 8 62 10q32 2 30 30-32-12-64 0z" fill="#e0559a"/><path d="M30 38q30-16 62 2" fill="none" stroke="#ffd84a" stroke-width="5"/><circle cx="60" cy="24" r="7" fill="#35c7b4"/>
+    ${yeux(60, 52, 1.1)}<path d="M50 70q10 8 20-1" fill="none"/><circle cx="33" cy="74" r="6" fill="#ffd84a"/><circle cx="88" cy="73" r="6" fill="#ffd84a"/>
+    <path d="M40 112h40l6 8H34z" fill="#8a5a35"/><circle cx="60" cy="98" r="18" fill="#b9ecff"/><path d="M50 92q4-8 12-7" fill="none" stroke="#fff" stroke-width="5"/>${oeil(62, 100, 6, 1, 1)}`,
+  pomme: `<path d="M60 34Q40 18 24 36 8 62 30 96q14 18 30 8 16 10 30-8 22-34 6-60-16-18-36-2z" fill="#e5484d"/><path d="M60 34q0-16 8-24" fill="none" stroke="#8a5a35" stroke-width="7"/><path d="M68 20q20-14 34 0-18 14-34 0z" fill="#6cc04a"/>${yeux(60, 58, 1.1)}${langue(60, 76)}`,
+  soupe: `<path d="M12 56h96q0 50-48 50T12 56z" fill="#6f8fd6"/><ellipse cx="60" cy="56" rx="48" ry="14" fill="#f2a03d"/><circle cx="40" cy="54" r="6" fill="#e5602c"/><circle cx="74" cy="59" r="5" fill="#6cc04a"/><path d="M84 52l22-36" stroke-width="10"/><path d="M84 52l22-36" stroke="#c9a06a" stroke-width="4"/><path d="M40 34q-8-8 0-18M60 32q-8-8 0-18" fill="none" stroke="#8f98a8"/>${yeux(60, 80, 0.9)}<path d="M50 94q10 7 20 0" fill="none"/>`,
+  gigot: `<path d="M84 84l16 16" stroke-width="20"/><path d="M84 84l14 14" stroke="#fff3d6" stroke-width="12"/><circle cx="108" cy="96" r="9" fill="#fff3d6"/><circle cx="97" cy="108" r="9" fill="#fff3d6"/><path d="M14 52Q14 12 54 12q44 4 42 46-2 36-34 36-44-2-48-42z" fill="#b5652f"/><path d="M26 44q4-20 24-20" fill="none" stroke="#e09a5a" stroke-width="6"/>${yeux(56, 50, 1.1)}${dents(56, 66)}`,
+  mire: `<circle cx="60" cy="60" r="50" fill="#fff"/><circle cx="60" cy="60" r="36" fill="#e5484d"/><circle cx="60" cy="60" r="22" fill="#fff"/><path d="M36 60q24-22 48 0-24 22-48 0z" fill="#eafaff"/><circle cx="62" cy="61" r="9" fill="#7a5cd6"/><circle cx="62" cy="61" r="3" fill="#2b1b2e" stroke="none"/><path d="M60 4v14M60 102v14M4 60h14M102 60h14"/>`,
+  meule: `<path d="M22 112l20-50M98 112L78 62" stroke-width="10"/><path d="M22 112l20-50M98 112L78 62" stroke="#8a5a35" stroke-width="4"/><circle cx="60" cy="66" r="38" fill="#a9a9b5"/><circle cx="60" cy="66" r="6" fill="#5b5563"/>${yeux(60, 50, 0.9)}<path d="M50 84q10 8 20 0" fill="none"/><path d="M6 26l70-14 6 10-70 16z" fill="#dfe8f0"/><path d="M84 24l14 2M88 34l12 8M80 40l8 12" stroke="#ffb02e"/>`,
+});
+
 const dessin = (id) =>
   `<svg viewBox="0 0 120 120" aria-hidden="true" stroke="#2b1b2e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${DESSINS[id]}</svg>`;

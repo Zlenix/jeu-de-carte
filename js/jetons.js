@@ -3,6 +3,8 @@
 // Unités : pixels et secondes.
 const CHUTE = { gravite: 1900, rebond: 0.55, frottement: 0.86, rayon: 15, sol: 1.45 /* secondes avant de rentrer */ };
 
+const VALEUR = { or: 10, jetons: 1 }; // ce que vaut une pièce ou un jeton dessiné
+
 const pieces = [];
 const enVol = [0, 1, 2, 3].map(() => ({ jetons: 0, or: 0 })); // gagnés mais pas encore arrivés
 const toile = document.createElement("canvas");
@@ -18,14 +20,14 @@ const compteur = (i, type) => $("bourse" + i).children[type === "or" ? 0 : 1];
 
 function afficherBourse(i) {
   const j = partie.joueurs[i];
-  const vu = (type) => Math.max(0, j[type] - enVol[i][type]);
+  const vu = (type) => Math.max(0, j[type] - enVol[i][type] * VALEUR[type]);
   $("bourse" + i).innerHTML =
     `<span title="Or : jeter ou vendre des cartes en rapporte, ${OR.pioche} paient une pioche en plus">💰 ${vu("or")}</span>` +
     `<span title="Jetons de concentration : un raté en donne 1, ${PRIX_DE} déplacent le dé de 1">🎯 ${vu("jetons")}/${JETONS_MAX}</span>`;
   for (const type of ["or", "jetons"]) {
     const pile = piles[i][type];
-    while (pile.length > vu(type)) pile.pop();
-    while (pile.length < vu(type)) pile.push({ h: 16, v: 0, dx: Math.random() * 3 - 1.5 }); // tombe sur la pile
+    while (pile.length > vu(type) / VALEUR[type]) pile.pop();
+    while (pile.length < vu(type) / VALEUR[type]) pile.push({ h: 16, v: 0, dx: Math.random() * 3 - 1.5 }); // tombe sur la pile
   }
   demarrer();
 }
@@ -133,6 +135,7 @@ function dessinerPiles() {
 function lancerPieces(i, type, n, [x, y]) {
   if (calme.matches) return grossir(i, type);
   const gagne = n > 0;
+  n /= VALEUR[type];
   if (!gagne) [x, y] = sommet(i, type);
   for (let k = 0; k < Math.abs(n); k++) {
     if (gagne) enVol[i][type]++;

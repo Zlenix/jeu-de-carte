@@ -50,10 +50,10 @@ const PAGES = [
   {
     titre: "L'or",
     html: () => `<p class="codeAmi">💰</p>
-      <p>Chaque carte piochée que tu jettes te donne <strong>${OR.jetee} pièce</strong>.</p>
+      <p>Chaque carte piochée que tu jettes te donne <strong>${OR.jetee} pièces</strong>.</p>
       <p>Avant de lancer le dé, tu peux aussi <strong>vendre</strong> tes cartes avec le petit bouton au-dessus de chacune : ${OR.vente} pièces chacune.</p>
       <p>Avec <strong>${OR.pioche} pièces</strong>, tu paies une pioche en plus.</p>
-      <p>🏪 Tous les ${BOUTIQUE.tous / 2} tours, un <strong>marchand</strong> passe : garde un peu d'or pour lui ! Chacun va le voir pendant son tour.</p>`,
+      <p>👋 Toutes les ${VISITES.tous} manches, <strong>quelqu'un passe</strong> voir tout le monde : marchand, forgeron, brocanteur, épicière ou voyante. Garde un peu d'or !</p>`,
   },
   {
     titre: "Ton personnage et ton arme",
