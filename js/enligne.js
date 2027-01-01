@@ -5,7 +5,7 @@ const ADRESSE = location.protocol === "file:" ? "https://zlenix.com/jeu-de-carte
 // Les deux joueurs doivent avoir les mêmes règles : on compare une empreinte des cartes et du moteur.
 const VERSION = hacher(
   JSON.stringify([PERSOS, ARMES, ARMURES, MAINS, OBJETS, EFFETS, BOUTIQUE, OR, GARDE]) +
-    [jouerTour, nouvellePartie, ouvrirBoutique, quitterBoutique, deroulerTour, suivant, ennemis, marchandArrive, melanger, piocher, neuve, equiper, blesser, attaquer, degatsContre, calculerDegats, protection, peutUtiliser, semer].join("").replace(/\r/g, "")
+    [jouerTour, nouvellePartie, ouvrirBoutique, quitterBoutique, deroulerTour, suivant, ennemis, botCible, ciblesObjet, marchandArrive, melanger, piocher, neuve, equiper, blesser, attaquer, degatsContre, calculerDegats, protection, peutUtiliser, semer].join("").replace(/\r/g, "")
 );
 
 function hacher(texte) {

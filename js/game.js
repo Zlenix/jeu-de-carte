@@ -417,19 +417,19 @@ const commandes = {
     return c;
   },
   // À quatre : qui attaquer ? On clique sur son camp ou sur le bouton à son nom.
-  async choisirCible(k, places) {
+  async choisirCible(k, places, carte) {
     let c;
     if (k) {
       await attendre(600);
       c = await choixAdverse(k, "cible", () => vraiePlace(botCible(partie, k, places)), (v) => Number.isInteger(v) && places.includes(placeVue(v)));
       c = placeVue(c);
     } else {
-      $("message").textContent = "Qui veux-tu attaquer ?";
+      $("message").textContent = carte ? `${carte.nom} : sur qui ?` : "Qui veux-tu attaquer ?";
       const clics = places.map((n) => new Promise((ok) => {
         camp(n).classList.add("aViser");
         camp(n).onclick = () => ok(n);
       }));
-      c = await Promise.race([...clics, choix(places.map((n) => ["⚔️ " + partie.joueurs[n].nom, n]))]);
+      c = await Promise.race([...clics, choix(places.map((n) => [(carte ? "" : "⚔️ ") + partie.joueurs[n].nom, n]))]);
       $("actions").replaceChildren();
       places.forEach((n) => {
         camp(n).classList.remove("aViser");
@@ -437,6 +437,7 @@ const commandes = {
       });
       partager("cible", vraiePlace(c));
     }
+    document.querySelectorAll(".joueur.vise").forEach((el) => el.classList.remove("vise"));
     camp(c).classList.add("vise");
     return c;
   },
@@ -505,17 +506,18 @@ const commandes = {
     if (k) {
       await attendre(500);
       return choixAdverse(k, "objet", () => botAvantLeDe(j, adv, options), (v) =>
-        v === LANCER || (v === DEFENDRE && defendre) || (v === ECHANGER && echanger) || (v === ACHETER && acheter) || (Number.isInteger(v) && v <= VENDRE && vendre && !!enVente(j)[VENDRE - v]) || (Number.isInteger(v) && !!j.sac[v] && peutUtiliser(j, adv, j.sac[v])), "Le bot va lancer le dé…");
+        v === LANCER || (v === DEFENDRE && defendre) || (v === ECHANGER && echanger) || (v === ACHETER && acheter) || (Number.isInteger(v) && v <= VENDRE && vendre && !!enVente(j)[VENDRE - v]) || (Number.isInteger(v) && !!j.sac[v] && ciblesObjet(partie, k, j.sac[v]).length > 0), "Le bot va lancer le dé…");
     }
     await astuce("de", "<strong>C'est l'heure d'attaquer !</strong> Lance le dé : si tu tombes sur un numéro vert de ton personnage ou de ton arme, tu touches.", $("de"));
-    const places = j.sac.map((c, n) => n).filter((n) => peutUtiliser(j, adv, j.sac[n]));
-    const boutons = [["Lancer le dé", LANCER]];
+    const places = j.sac.map((c, n) => n).filter((n) => ciblesObjet(partie, k, j.sac[n]).length);
+    const plusieurs = ennemis(partie, k).length > 1;
+    const boutons = [[plusieurs ? "⚔️ Attaquer" : "Lancer le dé", LANCER]];
     if (defendre) boutons.push(["🛡️ Défendre", DEFENDRE, true]);
     if (acheter) await astuce("acheter", `<strong>💰 Tu as assez d'or !</strong> Pour ${OR.pioche} pièces, ce bouton te fait piocher encore 2 cartes pour en garder une, une fois par tour.`, $("marche"));
     if (defendre && astucesVues.has("rate")) await astuce("defendre", `<strong>Attaquer ou se défendre ?</strong> Si tu te défends, tu n'attaques pas, mais les dégâts reçus sont <strong>divisés par deux</strong>. Et tu lances le dé : avec un ${GARDE.parer}, tu ne prends aucun dégât ! Pas deux tours de suite !`, $("actions"));
     if (echanger) await astuce("echange", "<strong>Ta réserve.</strong> Clique dessus pour l'échanger avec la carte que tu portes, une fois par tour.", $("sac0"));
     if (places.length) await astuce("sac", "<strong>Ton sac.</strong> Les objets entourés en doré peuvent servir maintenant : clique dessus pour les utiliser, ou garde-les pour plus tard.", $("sac0"));
-    $("message").textContent = places.length ? "Lance le dé, ou utilise d'abord ton sac !" : echanger ? "Lance le dé, ou échange d'abord avec ta réserve !" : "À l'attaque ! Lance le dé.";
+    $("message").textContent = plusieurs ? "Que fais-tu ?" : places.length ? "Lance le dé, ou utilise d'abord ton sac !" : echanger ? "Lance le dé, ou échange d'abord avec ta réserve !" : "À l'attaque ! Lance le dé.";
     const cases = places.map((n) => $("sac0").children[n]);
     if (echanger) {
       places.push(ECHANGER);

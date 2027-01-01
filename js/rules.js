@@ -158,7 +158,11 @@ function melanger(t) {
 // À quatre, les places paires (0 et 2) jouent contre les places impaires (1 et 3).
 const memeEquipe = (a, b) => a % 2 === b % 2;
 const enVie = (j) => j.pv > 0;
-const ennemis = (partie, k) => [...partie.joueurs.keys()].filter((n) => !memeEquipe(n, k) && enVie(partie.joueurs[n]));
+// Dans l'ordre des tours à partir de k : pareil sur tous les écrans.
+function ennemis(partie, k) {
+  const n = partie.joueurs.length;
+  return partie.joueurs.map((_, x) => (k + x) % n).filter((x) => !memeEquipe(x, k) && enVie(partie.joueurs[x]));
+}
 function suivant(partie, i) {
   do i = (i + 1) % partie.joueurs.length;
   while (!enVie(partie.joueurs[i]));
@@ -378,13 +382,17 @@ function peutUtiliser(j, adv, { id }) {
   return !j.boost[id]; // patte et café : une fois par tour
 }
 
+// Les objets qu'on lance sur quelqu'un, et sur qui celui-ci servirait à quelque chose.
+const SUR_ADVERSAIRE = ["bombe", "neige", "oeuf", "banane"];
+const ciblesObjet = (partie, k, carte) => ennemis(partie, k).filter((n) => peutUtiliser(partie.joueurs[k], partie.joueurs[n], carte));
+
 // Déroule un tour complet. ctl s'occupe des décisions et de l'affichage :
 //   choisirAttaque(k, de, bonus) -> "perso" ou "arme", demandé seulement si les deux touchent et que l'arme a un effet en plus
 //   choisir(k, cartes, options) -> position de la carte prise (+ nombre de cartes pour la réserve), ou -1
 //   avantLeDe(k, { defendre, echanger, acheter, vendre }) -> position de l'objet du sac à utiliser,
 //     ou LANCER, DEFENDRE, ECHANGER, ACHETER, ou VENDRE - place
 //   ajusterDe(k, de, choix, infos) -> position du choix { de, prix } payé en jetons, ou -1. utilise(k, carte) : montre l'objet
-//   choisirCible(k, places) -> la place du joueur à attaquer (à quatre seulement)
+//   choisirCible(k, places, carte) -> la place du joueur à attaquer, ou sur qui lancer la carte (à quatre seulement)
 //   boutique(k, cartes) -> position de la carte achetée, VENDRE - place, ou -1 pour partir
 //   lancer(k) -> 1 à 6
 //   debutTour(k), pretAPiocher(k), resultat(k, de, r), degatsEffet(k, r, texte), dire(texte)
@@ -503,12 +511,8 @@ async function deroulerTour(partie, i, ctl) {
   }
   if (partie.boutique?.attendus.includes(j)) await visiter();
 
-  // À quatre, on choisit qui attaquer
-  const cibles = ennemis(partie, i);
-  if (cibles.length > 1) {
-    viser(await ctl.choisirCible(i, cibles));
-    await ctl.dire(a === 0 ? `⚔️ ${t(i, "", "Le bot")} te vise !` : `⚔️ ${t(i, "Tu vises", "Le bot vise")} ${t(a, "", "le bot")} !`);
-  }
+  viser(botCible(partie, i, ennemis(partie, i))); // en attendant un vrai choix
+  let cibleAttaque = null;
 
   // 3. Attaque (deux fois avec les Dagues jumelles ou le Sablier)
   let dernierDe;
@@ -551,6 +555,13 @@ async function deroulerTour(partie, i, ctl) {
     }
   }
 
+  // À quatre, demande qui viser. carte : l'objet à lancer, ou rien pour une attaque.
+  async function choisirAdversaire(places, carte) {
+    if (ennemis(partie, i).length < 2) return;
+    viser(places.length > 1 ? await ctl.choisirCible(i, places, carte) : places[0]);
+    await ctl.dire(a === 0 ? `⚔️ ${t(i, "", "Le bot")} te vise !` : `⚔️ ${t(i, "Tu vises", "Le bot vise")} ${t(a, "", "le bot")} !`);
+  }
+
   async function visiter() {
     const { cartes } = partie.boutique;
     let achats = 0;
@@ -584,6 +595,7 @@ async function deroulerTour(partie, i, ctl) {
 
   // Applique un objet du sac. Renvoie true s'il achève l'adversaire.
   async function utiliser(n) {
+    if (SUR_ADVERSAIRE.includes(j.sac[n].id)) await choisirAdversaire(ciblesObjet(partie, i, j.sac[n]), j.sac[n]);
     const [carte] = j.sac.splice(n, 1);
     defausser(partie, carte);
     await ctl.utilise(i, carte);
@@ -683,6 +695,10 @@ async function deroulerTour(partie, i, ctl) {
         await ctl.dire(`${t(i, "Tu sors", "Le bot sort")} de la réserve : ${nom} !`);
       } else if (await utiliser(n)) return i;
     }
+    // Les attaques en plus du même tour gardent la même cible.
+    if (cibleAttaque === null) await choisirAdversaire(ennemis(partie, i));
+    else viser(cibleAttaque);
+    cibleAttaque = a;
     if (!memeArme) sources = j.arme ? ["perso", "arme"] : ["perso"]; // l'arme a pu changer
     let de = await tirer(sources);
     if (j.boost.patte && !sources.some((s) => calculerDegats(j, de, s))) {
