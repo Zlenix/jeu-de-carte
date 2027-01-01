@@ -51,7 +51,7 @@ const PAGES = [
     titre: "L'or",
     html: () => `<p class="codeAmi">💰</p>
       <p>Chaque carte piochée que tu jettes te donne <strong>${OR.jetee} pièce</strong>.</p>
-      <p>Avant de lancer le dé, tu peux aussi <strong>vendre</strong> tes cartes : ${OR.vente} pièces chacune.</p>
+      <p>Avant de lancer le dé, tu peux aussi <strong>vendre</strong> tes cartes avec le bouton à côté de ton or : ${OR.vente} pièces chacune.</p>
       <p>Avec <strong>${OR.pioche} pièces</strong>, tu paies une pioche en plus.</p>`,
   },
   {
