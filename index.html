@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeu de carte</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section class="joueur bot"><h2>Le bot</h2><div class="camp" id="camp1"></div></section>
+  <section class="centre" id="centre">
+    <div class="pioche" aria-label="Pioche"><span id="reste"></span><small>cartes</small><small class="tas"><span id="jetees"></span> jetées</small></div>
+    <div id="piochee"></div>
+    <div class="commandes">
+      <p id="message" aria-live="polite"></p>
+      <div id="actions"></div>
+    </div>
+    <canvas id="de" width="480" height="400" role="img" aria-label="Dé"></canvas>
+  </section>
+  <section class="joueur moi"><h2>Toi</h2><div class="camp" id="camp0"></div></section>
+</main>
+<aside>
+  <button id="ouvrirIndex">Index des cartes</button>
+  <button id="nouvelle" class="secondaire">Nouvelle partie</button>
+  <h2>Journal</h2>
+  <ol id="journal"></ol>
+</aside>
+<div id="fin" role="dialog" aria-modal="true" aria-labelledby="finTitre" hidden>
+  <div><div id="finDessin"></div><h1 id="finTitre"></h1><p id="finTexte"></p><button id="rejouer">Rejouer</button></div>
+</div>
+<dialog id="index" aria-labelledby="titreIndex">
+  <header><h1 id="titreIndex">Index des cartes</h1><button id="fermerIndex">Fermer</button></header>
+  <div id="cartes"></div>
+</dialog>
+<script src="js/rules.js"></script>
+<script src="js/art.js"></script>
+<script src="js/de.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
