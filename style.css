@@ -178,9 +178,8 @@ aside button { width: 100%; font-size: 15px; margin-bottom: 12px; padding: 8px; 
 .vise b { color: var(--rouge); -webkit-text-stroke: 4px #fff; paint-order: stroke fill; animation: palpite .5s ease-in-out infinite alternate; }
 .nums .vise i { background: var(--or); color: var(--encre); box-shadow: 0 0 0 2px var(--encre); }
 .change { animation: change .8s; }
-.projectile { position: fixed; z-index: 20; pointer-events: none; font-size: 40px; color: var(--rouge); -webkit-text-stroke: 7px #fff; paint-order: stroke fill; }
+.vfx { position: fixed; z-index: 22; pointer-events: none; line-height: 1; }
 .posee { animation: poser .4s ease-out; }
-.frappeHaut { animation: frappeHaut .4s; } .frappeBas { animation: frappeBas .4s; }
 .pare { animation: pare .5s; }
 .casse { animation: casse 1.2s forwards; }
 #de.bravo { animation: bravo .5s; } #de.zut { animation: zut .45s; }
@@ -192,8 +191,6 @@ aside button { width: 100%; font-size: 15px; margin-bottom: 12px; padding: 8px; 
 @keyframes piocher { from { transform: translateX(-130px) rotateY(180deg) scale(.5); opacity: 0; } 70% { transform: scale(1.08); } }
 @keyframes utiliser { to { scale: 1.7; opacity: 0; } }
 @keyframes poser { from { scale: 1.35; translate: 0 -26px; opacity: 0; } 70% { scale: .95; translate: 0 0; opacity: 1; } }
-@keyframes frappeHaut { 45% { translate: 0 -24px; scale: 1.06; } }
-@keyframes frappeBas { 45% { translate: 0 24px; scale: 1.06; } }
 @keyframes pare { 30% { scale: 1.15; box-shadow: 0 0 0 9px #9cc3ea; } }
 @keyframes casse { 10%, 30% { rotate: -7deg; } 20%, 40% { rotate: 7deg; } 55% { translate: 0 0; opacity: 1; } to { translate: 0 60px; rotate: 24deg; opacity: 0; } }
 @keyframes bravo { 40% { scale: 1.12; } }
@@ -278,7 +275,7 @@ aside button { width: 100%; font-size: 15px; margin-bottom: 12px; padding: 8px; 
   .reserver { font-size: 12px; padding: 3px 4px; margin-top: 4px; } #actions.petits button { font-size: 13px; padding: 5px 2px; } .multi .nums { gap: 1px; } .multi #piochee .nums i { width: 15px; }
 
   #index { width: 98vw; height: 96vh; } #index header { padding: 8px 12px; } #index h1 { font-size: 20px; }
-  #fin > div { padding: 20px; margin: 10px; } .projectile { font-size: 34px; }
+  #fin > div { padding: 20px; margin: 10px; }
 }
 /* Petit téléphone : on grignote encore un peu de hauteur */
 @media (max-width: 700px) and (max-height: 620px) {
@@ -349,4 +346,43 @@ aside button { width: 100%; font-size: 15px; margin-bottom: 12px; padding: 8px; 
   .equipes .bot .camp { grid-template-columns: minmax(0, 1fr); gap: 4px; } .equipes .bot .camp .carte { grid-template-columns: 30px minmax(0, 1fr); padding: 2px 4px; } .equipes .bot .camp .carte svg { width: 30px; height: 30px; }
   .equipes .bot .camp .vide { min-height: 30px; } .equipes .bot .camp .pouvoir { display: none; }
   .equipes .bot .sac { grid-area: 3 / 1 / 4 / -1; grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ---------- Effets visuels (js/effets.js) ---------- */
+.acteur { z-index: 23; filter: drop-shadow(0 10px 5px #0005); } .acteur svg { display: block; width: 100%; height: 100%; overflow: visible; } .objetLance { width: 90px; height: 90px; }
+.tir svg { display: block; width: 100%; overflow: visible; } .fantome { opacity: .6; filter: hue-rotate(180deg) drop-shadow(0 0 8px #b7f3ff); } .enflamme { filter: drop-shadow(0 0 7px #ff7b1c) drop-shadow(0 0 3px #ffd84a); }
+.eclat { border: 2px solid var(--encre); clip-path: polygon(50% 0, 100% 70%, 30% 100%); }
+.bruit { width: 170px; z-index: 24; } .bruit svg { display: block; overflow: visible; } .bruit text { font-weight: 800; fill: var(--encre); }
+/* Se défendre : un dôme autour des cartes, avec ce qu'il fait */
+.camp { position: relative; }
+.garde .camp::after, .immunise .camp::after {
+  content: ""; position: absolute; z-index: 5; inset: -7px; pointer-events: none; border: 4px solid #4b9be8; border-radius: 26px; animation: dome .5s cubic-bezier(.3, 1.7, .5, 1), pulse 1.6s .5s ease-in-out infinite alternate;
+  background: linear-gradient(160deg, #ffffff5c, #6db8ff2b 35%, #6db8ff1f 70%, #ffffff3d); box-shadow: 0 0 16px 3px #4b9be8, inset 0 0 26px #8fd0ff;
+}
+.immunise .camp::after { border-color: #f5b800; box-shadow: 0 0 20px 5px #ffd84a, inset 0 0 20px #ffe680; background: linear-gradient(110deg, #ffe6801c 36%, #ffffff66 48%, #ffe6801c 60%) 0 0 / 300% 100%; animation: dome .5s cubic-bezier(.3, 1.7, .5, 1), reflet 2.2s linear infinite; }
+.garde .camp::before, .immunise .camp::before {
+  content: "🛡️ Dégâts ÷2"; position: absolute; z-index: 6; bottom: -17px; left: 50%; translate: -50% 0; padding: 1px 14px; white-space: nowrap; pointer-events: none; font-size: 15px;
+  color: #fff; background: #2f7fd0; border: 3px solid var(--encre); border-radius: 12px; animation: pop .4s;
+}
+.immunise .camp::before { content: "✨ Immunisé : 0 dégât"; color: var(--encre); background: var(--or); }
+.bulle .camp > :first-child { box-shadow: 0 0 0 5px #bfe9ff, 0 0 18px 6px #8fd6ff; }
+/* Feu, poison, gel et choc sur le personnage */
+.e-feu, .e-poison, .e-gel, .e-choc { z-index: 1; }
+.carte.e-feu { box-shadow: 0 5px 0 var(--encre), 0 0 18px 6px #ff7b1c; } .carte.e-poison { background: #e6f7c4; } .carte.e-gel { background: #d9f1ff; box-shadow: 0 5px 0 var(--encre), inset 0 0 22px 6px #8fd6ff; } .e-gel svg { animation: none !important; }
+.carte.e-choc { animation: gresille .5s steps(2) infinite; }
+.e-feu::after, .e-poison::after, .e-gel::after, .e-choc::after { position: absolute; z-index: 3; left: 0; right: 0; bottom: -4px; text-align: center; font-size: 24px; line-height: 1; letter-spacing: 9px; pointer-events: none; transform-origin: 50% 100%; }
+.e-choc::after { content: "⚡⚡"; animation: flamme .3s steps(2) infinite alternate; } .e-gel::after { content: "❄️❄️❄️"; }
+.e-poison::after { content: "🫧🧪🫧"; animation: bulles 1.6s ease-in-out infinite; } .e-feu::after { content: "🔥🔥🔥"; animation: flamme .35s ease-in-out infinite alternate; }
+/* KO : le bonhomme tombe par terre */
+.terrasse svg, .ko .camp .carte:first-child svg { animation: terrasse .6s ease-in forwards; }
+@keyframes dome { from { transform: scale(.6); opacity: 0; } }
+@keyframes pulse { to { box-shadow: 0 0 26px 7px #4b9be8, inset 0 0 34px #8fd0ff; } }
+@keyframes reflet { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+@keyframes flamme { from { transform: scaleY(.85) skewX(-4deg); } to { transform: scaleY(1.25) skewX(4deg); } }
+@keyframes bulles { 50% { transform: translateY(-10px); opacity: .7; } }
+@keyframes gresille { 50% { box-shadow: 0 5px 0 var(--encre), 0 0 20px 7px #ffe14a; } }
+@keyframes terrasse { 40% { transform: translateY(-14px) rotate(-20deg); } to { transform: translateY(6px) rotate(88deg); } }
+@media (max-width: 700px) {
+  .garde .camp::before, .immunise .camp::before { font-size: 11.5px; padding: 0 8px; border-width: 2px; bottom: -10px; } .garde .camp::after, .immunise .camp::after { inset: -4px; border-width: 3px; border-radius: 17px; }
+  .e-feu::after, .e-poison::after, .e-gel::after, .e-choc::after { font-size: 13px; letter-spacing: 2px; right: auto; left: 3px; } .bruit { width: 130px; }
 }

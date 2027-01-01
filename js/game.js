@@ -115,6 +115,8 @@ function afficherSac(i, anciens = [...partie.joueurs[i].sac, partie.joueurs[i].r
     : `<div class="objet reserve libre"><p>Réserve</p></div>`);
 }
 
+// Rappel à côté d'un nom : ce joueur se défend.
+const bouclier = (j) => (j.parade ? " ✨ immunisé" : j.garde ? " 🛡️ ÷2" : "");
 const camp = (i) => $("camp" + i).parentElement; // toute la zone d'un joueur
 
 let departOr = null; // d'où partent les prochaines pièces : la carte vendue, sinon le centre
@@ -144,6 +146,7 @@ function afficher() {
     });
     const sac = [...j.sac, j.reserve];
     if (!avant.sac || avant.sac.length !== sac.length || sac.some((c, n) => c !== avant.sac[n])) afficherSac(i, avant.sac ?? []);
+    afficherAuras(i);
     vus[i] = { jetons: j.jetons, or: j.or, sac, cartes: [j.perso, j.arme, j.main, j.armure], pv: j.pv, pvArmure: j.pvArmure };
   });
   departOr = null;
@@ -264,7 +267,9 @@ function flotter(el, texte, classe = "") {
 function animerJauge(el, avant, apres, max) {
   if (avant === apres) return;
   if (!calme.matches) el.querySelector(".jauge b").animate([{ width: `${(100 * avant) / max}%` }, {}], { duration: 500 * VITESSE, easing: "ease-out" });
-  if (apres > avant) flotter(el, "+" + (apres - avant), "soin");
+  if (apres <= avant) return;
+  flotter(el, "+" + (apres - avant), "soin");
+  soigner(el, el.classList.contains("armure"));
 }
 
 let dernierJet = 1;
@@ -274,30 +279,6 @@ function caseTouchee(k, source, de) {
   const { main } = partie.joueurs[k];
   const n = [dernierJet, 1, 2, 3, 4, 5, 6].find((x) => modifierDe(main, x) === de);
   return $("camp" + k).children[source === "arme" ? 1 : 0].querySelectorAll(".nums > div")[n - 1];
-}
-
-// Le nombre de dégâts s'envole de la carte qui attaque vers la carte touchée.
-async function envoler(depart, cible, texte) {
-  if (calme.matches || !depart?.isConnected) return;
-  const [a, b] = [depart, cible].map((el) => el.getBoundingClientRect());
-  const p = document.createElement("div");
-  p.className = "projectile";
-  p.textContent = texte;
-  p.style.left = a.left + a.width / 2 + "px";
-  p.style.top = a.top + a.height / 2 + "px";
-  document.body.append(p);
-  const [x, y] = [b.left + b.width / 2 - a.left - a.width / 2, b.top + b.height / 2 - a.top - a.height / 2];
-  const centre = "translate(-50%, -50%)";
-  p.animate(
-    [
-      { transform: `${centre} scale(1)` },
-      { transform: `translate(${x * 0.45}px, ${y * 0.45}px) ${centre} scale(1.9) rotate(-12deg)`, offset: 0.5 },
-      { transform: `translate(${x}px, ${y}px) ${centre} scale(1.2) rotate(8deg)` },
-    ],
-    { duration: 420 * VITESSE, easing: "ease-in", fill: "forwards" }
-  );
-  await attendre(420);
-  p.remove();
 }
 
 function confettis() {
@@ -314,6 +295,8 @@ function secouer(i, r) {
   const cible = $("camp" + i).children[r.surArmure ? 3 : 0];
   cible.classList.add(r.casse ? "casse" : "aie");
   flotter(cible, r.casse ? "CRAC !" : "-" + r.degats);
+  if (r.casse) briser(cible);
+  if (r.mort) cible.classList.add("terrasse");
 }
 
 function conseil(j, c) {
@@ -429,7 +412,7 @@ const commandes = {
         camp(n).classList.add("aViser");
         camp(n).onclick = () => ok(n);
       }));
-      c = await Promise.race([...clics, choix(places.map((n) => [(carte ? "" : "⚔️ ") + partie.joueurs[n].nom, n]))]);
+      c = await Promise.race([...clics, choix(places.map((n) => [(carte ? "" : "⚔️ ") + partie.joueurs[n].nom + (carte ? "" : bouclier(partie.joueurs[n])), n]))]);
       $("actions").replaceChildren();
       places.forEach((n) => {
         camp(n).classList.remove("aViser");
@@ -518,6 +501,7 @@ const commandes = {
     if (echanger) await astuce("echange", "<strong>Ta réserve.</strong> Clique dessus pour l'échanger avec la carte que tu portes, une fois par tour.", $("sac0"));
     if (places.length) await astuce("sac", "<strong>Ton sac.</strong> Les objets entourés en doré peuvent servir maintenant : clique dessus pour les utiliser, ou garde-les pour plus tard.", $("sac0"));
     $("message").textContent = plusieurs ? "Que fais-tu ?" : places.length ? "Lance le dé, ou utilise d'abord ton sac !" : echanger ? "Lance le dé, ou échange d'abord avec ta réserve !" : "À l'attaque ! Lance le dé.";
+    if (!plusieurs && adv.garde) $("message").textContent = nommer(qui(partie.cible, "", adv.parade ? "✨ Le bot est immunisé : ton attaque ne lui fera rien !" : "🛡️ Le bot se défend : tes dégâts seront divisés par deux."));
     const cases = places.map((n) => $("sac0").children[n]);
     if (echanger) {
       places.push(ECHANGER);
@@ -552,8 +536,11 @@ const commandes = {
     afficher();
     montrerCartes([carte]);
     $("piochee").firstChild.classList.add("utilisee");
-    await attendre(1000);
+    await attendre(650);
+    const depart = milieu($("piochee"));
+    await attendre(350);
     montrerCartes([]);
+    await lancerObjet(k, carte, depart);
   },
   async lancer(k) {
     $("de").className = "";
@@ -580,11 +567,20 @@ const commandes = {
     if (!r.touche) {
       const retours = (r.retours ?? []).map((x) => ` ${x.texte} ${qui(k, "toi", "le bot")} : ${pluriel(x.degats)} !`).join("");
       dire(r.pare ? `${de} : coup annulé ! (${r.pare})${retours}` : `${de} : raté !`);
-      const garde = r.pare && ([...camps[1].children].find((el) => el.querySelector("h3").textContent === r.pare) ?? camps[1].children[0]);
-      if (garde) {
+      if (r.pare) caseTouchee(k, r.source, de)?.classList.add("vise");
+      await attendre(250);
+      const revenir = await frapper(k, r, cible);
+      if (moi !== partie) return;
+      const plein = vus[k].jetons === JETONS_MAX;
+      if (!r.retours?.some((x) => x.casse)) afficher();
+      revenir();
+      if (r.pare) {
+        const garde = carteQuiPare(cible, r.pare);
         garde.classList.add("pare");
-        flotter(garde, "Bloqué !", "bloque");
+        flotter(garde, partie.joueurs[cible].parade ? "0 dégât !" : "Bloqué !", "bloque");
       }
+      r.retours?.forEach((x) => secouer(k, x));
+      flotter(camps[0].children[0], plein ? "🎯 max !" : "+1 🎯", "effet");
     } else {
       let t = `${de} : ${partie.joueurs[k][r.source].nom} touche ! ${pluriel(r.degats)} ${r.surArmure ? "sur l'armure" : qui(cible, "sur toi", "sur le bot")}.`;
       if (r.casse) t += " L'armure est détruite !";
@@ -599,22 +595,17 @@ const commandes = {
       const numero = caseTouchee(k, r.source, de);
       attaquant.classList.add("choisie");
       numero?.classList.add("vise");
-      await attendre(550);
-      attaquant.classList.add(k % 2 ? "frappeBas" : "frappeHaut");
-      await envoler(numero, camps[1].children[r.surArmure ? 3 : 0], r.degats);
+      await attendre(450);
+      const revenir = await frapper(k, r, cible);
       if (moi !== partie) return; // nouvelle partie lancée pendant l'animation
       if (![r, ...r.retours].some((x) => x.casse)) afficher();
+      revenir();
       camps[0].children[r.parArme ? 1 : 0].classList.add("choisie");
       secouer(cible, r);
       r.retours.forEach((x) => secouer(k, x));
+      if (partie.joueurs[cible].garde) flotter(camps[1].children[r.surArmure ? 0 : 3], "🛡️ ÷2", "bloque");
       if (r.effet) flotter(camps[1].children[0], EFFETS[r.effet].icone, "effet");
       if (r.contact) flotter(camps[0].children[0], EFFETS[r.contact].icone, "effet");
-    }
-    if (!r.touche) {
-      const plein = vus[k].jetons === JETONS_MAX;
-      if (!r.retours?.some((x) => x.casse)) afficher();
-      r.retours?.forEach((x) => secouer(k, x));
-      flotter(camps[0].children[0], plein ? "🎯 max !" : "+1 🎯", "effet");
     }
     await attendre(1200);
     if (moi !== partie) return;
@@ -701,7 +692,7 @@ async function jouer({ nombre = 2, graine, siege = 0, premier, humains = [] } = 
   $("fin").hidden = $("astuce").hidden = true;
   fermerMarche();
   $("actions").classList.remove("petits");
-  document.querySelectorAll(".projectile").forEach((p) => p.remove());
+  viderEffets();
   document.querySelectorAll(".montre").forEach((el) => el.classList.remove("montre"));
   $("journal").replaceChildren();
   $("actions").replaceChildren();

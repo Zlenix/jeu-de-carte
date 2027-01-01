@@ -351,7 +351,7 @@ function attaquer(partie, att, def, de, source, bonus = 0) {
     if (garde === BULLE) def.bulle = false;
     const renvoi = garde === PARADE && def.main?.id === "miroir"; // avec le Miroir, une parade est forcément un 6
     const renvoye = calculerDegats(att, de, source) + bonus;
-    return { touche: false, pare: garde.nom, retours: renvoi ? [{ texte: "Le miroir renvoie l'attaque sur", ...blesser(partie, att, renvoye, 1) }] : [] };
+    return { touche: false, source, pare: garde.nom, retours: renvoi ? [{ texte: "Le miroir renvoie l'attaque sur", ...blesser(partie, att, renvoye, 1) }] : [] };
   }
   const parArme = source === "arme";
   const traverse = parArme && att.arme.id === "spectral";
