@@ -140,7 +140,7 @@ const ASTUCES_CARTES = {
   armure: "<strong>Une armure !</strong> Elle a ses propres PV et prend les coups à ta place. En avoir une est presque toujours mieux que rien.",
   main: "<strong>Une seconde main !</strong> C'est un bonus qui reste avec toi. Lis son texte pour voir ce qu'il fait.",
   objet: "<strong>Un objet !</strong> Si tu le gardes, il va dans ton sac (3 places). Tu pourras l'utiliser une seule fois, avant de lancer le dé.",
-  perso: "<strong>Un nouveau personnage !</strong> Si tu le prends, il remplace le tien. Tu gardes la même proportion de vie, et ses numéros et son pouvoir sont différents.",
+  perso: "<strong>Un nouveau personnage !</strong> Si tu le prends, il remplace le tien. Tu gardes la même proportion de vie, mais ses numéros sont différents.",
 };
 
 $("tuto").onclose = () => {

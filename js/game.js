@@ -54,7 +54,7 @@ function badges(j) {
   const actifs = Object.keys(EFFETS).filter((e) => j.effets[e]);
   const liste = actifs.map((e) => `<span title="${EFFETS[e].nom} : ${EFFETS[e].texte}">${EFFETS[e].icone} ${j.effets[e]}</span>`);
   if (j.garde) liste.push(`<span title="Les dégâts reçus sont divisés par deux">🛡️ ÷2</span>`);
-  if (j.parade) liste.push(`<span title="Parade : bloque le prochain coup et riposte">⚔️ Parade</span>`);
+  if (j.parade) liste.push(`<span title="Parade : aucun dégât des coups reçus">✨ Parade</span>`);
   if (j.bulle) liste.push(`<span title="Bloque le prochain coup">🫧 Bulle</span>`);
   if (j.boost.piment) liste.push(`<span title="Dégâts en plus ce tour-ci">🌶️ +${j.boost.piment}</span>`);
   if (j.boost.patte) liste.push(`<span title="Un raté sera relancé">🐇 Chance</span>`);
@@ -477,12 +477,6 @@ const commandes = {
     montrerCartes([]);
     return c;
   },
-  async voler(k) {
-    const [j, adv] = viseur(k);
-    if (k) return choixAdverse(k, "voler", () => botVole(j, adv), (v) => typeof v === "boolean");
-    $("message").textContent = j.arme ? `Échanger ${j.arme.nom} contre ${adv.arme.nom} ?` : `Voler ${adv.arme.nom} ?`;
-    return partager("voler", await choix([[j.arme ? "Échanger" : "Voler", true], ["Non", false, true]]));
-  },
   // Le perso et l'arme touchent tous les deux : lequel frappe ?
   async choisirAttaque(k, de, bonus) {
     const [j, adv] = viseur(k);
@@ -518,7 +512,7 @@ const commandes = {
     const boutons = [["Lancer le dé", LANCER]];
     if (defendre) boutons.push(["🛡️ Défendre", DEFENDRE, true]);
     if (acheter) await astuce("acheter", `<strong>💰 Tu as assez d'or !</strong> Pour ${OR.pioche} pièces, ce bouton te fait piocher encore 2 cartes pour en garder une, une fois par tour.`, $("marche"));
-    if (defendre && astucesVues.has("rate")) await astuce("defendre", `<strong>Attaquer ou se défendre ?</strong> Si tu te défends, tu n'attaques pas, mais les dégâts reçus sont <strong>divisés par deux</strong>. Et tu lances le dé : avec ${GARDE.reparer} ou 4, ton armure est réparée ; avec ${GARDE.parer} ou 6, tu bloques le prochain coup et tu ripostes. Pas deux tours de suite !`, $("actions"));
+    if (defendre && astucesVues.has("rate")) await astuce("defendre", `<strong>Attaquer ou se défendre ?</strong> Si tu te défends, tu n'attaques pas, mais les dégâts reçus sont <strong>divisés par deux</strong>. Et tu lances le dé : avec un ${GARDE.parer}, tu ne prends aucun dégât ! Pas deux tours de suite !`, $("actions"));
     if (echanger) await astuce("echange", "<strong>Ta réserve.</strong> Clique dessus pour l'échanger avec la carte que tu portes, une fois par tour.", $("sac0"));
     if (places.length) await astuce("sac", "<strong>Ton sac.</strong> Les objets entourés en doré peuvent servir maintenant : clique dessus pour les utiliser, ou garde-les pour plus tard.", $("sac0"));
     $("message").textContent = places.length ? "Lance le dé, ou utilise d'abord ton sac !" : echanger ? "Lance le dé, ou échange d'abord avec ta réserve !" : "À l'attaque ! Lance le dé.";
@@ -582,8 +576,7 @@ const commandes = {
     colorerDe($("de"), r.touche ? "#a5e6a0" : "#ffb3b5");
     $("de").className = r.touche ? "bravo" : "zut";
     if (!r.touche) {
-      const riposte = r.retours?.map((x) => ` ${x.texte} ${qui(k, "ton camp", "le bot")} : ${pluriel(x.degats)} !`).join("") ?? "";
-      dire(r.pare ? `${de} : coup annulé ! (${r.pare})${riposte}` : `${de} : raté !`);
+      dire(r.pare ? `${de} : coup annulé ! (${r.pare})` : `${de} : raté !`);
       const garde = r.pare && ([...camps[1].children].find((el) => el.querySelector("h3").textContent === r.pare) ?? camps[1].children[0]);
       if (garde) {
         garde.classList.add("pare");
@@ -616,8 +609,7 @@ const commandes = {
     }
     if (!r.touche) {
       const plein = vus[k].jetons === JETONS_MAX;
-      if (!r.retours?.some((x) => x.casse)) afficher();
-      r.retours?.forEach((x) => secouer(k, x));
+      afficher();
       flotter(camps[0].children[0], plein ? "🎯 max !" : "+1 🎯", "effet");
     }
     await attendre(1200);
@@ -733,7 +725,7 @@ function remplirIndex() {
   $("cartes").innerHTML =
     `<h2>Effets</h2><ul class="effets">${effets}<li>Changer de personnage enlève tous les effets.</li><li>🎒 <strong>Sac</strong> : jusqu'à ${TAILLE_SAC} objets, à utiliser pendant ton tour avant de lancer le dé.</li>
     <li>🎯 <strong>Concentration</strong> : un raté donne 1 jeton (${JETONS_MAX} maximum). ${PRIX_DE} jetons déplacent le dé de 1.</li>
-    <li>🛡️ <strong>Se défendre</strong> : au lieu d'attaquer. Les dégâts reçus sont divisés par deux (arrondis, 1 minimum), tu gagnes ${GARDE.jetons} jeton 🎯, et un dé donne un bonus : 1-2 rien, 3-4 ton armure gagne ${GARDE.armure} PV, 5-6 le prochain coup est bloqué et l'attaquant prend ${GARDE.riposte} dégâts. Jamais deux tours de suite.</li>
+    <li>🛡️ <strong>Se défendre</strong> : au lieu d'attaquer. Les dégâts reçus sont divisés par deux (arrondis, 1 minimum), et tu lances le dé : avec un ${GARDE.parer}, les coups ne te font aucun dégât. Jamais deux tours de suite.</li>
     <li>💰 <strong>Or</strong> : une carte piochée puis jetée rapporte ${OR.jetee} pièce, une carte vendue ${OR.vente}. ${OR.pioche} pièces paient une pioche en plus, une fois par tour.</li>
     <li>🏪 <strong>Marchand</strong> : il passe tous les ${BOUTIQUE.tous / 2} tours avec ${BOUTIQUE.cartes} cartes. Objet ${BOUTIQUE.prix.objet} 💰, seconde main ${BOUTIQUE.prix.main} 💰, arme ${BOUTIQUE.prix.arme} 💰, armure ${BOUTIQUE.prix.armure} 💰. Une carte achetée n'est plus là pour l'autre joueur.</li>
     <li>⚔️ <strong>2 contre 2</strong> : à chaque tour, tu choisis qui attaquer. Un joueur KO ne joue plus, mais son allié peut encore gagner pour deux.</li>
