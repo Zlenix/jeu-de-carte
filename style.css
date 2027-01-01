@@ -24,9 +24,13 @@ body[data-tour="0"] .moi, body[data-tour="1"] .bot { border-color: var(--or); }
 .carte.main { background: #e4f3cf; }
 .carte.objet { background: #efe0fb; }
 /* Sac : trois petites places à droite des cartes */
-.sac { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.sac { display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.sac .objet.reserve { background: #ffe3d3; } .sac .objet.reserve p { color: #a8453a; } .sac .objet.reserve.libre { background: #0001; } .sac .objet.reserve.libre p { color: inherit; grid-column: 1 / -1; grid-row: 1 / -1; text-align: center; }
+.reserver { font-size: 13px; padding: 4px 8px; margin-top: 6px; border-width: 3px; border-radius: 10px; box-shadow: 0 2px 0 var(--encre); }
+#actions.petits { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; } #actions.petits button { font-size: 14px; padding: 6px 4px; white-space: pre-line; } #actions.petits button:last-child:nth-child(even) { grid-column: 1 / -1; }
+.bourse span { display: inline-block; margin-left: 6px; padding: 0 7px; font-size: 14px; color: var(--encre); text-shadow: none; background: #fff; border: 2px solid var(--encre); border-radius: 9px; } #actions.petits button:first-child { grid-column: 1 / -1; }
 .sac .objet {
-  display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto; column-gap: 5px; align-content: center; align-items: center; min-height: 56px;
+  display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto; column-gap: 5px; align-content: center; align-items: center; min-height: 46px;
   padding: 3px 6px; background: #efe0fb; border: 3px solid var(--encre); border-radius: 13px; box-shadow: 0 3px 0 var(--encre);
 }
 .sac svg { grid-row: 1 / 3; width: 34px; height: 34px; overflow: visible; }
@@ -174,7 +178,7 @@ aside button { width: 100%; font-size: 15px; margin-bottom: 12px; padding: 8px; 
 @media (max-width: 860px) {
   body { grid-template-columns: 1fr; padding: 8px; }
   .camp { gap: 6px; } .joueur { display: block; padding: 4px 6px 10px; }
-  .sac { grid-template: auto / repeat(3, minmax(0, 1fr)); margin-top: 10px; }
+  .sac { grid-template: auto / repeat(4, minmax(0, 1fr)); margin-top: 10px; }
   .carte { flex: 1 1 0; width: auto; max-width: 168px; min-width: 0; min-height: 0; padding: 5px; }
   .carte svg { width: 70px; height: 70px; } .carte h3 { font-size: 13px; }
   #de { width: 100%; max-width: 240px; height: auto; } .nums { gap: 1px; } .nums i { width: 14px; font-size: 11px; }
@@ -197,7 +201,7 @@ aside button { width: 100%; font-size: 15px; margin-bottom: 12px; padding: 8px; 
   #journal { margin-top: 8px; padding: 6px 12px; background: var(--papier); border: 3px solid var(--encre); border-radius: 14px; }
 
   .joueur { display: grid; grid-template-columns: 1fr auto; gap: 5px 8px; padding: 4px 5px 7px; border-width: 3px; border-radius: 16px; }
-  .joueur h2 { grid-column: 1; margin: 0; font-size: 14px; align-self: center; text-align: left; padding-left: 6px; } .moi h2 { display: none; }
+  .joueur h2 { grid-column: 1; margin: 0; font-size: 14px; align-self: center; text-align: left; padding-left: 6px; } .moi h2 { grid-column: 1 / -1; } .bourse span { font-size: 12px; margin-left: 3px; padding: 0 5px; }
   .camp { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .camp .carte { max-width: none; grid-template-columns: 42px minmax(0, 1fr); column-gap: 5px; padding: 4px 5px; align-content: center; border-width: 3px; border-radius: 13px; box-shadow: 0 3px 0 var(--encre); transform: none; }
   .camp .carte > * { grid-column: 2; } .camp .carte small, .camp .pouvoir { display: none; }
@@ -212,11 +216,11 @@ aside button { width: 100%; font-size: 15px; margin-bottom: 12px; padding: 8px; 
   .camp .badges { grid-area: 1 / 1 / -1 / -1; position: absolute; top: -9px; left: -3px; margin: 0; gap: 2px; z-index: 2; } .camp .badges span { padding: 0 4px; font-size: 11px; }
   .degats { top: 8%; font-size: 32px; } .camp .carte .degats { grid-column: auto; }
 
-  .sac { grid-column: 1 / -1; grid-template: auto / repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
+  .sac { grid-column: 1 / -1; grid-template: auto / repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; }
   .sac .objet { min-height: 38px; grid-template-columns: 26px minmax(0, 1fr); padding: 2px 4px; border-width: 2px; border-radius: 10px; box-shadow: 0 2px 0 var(--encre); }
   .sac svg { width: 26px; height: 26px; } .sac h3, .sac p { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* Sac du bot : juste les dessins, à côté de son nom */
-  #sac1 { grid-area: 1 / 2; grid-template-columns: repeat(3, 34px); gap: 4px; }
+  #sac1 { grid-area: 1 / 2; grid-template-columns: repeat(4, 34px); gap: 4px; }
   #sac1 .objet { display: grid; place-items: center; grid-template: none; min-height: 28px; padding: 0; } #sac1 svg { grid-row: auto; width: 23px; height: 23px; } #sac1 h3, #sac1 p { display: none; }
 
   .centre, .centre.multi { grid-template-columns: 44px 136px minmax(0, 1fr); justify-content: stretch; gap: 8px; min-height: 150px; flex: 1; }
@@ -230,7 +234,8 @@ aside button { width: 100%; font-size: 15px; margin-bottom: 12px; padding: 8px; 
   .commandes { grid-area: 1 / 3; } #message { min-height: 60px; padding: 6px; font-size: 13.5px; line-height: 1.25; border-width: 3px; border-radius: 12px; }
   #actions, .multi #actions { min-height: 46px; margin-top: 7px; flex-direction: column; align-items: stretch; gap: 7px; } #actions button { padding: 9px 4px; font-size: 16px; }
   .centre.multi { grid-template-columns: auto minmax(0, 1fr); } .multi #piochee { grid-area: 1 / 1; gap: 6px; } .multi .commandes { grid-area: 1 / 2; }
-  .multi #piochee .carte { width: min(122px, 31vw); } .multi .nums { gap: 1px; } .multi #piochee .nums i { width: 15px; }
+  .multi #piochee .carte { width: min(122px, 31vw); } .centre.trois { grid-template-columns: 1fr; } .trois #piochee, .trois .commandes { grid-area: auto; } .trois #piochee .carte { width: 31vw; }
+  .reserver { font-size: 12px; padding: 3px 4px; margin-top: 4px; } #actions.petits button { font-size: 13px; padding: 5px 2px; } .multi .nums { gap: 1px; } .multi #piochee .nums i { width: 15px; }
 
   #index { width: 98vw; height: 96vh; } #index header { padding: 8px 12px; } #index h1 { font-size: 20px; }
   #fin > div { padding: 20px; margin: 10px; } .projectile { font-size: 34px; }

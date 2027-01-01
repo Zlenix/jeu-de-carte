@@ -5,7 +5,7 @@ const ADRESSE = location.protocol === "file:" ? "https://zlenix.com/jeu-de-carte
 // Les deux joueurs doivent avoir les mêmes règles : on compare une empreinte des cartes et du moteur.
 const VERSION = hacher(
   JSON.stringify([PERSOS, ARMES, ARMURES, MAINS, OBJETS, EFFETS]) +
-    [jouerTour, nouvellePartie, melanger, piocher, equiper, blesser, attaquer, degatsContre, calculerDegats, protection, peutUtiliser, semer].join("").replace(/\r/g, "")
+    [jouerTour, nouvellePartie, melanger, piocher, neuve, equiper, blesser, attaquer, degatsContre, calculerDegats, protection, peutUtiliser, semer].join("").replace(/\r/g, "")
 );
 
 function hacher(texte) {
@@ -16,7 +16,7 @@ function hacher(texte) {
 
 // Résumé de la partie, pareil sur les deux écrans : moi = position chez nous de celui qui joue ce choix.
 function empreinte(moi) {
-  const un = (j) => [j.perso.id, j.pv, j.arme?.id, j.arme?.charge, j.main?.id, j.armure?.id, j.pvArmure, j.sac.map((c) => c.id), Object.keys(EFFETS).map((e) => j.effets[e] || 0), j.bulle];
+  const un = (j) => [j.perso.id, j.pv, j.arme?.id, j.arme?.charge, j.main?.id, j.armure?.id, j.pvArmure, j.sac.map((c) => c.id), Object.keys(EFFETS).map((e) => j.effets[e] || 0), j.bulle, j.reserve?.id, j.jetons, j.or, j.garde];
   return hacher(JSON.stringify([un(partie.joueurs[moi]), un(partie.joueurs[1 - moi]), partie.pioche.length, partie.pioche.at(-1)?.id, partie.defausse.length]));
 }
 
