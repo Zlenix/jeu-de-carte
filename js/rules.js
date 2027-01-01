@@ -119,8 +119,8 @@ const DONNER_OR = -200; // DONNER_OR - 1 : donner 10 pièces, DONNER_OR - 2 : 20
 const OR = { jetee: 10, vente: 20, pioche: 60, armure: 30 };
 // Ce qu'un joueur peut vendre, place par place : arme, seconde main, armure, réserve, puis le sac.
 const enVente = (j) => [j.arme, j.main, j.armure, j.reserve, ...j.sac];
-// Toutes les 3 manches (une manche = tout le monde a joué), un visiteur passe voir tous les joueurs en même temps.
-const VISITES = { tous: 3, cartes: 3, carte: { objet: 30, main: 40, arme: 40, armure: 50 }, rachat: 40, reparer: 30, aiguiser: 40, occasion: 40, jetons: 30, bulle: 40 };
+// Toutes les 2 manches (une manche = tout le monde a joué), un visiteur passe voir tous les joueurs en même temps.
+const VISITES = { tous: 2, cartes: 3, carte: { objet: 30, main: 40, arme: 40, armure: 50 }, rachat: 40, reparer: 30, aiguiser: 40, occasion: 40, jetons: 30, bulle: 40 };
 const LAME_MAX = 2; // une arme s'aiguise deux fois au plus
 const REPAS = [
   { dessin: "pomme", nom: "Pomme", pv: 2, prix: 10 },
