@@ -150,5 +150,21 @@ Object.assign(DESSINS, {
   benie: DESSINS.plaques.replace("#d6e0ec", "#ffffff") + `<ellipse cx="60" cy="9" rx="24" ry="6" fill="none" stroke="#2b1b2e" stroke-width="9"/><ellipse cx="60" cy="9" rx="24" ry="6" fill="none" stroke="#ffd84a" stroke-width="4"/><path d="M22 60Q-4 54 4 34M98 60q26-6 18-26" fill="none"/>`,
 });
 
+// Objets à usage unique
+Object.assign(DESSINS, {
+  tarte: `<path d="M14 62h92l-12 40q-34 12-68 0z" fill="#d99a4e"/><path d="M8 62Q12 26 60 24t52 38q-52 14-104 0z" fill="#f2c06b"/><path d="M34 38l16 18M58 32l16 24M82 36l12 18M86 34L66 58M60 32L38 58" stroke="#c07a35"/><path d="M44 16q-6-6 0-12M62 14q-6-6 0-12M80 16q-6-6 0-12" fill="none" stroke="#fff"/>${yeux(60, 76, 0.9)}${langue(60, 88)}`,
+  colle: `<path d="M26 44h68v58q0 12-34 12T26 102z" fill="#fff"/><path d="M26 58h68v32H26z" fill="#5b8fd0"/><path d="M20 30h80v16H20z" fill="#e5484d"/><path d="M70 30V16q0-10-10-10t-10 10v14z" fill="#ffd84a"/><path d="M84 46q0 26 8 26t8-14v-12z" fill="#eafaff"/>${yeux(58, 68)}${langue(58, 80)}`,
+  bombe: `<circle cx="56" cy="72" r="42" fill="#3d3a52"/><path d="M78 30l14 14-10 8-14-14z" fill="#8f98a8"/><path d="M88 36q6-22 20-16" fill="none"/><path d="M108 4l3 10 9 3-8 6 1 10-8-6-9 4 3-10-6-8h10z" fill="#ff9f2e" stroke-width="3"/>${yeux(54, 66, 1.3)}${dents(54, 84)}`,
+  piment: `<path d="M34 30q-8 84 74 76Q70 92 78 38 58 18 34 30z" fill="#e5484d"/><path d="M28 34q10-20 28-12 18-6 26 14-28 12-54-2z" fill="#4caf50"/><path d="M56 22Q52 8 64 4" fill="none" stroke="#4caf50" stroke-width="8"/>${yeux(56, 54)}${langue(58, 68)}`,
+  patte: `<path d="M40 8h40v54q20 6 20 28 0 24-40 24T20 90q0-22 20-28z" fill="#f4e6d2"/><path d="M36 6h48v18H36z" fill="#ffd84a"/><path d="M42 112V98M60 114V98M78 112V98" fill="none"/>${yeux(60, 66, 1.1)}<path d="M50 80q10 10 20 0" fill="none"/>`,
+  cafe: `<path d="M84 52q26-4 26 18T82 92" fill="none" stroke-width="10"/><path d="M84 52q26-4 26 18T82 92" fill="none" stroke="#fff" stroke-width="4"/><path d="M18 40h70v46q0 24-35 24T18 86z" fill="#fff"/><ellipse cx="53" cy="40" rx="35" ry="10" fill="#7a4a2a"/><path d="M38 24q-8-8 0-18M58 24q-8-8 0-18" fill="none" stroke="#8f98a8"/>${oeil(40, 66, 12, 0, 0)}${oeil(66, 64, 12, 0, 0)}${dents(53, 84)}`,
+  bulle: `<circle cx="60" cy="60" r="50" fill="#cdeffc"/><path d="M26 44q8-20 28-26" fill="none" stroke="#fff" stroke-width="8"/><path d="M94 76q-6 18-24 24" fill="none" stroke="#f5b8e4" stroke-width="6"/>${yeux(60, 58, 1.2)}<circle cx="62" cy="80" r="6" fill="#5b1f33"/>`,
+  savon: `<rect x="12" y="44" width="96" height="58" rx="22" fill="#ff9fc4"/><rect x="26" y="54" width="68" height="38" rx="14" fill="#ffc2da" stroke-width="3"/><circle cx="28" cy="36" r="12" fill="#eafaff"/><circle cx="50" cy="24" r="16" fill="#eafaff"/><circle cx="76" cy="34" r="11" fill="#eafaff"/><circle cx="92" cy="18" r="7" fill="#eafaff"/>${yeux(60, 66, 0.9)}${langue(60, 78)}`,
+  neige: `<circle cx="60" cy="64" r="46" fill="#f4fbff"/><path d="M24 86q30 28 70 4" fill="none" stroke="#b5dcf2" stroke-width="7"/><path d="M14 22l6 6M104 14l-6 8M100 40h10M36 8v8" stroke="#9cc3ea"/>${yeux(60, 56, 1.3)}${dents(60, 74)}`,
+  oeuf: `<path d="M60 8q42 30 42 66 0 38-42 38T18 74Q18 38 60 8z" fill="#d9e8a0"/><path d="M34 40l12 10 8-12 12 14 10-12 12 10" fill="none"/><circle cx="34" cy="84" r="6" fill="#8fae4a" stroke="none"/><circle cx="84" cy="92" r="8" fill="#8fae4a" stroke="none"/><path d="M104 30q10-8 2-18M14 34q-10-8-2-18" fill="none" stroke="#7ba83c"/>${yeux(60, 68, 1.1)}${langue(60, 84)}`,
+  parchemin: `<path d="M26 22h68v76H26z" fill="#f6e3b4"/><rect x="14" y="10" width="92" height="18" rx="9" fill="#e5c987"/><rect x="14" y="92" width="92" height="18" rx="9" fill="#e5c987"/><path d="M38 80h44M38 40h14" stroke="#a8703e"/>${yeux(62, 52)}<path d="M50 66q12 8 24-2" fill="none"/>`,
+  banane: `<path d="M60 20q-10 34-48 62 6 14 22 12 20-12 24-30 0 26 4 46 14 4 20-6 0-24-6-42 10 18 28 22 10-8 4-18Q80 50 74 20z" fill="#ffd84a"/><path d="M58 22l2-16h12l4 16q-8 6-18 0z" fill="#8a5a35"/>${yeux(66, 42, 0.95)}${langue(67, 54)}`,
+});
+
 const dessin = (id) =>
   `<svg viewBox="0 0 120 120" aria-hidden="true" stroke="#2b1b2e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${DESSINS[id]}</svg>`;

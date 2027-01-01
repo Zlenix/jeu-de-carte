@@ -4,9 +4,9 @@
 // coups : l'attaque du perso { numéro du dé: dégâts }. Le dé décide qui attaque, du perso ou de l'arme ; si les deux touchent, on choisit.
 const PERSOS = [
   { id: "mage", nom: "Mage", pv: 17, coups: { 1: 5, 6: 6 }, pouvoir: "Pioche 2 cartes et garde celle qu'il veut." },
-  { id: "necromancien", nom: "Nécromancien", pv: 15, coups: { 3: 5, 4: 6 }, pouvoir: "Peut reprendre une des 2 dernières cartes de la défausse au lieu de piocher." },
+  { id: "necromancien", nom: "Nécromancien", pv: 15, coups: { 3: 5, 4: 6 }, pouvoir: "Peut reprendre une des 2 dernières cartes de la défausse au lieu de piocher (sauf les objets)." },
   { id: "alchimiste", nom: "Alchimiste", pv: 20, coups: { 2: 6, 5: 6 }, pouvoir: "S'il jette sa carte, il en pioche une deuxième." },
-  { id: "marchande", nom: "Marchande", pv: 15, coups: { 3: 5, 6: 6 }, pouvoir: "Pioche 2 fois par tour et peut garder les deux cartes." },
+  { id: "marchande", nom: "Marchande", pv: 13, coups: { 3: 5, 6: 6 }, pouvoir: "Pioche 2 fois par tour et peut garder les deux cartes." },
   { id: "voleur", nom: "Voleur", pv: 22, coups: { 2: 5, 4: 5, 6: 5 }, pouvoir: "S'il touche avec un chiffre pair, il peut échanger son arme avec celle d'en face." },
   { id: "chevalier", nom: "Chevalier", pv: 21, coups: { 3: 4, 4: 5, 5: 5 }, pouvoir: "1 fois par partie : son armure casse ? Il en enfile une de la défausse." },
   { id: "paysan", nom: "Paysan", pv: 19, coups: { 4: 6, 6: 7 }, pouvoir: "Quand il rate, il pioche une carte pour se consoler." },
@@ -99,9 +99,40 @@ const MAINS = [
   { id: "pelle", nom: "Pelle", copies: 1, valeur: 1, pouvoir: "Quand tu fais un 1, tu peux déterrer la dernière carte de la défausse." },
 ];
 
+// Objets à usage unique, gardés dans le sac et utilisés avant de lancer le dé.
+// court : résumé affiché dans le sac. valeur : estimation en PV, pour le bot.
+const TAILLE_SAC = 3;
+const OBJETS = [
+  { id: "tarte", nom: "Tarte aux pommes", copies: 2, valeur: 5, court: "+5 PV", pouvoir: "Te rend 5 PV." },
+  { id: "colle", nom: "Pot de colle", copies: 1, valeur: 4, court: "Armure +6", pouvoir: "Répare ton armure de 6 PV." },
+  { id: "bombe", nom: "Bombe", copies: 2, valeur: 4, court: "4 dégâts", pouvoir: "Boum ! 4 dégâts à l'adversaire, sans lancer le dé." },
+  { id: "piment", nom: "Piment", copies: 1, valeur: 3, court: "+3 dégâts", pouvoir: "Tes coups font +3 dégâts ce tour-ci." },
+  { id: "patte", nom: "Patte de lapin", copies: 1, valeur: 3, court: "Raté ? Relance", pouvoir: "Ce tour-ci, si tu rates, tu relances le dé une fois." },
+  { id: "cafe", nom: "Café", copies: 1, valeur: 5, court: "2 attaques", pouvoir: "Tu attaques une fois de plus ce tour-ci." },
+  { id: "bulle", nom: "Bulle de savon", copies: 1, valeur: 5, court: "Bloque 1 coup", pouvoir: "Bloque entièrement le prochain coup que tu reçois." },
+  { id: "savon", nom: "Savon", copies: 1, valeur: 2, court: "Enlève les effets", pouvoir: "Enlève tous tes effets (poison, feu, gel) et te rend 2 PV." },
+  { id: "neige", nom: "Boule de neige", copies: 1, valeur: 2, court: "Gèle ❄️", pouvoir: "L'adversaire est gelé ❄️ : son prochain dé perd 1." },
+  { id: "oeuf", nom: "Œuf pourri", copies: 1, valeur: 3, court: "Empoisonne 🧪", pouvoir: "L'adversaire est empoisonné 🧪." },
+  { id: "parchemin", nom: "Parchemin", copies: 1, valeur: 3, court: "Pioche 2", pouvoir: "Pioche 2 cartes et garde celle que tu veux." },
+  { id: "banane", nom: "Peau de banane", copies: 1, valeur: 4, court: "Désarme", pouvoir: "L'adversaire glisse : son arme part à la défausse." },
+];
+
+// Le hasard du moteur. En ligne, les deux écrans partent de la même graine pour tirer les mêmes cartes.
+let hasard = Math.random;
+function semer(graine) {
+  if (graine === undefined) return void (hasard = Math.random);
+  let a = graine | 0;
+  hasard = () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 function melanger(t) {
   for (let i = t.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(hasard() * (i + 1));
     [t[i], t[j]] = [t[j], t[i]];
   }
   return t;
@@ -109,10 +140,10 @@ function melanger(t) {
 
 function nouvellePartie() {
   const persos = melanger(PERSOS.map((c) => ({ ...c, type: "perso" })));
-  const joueur = (perso) => ({ perso, pv: perso.pv, arme: null, main: null, armure: null, pvArmure: 0, effets: {}, secoursUtilise: false });
+  const joueur = (perso) => ({ perso, pv: perso.pv, arme: null, main: null, armure: null, pvArmure: 0, effets: {}, secoursUtilise: false, sac: [], bulle: false, boost: {} });
   const joueurs = [joueur(persos.pop()), joueur(persos.pop())];
   const pioche = [...persos];
-  for (const [type, liste] of [["arme", ARMES], ["armure", ARMURES], ["main", MAINS]])
+  for (const [type, liste] of [["arme", ARMES], ["armure", ARMURES], ["main", MAINS], ["objet", OBJETS]])
     for (const c of liste) for (let i = 0; i < c.copies; i++) pioche.push({ ...c, type });
   return { joueurs, pioche: melanger(pioche), defausse: [] };
 }
@@ -143,6 +174,9 @@ function equiper(partie, j, carte) {
     defausser(partie, j.main);
     j.main = carte;
     if (carte.id === "enclume") carte.forge = {}; // { numéro: dégâts ajoutés }, perdu si on change d'objet
+  } else if (carte.type === "objet") {
+    j.sac.push(carte);
+    if (j.sac.length > TAILLE_SAC) defausser(partie, j.sac.shift()); // sac plein : le plus vieux objet tombe
   } else if (carte.type === "armure") {
     defausser(partie, j.armure);
     j.armure = carte;
@@ -203,11 +237,13 @@ function calculerDegats(j, de, source) {
   return base + bonus;
 }
 
-// Carte du défenseur qui annule tout coup fait avec ce numéro, s'il y en a une.
+const BULLE = { nom: "Bulle de savon" };
+
+// Ce qui annule tout coup fait avec ce numéro chez le défenseur, s'il y a quelque chose.
 function protection(def, de) {
   if ((def.armure?.id === "cape" && de === 6) || (def.armure?.id === "cuir" && de === 1)) return def.armure;
   if ((def.main?.id === "bouclier" && de === 5) || (def.main?.id === "casserole" && de === 2)) return def.main;
-  return null;
+  return def.bulle ? BULLE : null;
 }
 
 function appliquerEffet(def, effet) {
@@ -232,7 +268,11 @@ function degatsContre(att, def, de, source, bonus = 0) {
 function attaquer(partie, att, def, de, source, bonus = 0) {
   if (!calculerDegats(att, de, source)) return { touche: false };
   const degats = degatsContre(att, def, de, source, bonus);
-  if (!degats) return { touche: false, pare: (protection(def, de) ?? def.armure).nom };
+  if (!degats) {
+    const garde = protection(def, de) ?? def.armure;
+    if (garde === BULLE) def.bulle = false;
+    return { touche: false, pare: garde.nom };
+  }
   const parArme = source === "arme";
   const traverse = parArme && att.arme.id === "spectral";
   const { contact } = def.armure ?? {};
@@ -250,10 +290,23 @@ function attaquer(partie, att, def, de, source, bonus = 0) {
   return r;
 }
 
+// Un objet qui ne servirait à rien ne peut pas être gaspillé.
+function peutUtiliser(j, adv, { id }) {
+  if (id === "tarte") return j.pv < j.perso.pv;
+  if (id === "colle") return !!j.armure && j.pvArmure < j.armure.pv;
+  if (id === "savon") return Object.values(j.effets).some(Boolean);
+  if (id === "neige") return !adv.effets.gel && !immunise(adv, "gel");
+  if (id === "oeuf") return !adv.effets.poison && !immunise(adv, "poison");
+  if (id === "banane") return !!adv.arme;
+  if (id === "bulle") return !j.bulle;
+  return !j.boost[id]; // patte et café : une fois par tour
+}
+
 // Déroule un tour complet. ctl s'occupe des décisions et de l'affichage :
 //   choisirAttaque(k, de, bonus) -> "perso" ou "arme", demandé seulement si les deux touchent
 //   choisir(k, cartes, options) -> position de la carte prise, ou -1
-//   voler(k) -> oui/non, pretPourLeDe(k), lancer(k) -> 1 à 6
+//   avantLeDe(k) -> position de l'objet du sac à utiliser, ou -1 pour lancer le dé. utilise(k, carte) : montre l'objet
+//   voler(k) -> oui/non, lancer(k) -> 1 à 6
 //   debutTour(k), pretAPiocher(k), resultat(k, de, r), degatsEffet(k, r, texte), dire(texte)
 // Renvoie la position du gagnant, ou null si la partie continue.
 async function jouerTour(partie, i, ctl) {
@@ -261,6 +314,7 @@ async function jouerTour(partie, i, ctl) {
   const adv = partie.joueurs[1 - i];
   const t = (k, tu, bot) => (k === 0 ? tu : bot);
   let bonus = 0;
+  for (const p of partie.joueurs) p.boost = {};
 
   const prendre = async (k, carte) => {
     equiper(partie, partie.joueurs[k], carte);
@@ -354,8 +408,8 @@ async function jouerTour(partie, i, ctl) {
   else await ctl.pretAPiocher(i);
   const pouvoir = j.perso.id;
   let aFouille = false;
-  if (!choque && pouvoir === "necromancien" && partie.defausse.length) {
-    const tas = partie.defausse.slice(-2);
+  if (!choque && pouvoir === "necromancien" && partie.defausse.some((c) => c.type !== "objet")) {
+    const tas = partie.defausse.filter((c) => c.type !== "objet").slice(-2);
     const c = await ctl.choisir(i, tas, { refus: "Piocher plutôt", titre: "Reprendre une carte de la défausse ?", seuil: 3 });
     if (c >= 0) {
       partie.defausse.splice(partie.defausse.lastIndexOf(tas[c]), 1);
@@ -378,12 +432,61 @@ async function jouerTour(partie, i, ctl) {
     await ctl.dire(`${encore} : deuxième attaque !`);
     gagnant = await uneAttaque(jumelles);
   }
+  if (gagnant === null && j.boost.cafe) {
+    await ctl.dire("Le Café fait effet : encore une attaque !");
+    gagnant = await uneAttaque();
+  }
   return gagnant;
 
-  async function uneAttaque(memeArme = false) {
-    // Le deuxième coup des Dagues jumelles se fait forcément avec elles.
-    const sources = memeArme ? ["arme"] : j.arme ? ["perso", "arme"] : ["perso"];
-    await ctl.pretPourLeDe(i);
+  // Applique un objet du sac. Renvoie true s'il achève l'adversaire.
+  async function utiliser(n) {
+    const [carte] = j.sac.splice(n, 1);
+    defausser(partie, carte);
+    await ctl.utilise(i, carte);
+    const { id } = carte;
+    const cible = t(1 - i, "tu es", "le bot est");
+    if (id === "bombe") {
+      const r = blesser(partie, adv, 4);
+      await ctl.degatsEffet(1 - i, r, `BOUM ! La Bombe fait 4 dégâts ${t(1 - i, "sur toi", "sur le bot")} !${r.casse ? " L'armure est détruite !" : ""}`);
+      if (r.mort) return true;
+      if (r.casse) await apresCasse(1 - i, r.casse);
+    } else if (id === "tarte") {
+      j.pv = Math.min(j.perso.pv, j.pv + 5);
+      await ctl.dire(`Miam ! La Tarte ${t(i, "te", "lui")} rend des PV.`);
+    } else if (id === "colle") {
+      j.pvArmure = Math.min(j.armure.pv, j.pvArmure + 6);
+      await ctl.dire("Splotch ! La colle répare l'armure.");
+    } else if (id === "savon") {
+      j.effets = {};
+      j.pv = Math.min(j.perso.pv, j.pv + 2);
+      await ctl.dire("Ça mousse ! Tous les effets sont partis.");
+    } else if (id === "piment") {
+      bonus += 3;
+      j.boost.piment = (j.boost.piment ?? 0) + 3;
+      await ctl.dire("Ça pique ! +3 dégâts ce tour-ci.");
+    } else if (id === "neige" || id === "oeuf") {
+      const effet = id === "neige" ? "gel" : "poison";
+      appliquerEffet(adv, effet);
+      await ctl.dire(`Splatch ! ${EFFETS[effet].icone} ${cible[0].toUpperCase() + cible.slice(1)} ${EFFETS[effet].etat} !`);
+    } else if (id === "banane") {
+      const { nom } = adv.arme;
+      defausser(partie, adv.arme);
+      adv.arme = null;
+      await ctl.dire(`Zioup ! ${t(1 - i, "Tu glisses", "Le bot glisse")} : ${nom} part à la défausse !`);
+    } else if (id === "bulle") {
+      j.bulle = true;
+      await ctl.dire("Blop ! La bulle bloquera le prochain coup.");
+    } else if (id === "parchemin") {
+      await piocherEtChoisir(i, 2);
+    } else {
+      j.boost[id] = 1; // patte, café
+      await ctl.dire(id === "cafe" ? "Glouglou ! Une attaque de plus ce tour-ci." : "La Patte de lapin porte chance : un raté sera relancé.");
+    }
+    return false;
+  }
+
+  // Lance le dé et renvoie le résultat final, objets et gel compris.
+  async function tirer(sources) {
     let brut = await ctl.lancer(i);
     if (doitRelancer(j, brut, sources)) {
       await ctl.dire(`${brut} raté… mais le Trèfle fait relancer le dé !`);
@@ -394,6 +497,19 @@ async function jouerTour(partie, i, ctl) {
     if (j.effets.gel) {
       j.effets.gel = 0;
       if (de > 1) await ctl.dire(`❄️ Dé gelé : le ${de} devient un ${--de} !`);
+    }
+    return de;
+  }
+
+  async function uneAttaque(memeArme = false) {
+    // Le deuxième coup des Dagues jumelles se fait forcément avec elles.
+    const sources = memeArme ? ["arme"] : j.arme ? ["perso", "arme"] : ["perso"];
+    for (let n; (n = await ctl.avantLeDe(i)) >= 0; ) if (await utiliser(n)) return i;
+    let de = await tirer(sources);
+    if (j.boost.patte && !sources.some((s) => calculerDegats(j, de, s))) {
+      j.boost.patte = 0;
+      await ctl.dire(`${de} raté… mais la Patte de lapin fait relancer le dé !`);
+      de = await tirer(sources);
     }
     dernierDe = de;
     // Le dé décide qui attaque ; on ne choisit que si le perso et l'arme touchent tous les deux.
@@ -428,7 +544,7 @@ async function jouerTour(partie, i, ctl) {
     for (const retour of r.retours ?? []) if (retour.casse) await apresCasse(i, retour.casse);
     if (j.main?.id === "enclume" && r.touche) {
       const { forge } = j.main;
-      const numeros = [1, 2].map(() => 1 + Math.floor(Math.random() * 6)).sort();
+      const numeros = [1, 2].map(() => 1 + Math.floor(hasard() * 6)).sort();
       for (const n of numeros) forge[n] = (forge[n] ?? 0) + 1;
       const [a, b] = numeros;
       await ctl.dire(`Cling clang ! L'Enclume forge : ${a === b ? `+2 dégâts sur le ${a}` : `+1 dégât sur le ${a} et sur le ${b}`}.`);
@@ -508,6 +624,7 @@ function botAttaque(j, adv, de, bonus) {
 // Combien la carte améliore la situation de j, à peu près en PV.
 function interet(j, c) {
   if (c.type === "arme") return (moyenne({ ...j, arme: c }) - moyenne(j)) * 5;
+  if (c.type === "objet") return c.valeur - (j.sac.length === TAILLE_SAC ? j.sac[0].valeur : 0);
   if (c.type === "main") return (moyenne({ ...j, main: c }) - moyenne(j)) * 5 + (c.valeur ?? 0) - (j.main?.valeur ?? 0);
   if (c.type === "armure") return c.pv + (c.valeur ?? 0) - (j.armure ? j.pvArmure + (j.armure.valeur ?? 0) : 0);
   return pvApresChangement(j, c) - j.pv + (moyenne({ ...j, perso: c, pv: pvApresChangement(j, c) }) - moyenne(j)) * 5 + (j.effets.poison ?? 0) + 2 * (j.effets.feu ?? 0); // changer guérit les effets
@@ -519,6 +636,19 @@ function choixBot(j, cartes, seuil = 0) {
   return max > seuil ? notes.indexOf(max) : -1;
 }
 
+// Le prochain objet que le bot veut utiliser (position dans le sac), ou -1.
+function botObjet(j, adv) {
+  const utile = ({ id }) => {
+    if (id === "tarte") return j.perso.pv - j.pv >= 5;
+    if (id === "colle") return j.armure.pv - j.pvArmure >= 5 || j.pvArmure <= 2;
+    if (id === "savon") return j.effets.poison > 1 || j.effets.feu > 0;
+    if (id === "bombe") return !adv.armure || adv.pvArmure >= 3 || j.sac.length === TAILLE_SAC; // ne pas la gâcher sur une armure presque cassée
+    if (id === "piment" || id === "cafe") return !adv.bulle;
+    return true;
+  };
+  return j.sac.findIndex((c) => peutUtiliser(j, adv, c) && utile(c));
+}
+
 const botVole = (j, adv) => moyenne({ ...j, arme: adv.arme }) >= moyenne(j);
 
-if (typeof module !== "undefined") module.exports = { degatsContre, PERSOS, ARMES, ARMURES, MAINS, EFFETS, botAttaque, nouvellePartie, jouerTour, choixBot, botVole, attaquer };
+if (typeof module !== "undefined") module.exports = { semer, OBJETS, botObjet, peutUtiliser, degatsContre, PERSOS, ARMES, ARMURES, MAINS, EFFETS, botAttaque, nouvellePartie, jouerTour, choixBot, botVole, attaquer };

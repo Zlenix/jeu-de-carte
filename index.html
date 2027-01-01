@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jeu de carte : cartes, dé et baston médiévale</title>
-<meta name="description" content="Jeu de cartes et de dé médiéval et rigolo, gratuit dans le navigateur : pioche des armes, des armures et des personnages, lance le dé et bats le bot !">
+<meta name="description" content="Jeu de cartes et de dé médiéval et rigolo, gratuit dans le navigateur : pioche des armes, des armures et des personnages, lance le dé et bats le bot, ou un ami en ligne !">
 <link rel="canonical" href="https://zlenix.com/jeu-de-carte/">
 <meta property="og:title" content="Jeu de carte : cartes, dé et baston médiévale">
 <meta property="og:description" content="Jeu de cartes et de dé médiéval et rigolo, gratuit dans le navigateur : pioche des armes, des armures et des personnages, lance le dé et bats le bot !">
@@ -14,7 +14,7 @@
 </head>
 <body>
 <main>
-  <section class="joueur bot"><h2>Le bot</h2><div class="camp" id="camp1"></div></section>
+  <section class="joueur bot"><h2 id="nomAdv">Le bot</h2><div class="camp" id="camp1"></div><div class="sac" id="sac1" aria-label="Sac de l'adversaire"></div></section>
   <section class="centre" id="centre">
     <div class="pioche" aria-label="Pioche"><span id="reste"></span><small>cartes</small><small class="tas"><span id="jetees"></span> jetées</small></div>
     <div id="piochee"></div>
@@ -24,17 +24,37 @@
     </div>
     <canvas id="de" width="480" height="400" role="img" aria-label="Dé"></canvas>
   </section>
-  <section class="joueur moi"><h2>Toi</h2><div class="camp" id="camp0"></div></section>
+  <section class="joueur moi"><h2>Toi</h2><div class="camp" id="camp0"></div><div class="sac" id="sac0" aria-label="Ton sac"></div></section>
 </main>
 <aside>
-  <button id="ouvrirIndex">Index des cartes</button>
+  <div class="menu">
+  <button id="ouvrirTuto">Comment jouer ?</button>
+  <button id="ouvrirIndex">Index<span class="long"> des cartes</span></button>
+  <button id="ouvrirLigne"><span class="long">Jouer avec</span> <span class="debut">un ami</span></button>
   <button id="nouvelle" class="secondaire">Nouvelle partie</button>
+  </div>
   <h2>Journal</h2>
   <ol id="journal"></ol>
 </aside>
 <div id="fin" role="dialog" aria-modal="true" aria-labelledby="finTitre" hidden>
-  <div><div id="finDessin"></div><h1 id="finTitre"></h1><p id="finTexte"></p><button id="rejouer">Rejouer</button></div>
+  <div><div id="finDessin"></div><h1 id="finTitre"></h1><p id="finTexte"></p><button id="rejouer">Rejouer</button> <button id="seulFin" class="secondaire" hidden>Jouer contre le bot</button></div>
 </div>
+<dialog id="tuto" aria-labelledby="titreTuto">
+  <h1 id="titreTuto"></h1>
+  <div id="page"></div>
+  <div id="navTuto"></div>
+  <p id="points"></p>
+</dialog>
+<dialog id="ligne" aria-labelledby="titreLigne">
+  <h1 id="titreLigne"></h1>
+  <div id="pageLigne"></div>
+  <div id="navLigne"></div>
+</dialog>
+<div id="bandeau" role="status" hidden><span id="texteBandeau"></span> <button id="seul" class="secondaire">Jouer contre le bot</button></div>
+<div id="astuce" role="dialog" aria-modal="true" aria-labelledby="texteAstuce" hidden>
+  <div id="bulleAstuce"><p id="texteAstuce"></p><button id="compris">Compris !</button></div>
+</div>
+<dialog id="zoom" aria-label="Détail de la carte"></dialog>
 <dialog id="index" aria-labelledby="titreIndex">
   <header><h1 id="titreIndex">Index des cartes</h1><button id="fermerIndex">Fermer</button></header>
   <div id="cartes"></div>
@@ -43,5 +63,8 @@
 <script src="js/art.js"></script>
 <script src="js/de.js"></script>
 <script src="js/game.js"></script>
+<script src="js/tuto.js"></script>
+<script src="js/reseau.js"></script>
+<script src="js/enligne.js"></script>
 </body>
 </html>

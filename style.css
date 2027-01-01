@@ -10,7 +10,8 @@ body {
 main { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-width: 0; }
 h2 { font-size: 18px; }
 .joueur { border: 4px solid transparent; border-radius: 22px; padding: 6px 12px 12px; background: #0002; }
-.joueur h2 { text-align: center; margin-bottom: 4px; color: #fff; text-shadow: 0 2px var(--encre); }
+.joueur { display: grid; grid-template-columns: 1fr 124px; column-gap: 12px; }
+.joueur h2 { grid-column: 1 / -1; text-align: center; margin-bottom: 4px; color: #fff; text-shadow: 0 2px var(--encre); }
 body[data-tour="0"] .moi, body[data-tour="1"] .bot { border-color: var(--or); }
 .camp { display: flex; justify-content: center; gap: 14px; }
 
@@ -21,6 +22,17 @@ body[data-tour="0"] .moi, body[data-tour="1"] .bot { border-color: var(--or); }
 .carte:nth-child(1) { transform: rotate(-1.2deg); } .carte:nth-child(4) { transform: rotate(1.2deg); }
 .carte.arme { background: #ffe3d1; } .carte.armure { background: #dcebfa; }
 .carte.main { background: #e4f3cf; }
+.carte.objet { background: #efe0fb; }
+/* Sac : trois petites places à droite des cartes */
+.sac { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.sac .objet {
+  display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto; column-gap: 5px; align-content: center; align-items: center; min-height: 56px;
+  padding: 3px 6px; background: #efe0fb; border: 3px solid var(--encre); border-radius: 13px; box-shadow: 0 3px 0 var(--encre);
+}
+.sac svg { grid-row: 1 / 3; width: 34px; height: 34px; overflow: visible; }
+.sac h3 { font-size: 11.5px; line-height: 1.1; } .sac p { font-size: 11px; line-height: 1.1; color: #6b3fa0; }
+.sac .libre { background: #0001; border-style: dashed; box-shadow: none; opacity: .45; }
+.utilisee { animation: piocher .45s ease-out, utiliser .35s .65s ease-in forwards !important; }
 .carte.vide { opacity: .6; }
 .carte small { display: block; font-size: 12px; }
 .carte svg { width: 104px; height: 104px; display: block; margin: 0 auto; overflow: visible; }
@@ -59,10 +71,10 @@ body[data-tour="0"] .moi, body[data-tour="1"] .bot { border-color: var(--or); }
 .multi { grid-template-columns: auto minmax(200px, 270px); justify-content: center; }
 .multi .pioche, .multi #de { display: none; }
 .multi #actions { flex-direction: column; }
-#piochee .carte { animation: pop .3s; }
+#piochee .carte { animation: piocher .45s ease-out; }
 .cliquable { cursor: pointer; transition: translate .15s, box-shadow .15s; }
 .cliquable:hover, .cliquable:focus-visible { translate: 0 -8px; box-shadow: 0 0 0 5px var(--or), 0 13px 0 var(--encre); outline: none; }
-.choisie, #camp0 .cliquable:not(:hover) { box-shadow: 0 0 0 5px var(--or), 0 5px 0 var(--encre); }
+.choisie, #camp0 .cliquable:not(:hover), #sac0 .cliquable:not(:hover) { box-shadow: 0 0 0 5px var(--or), 0 5px 0 var(--encre); }
 .cliquable:active { translate: 0 0; }
 .commandes { text-align: center; }
 #message { background: #fff; border: 4px solid var(--encre); border-radius: 16px; padding: 10px; min-height: 66px; display: grid; place-items: center; }
@@ -93,12 +105,66 @@ aside button { width: 100%; font-size: 15px; margin-bottom: 12px; padding: 8px; 
 .effets { list-style: none; margin: 0 20px; padding: 10px 16px; background: var(--papier); border: 4px solid var(--encre); border-radius: 16px; line-height: 1.7; }
 .copies { text-align: center; color: #fff; font-size: 13px; margin-top: 9px; text-shadow: 0 1px 2px var(--encre); }
 
+#tuto, #ligne { width: min(640px, 94vw); max-height: 94vh; margin: auto; padding: 22px 26px; text-align: center; font-size: 18px; line-height: 1.4; color: inherit; background: var(--papier); border: 5px solid var(--encre); border-radius: 24px; }
+#tuto::backdrop, #ligne::backdrop { background: #2b1b2ebb; }
+#tuto h1, #ligne h1 { font-size: 30px; margin-bottom: 12px; }
+#page > p { margin-top: 10px; }
+#navTuto, #navLigne { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; } #points { margin-top: 12px; font-size: 14px; }
+.vitrine { display: flex; justify-content: center; gap: 12px; margin-bottom: 14px; } .vitrine > svg { width: 30%; max-width: 130px; height: auto; overflow: visible; }
+.vitrine .carte { font-size: 15px; line-height: 1.3; min-width: 0; }
+.etapes { display: grid; gap: 10px; padding: 0; list-style: none; counter-reset: e; text-align: left; }
+.etapes li { counter-increment: e; padding: 10px 14px 10px 56px; position: relative; background: #fff; border: 3px solid var(--encre); border-radius: 14px; }
+.etapes li::before { content: counter(e); position: absolute; left: 12px; top: 9px; width: 30px; line-height: 30px; text-align: center; background: var(--or); border-radius: 50%; }
+.vert { padding: 0 6px; color: #fff; background: #2e7d32; border-radius: 6px; }
+.essai { display: flex; justify-content: center; gap: 8px; margin-top: 10px; } .essai button { padding: 8px 15px; }
+/* Astuce : tout s'assombrit sauf l'élément expliqué */
+/* Jouer avec un ami */
+#ligne p { margin: 8px 0; } #infoLigne { min-height: 1.4em; color: var(--rouge); }
+#ligne form { margin-top: 18px; } #ligne form div { display: flex; justify-content: center; gap: 8px; margin-top: 6px; }
+#code { width: 8.5em; min-width: 0; font: inherit; font-size: 20px; text-align: center; text-transform: uppercase; letter-spacing: 2px; border: 4px solid var(--encre); border-radius: 14px; background: #fff; color: inherit; }
+.codeAmi { font-size: 44px; letter-spacing: 6px; user-select: all; }
+#bandeau { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 40; width: max-content; max-width: 94vw; padding: 10px 16px; text-align: center; background: var(--papier); border: 4px solid var(--encre); border-radius: 16px; }
+#bandeau button { font-size: 14px; padding: 5px 10px; } .enLigne #ouvrirLigne { display: none; } button:disabled { opacity: .6; cursor: default; }
+#astuce { position: fixed; inset: 0; z-index: 32; }
+#bulleAstuce { position: absolute; width: min(400px, calc(100vw - 16px)); padding: 16px 18px; text-align: center; font-size: 17px; line-height: 1.4; background: #fff; border: 4px solid var(--encre); border-radius: 18px; animation: poser .3s ease-out; }
+#bulleAstuce button { margin-top: 12px; }
+.montre { position: relative; z-index: 31; border-radius: 18px; box-shadow: 0 0 0 6px var(--or), 0 0 0 200vmax #2b1b2eb0 !important; }
+
 .aie { animation: aie .45s; }
-.degats { position: absolute; top: 26%; left: 0; right: 0; font-size: 40px; color: var(--rouge); -webkit-text-stroke: 6px #fff; paint-order: stroke fill; animation: monte 1.3s forwards; }
+.degats { position: absolute; z-index: 3; pointer-events: none; white-space: nowrap; top: 26%; left: 0; right: 0; font-size: 40px; color: var(--rouge); -webkit-text-stroke: 6px #fff; paint-order: stroke fill; animation: monte 1.3s forwards; }
 #fin { position: fixed; inset: 0; display: grid; place-items: center; background: #2b1b2ebb; }
 #fin > div { background: var(--papier); border: 5px solid var(--encre); border-radius: 26px; padding: 24px 40px; text-align: center; }
 #fin svg { width: 170px; overflow: visible; } #fin h1 { font-size: 38px; } #fin p { margin: 6px 0 16px; }
 
+.soin { color: #2e9e3f; } .bloque { color: #3b6fb5; font-size: 28px; }
+.effet { top: -14%; font-size: 52px; -webkit-text-stroke: 0; }
+/* Le numéro qui touche grossit sur la carte */
+.nums > div { transition: transform .25s cubic-bezier(.3, 1.9, .5, 1); transform-origin: 50% 60%; }
+.nums .vise { position: relative; z-index: 2; transform: scale(1.9); }
+.vise b { color: var(--rouge); -webkit-text-stroke: 4px #fff; paint-order: stroke fill; animation: palpite .5s ease-in-out infinite alternate; }
+.nums .vise i { background: var(--or); color: var(--encre); box-shadow: 0 0 0 2px var(--encre); }
+.change { animation: change .8s; }
+.projectile { position: fixed; z-index: 20; pointer-events: none; font-size: 40px; color: var(--rouge); -webkit-text-stroke: 7px #fff; paint-order: stroke fill; }
+.posee { animation: poser .4s ease-out; }
+.frappeHaut { animation: frappeHaut .4s; } .frappeBas { animation: frappeBas .4s; }
+.pare { animation: pare .5s; }
+.casse { animation: casse 1.2s forwards; }
+#de.bravo { animation: bravo .5s; } #de.zut { animation: zut .45s; }
+#fin:not([hidden]) > div { animation: pop .45s cubic-bezier(.3, 1.6, .5, 1); }
+.confetti { position: absolute; top: -20px; width: 12px; height: 18px; border: 2px solid var(--encre); border-radius: 3px; pointer-events: none; animation: confetti 3s linear infinite; }
+
+@keyframes palpite { to { transform: scale(1.15); } }
+@keyframes change { 30% { transform: scale(2.2); color: var(--rouge); } }
+@keyframes piocher { from { transform: translateX(-130px) rotateY(180deg) scale(.5); opacity: 0; } 70% { transform: scale(1.08); } }
+@keyframes utiliser { to { scale: 1.7; opacity: 0; } }
+@keyframes poser { from { scale: 1.35; translate: 0 -26px; opacity: 0; } 70% { scale: .95; translate: 0 0; opacity: 1; } }
+@keyframes frappeHaut { 45% { translate: 0 -24px; scale: 1.06; } }
+@keyframes frappeBas { 45% { translate: 0 24px; scale: 1.06; } }
+@keyframes pare { 30% { scale: 1.15; box-shadow: 0 0 0 9px #9cc3ea; } }
+@keyframes casse { 10%, 30% { rotate: -7deg; } 20%, 40% { rotate: 7deg; } 55% { translate: 0 0; opacity: 1; } to { translate: 0 60px; rotate: 24deg; opacity: 0; } }
+@keyframes bravo { 40% { scale: 1.12; } }
+@keyframes zut { 20%, 60% { translate: -8px 0; } 40%, 80% { translate: 8px 0; } }
+@keyframes confetti { to { transform: translateY(105vh) rotate(720deg); } }
 @keyframes dandine { from { transform: rotate(-3deg) scaleY(.98); } to { transform: rotate(3deg) scaleY(1.03); } }
 @keyframes pop { from { transform: scale(.3) rotate(-15deg); } }
 @keyframes aie { 20%, 60% { transform: translateX(-9px) rotate(-5deg); } 40%, 80% { transform: translateX(9px) rotate(5deg); } }
@@ -107,7 +173,8 @@ aside button { width: 100%; font-size: 15px; margin-bottom: 12px; padding: 8px; 
 
 @media (max-width: 860px) {
   body { grid-template-columns: 1fr; padding: 8px; }
-  .camp { gap: 6px; } .joueur { padding: 4px 6px 10px; }
+  .camp { gap: 6px; } .joueur { display: block; padding: 4px 6px 10px; }
+  .sac { grid-template: auto / repeat(3, minmax(0, 1fr)); margin-top: 10px; }
   .carte { flex: 1 1 0; width: auto; max-width: 168px; min-width: 0; min-height: 0; padding: 5px; }
   .carte svg { width: 70px; height: 70px; } .carte h3 { font-size: 13px; }
   #de { width: 100%; max-width: 240px; height: auto; } .nums { gap: 1px; } .nums i { width: 14px; font-size: 11px; }
@@ -116,10 +183,66 @@ aside button { width: 100%; font-size: 15px; margin-bottom: 12px; padding: 8px; 
   #piochee { grid-area: 2 / 1; } .commandes { grid-area: 2 / 2; }
   .centre.multi { grid-template-columns: 1fr; } .multi #piochee, .multi .commandes { grid-area: auto; }
   .rayon { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; padding: 0 10px 10px; } .rayon .carte { max-width: none; }
+  #tuto, #ligne { padding: 16px 12px; font-size: 16px; } .essai { gap: 5px; } .essai button { padding: 8px 11px; }
   aside { position: static; max-height: 260px; }
 }
 
-@media (max-width: 560px) {
-  .camp { display: grid; grid-template-columns: 1fr 1fr; } .camp .carte { max-width: none; }
-  .nums i { width: 18px; }
+/* Téléphone : toute la partie tient sur un écran. Cartes réduites, on les touche pour lire leur texte. */
+@media (max-width: 700px) {
+  body { display: flex; flex-direction: column; gap: 6px; padding: 6px; touch-action: manipulation; }
+  main { gap: 6px; flex: 1 0 auto; } aside { display: contents; } aside h2 { display: none; }
+  .menu { order: -1; display: flex; gap: 6px; }
+  .long { display: none; } .debut { display: inline-block; } .debut::first-letter { text-transform: uppercase; }
+  .menu button { flex: 1 1 auto; margin: 0; padding: 5px 2px; font-size: 11.5px; border-width: 3px; border-radius: 11px; box-shadow: 0 2px 0 var(--encre); white-space: nowrap; }
+  #journal { margin-top: 8px; padding: 6px 12px; background: var(--papier); border: 3px solid var(--encre); border-radius: 14px; }
+
+  .joueur { display: grid; grid-template-columns: 1fr auto; gap: 5px 8px; padding: 4px 5px 7px; border-width: 3px; border-radius: 16px; }
+  .joueur h2 { grid-column: 1; margin: 0; font-size: 14px; align-self: center; text-align: left; padding-left: 6px; } .moi h2 { display: none; }
+  .camp { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .camp .carte { max-width: none; grid-template-columns: 42px minmax(0, 1fr); column-gap: 5px; padding: 4px 5px; align-content: center; border-width: 3px; border-radius: 13px; box-shadow: 0 3px 0 var(--encre); transform: none; }
+  .camp .carte > * { grid-column: 2; } .camp .carte small, .camp .pouvoir { display: none; }
+  .camp .carte svg { grid-area: 1 / 1 / 5 / 2; align-self: center; width: 42px; height: 42px; }
+  .camp .carte h3 { grid-area: 1 / 2; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .camp .vide { min-height: 50px; } .camp .vide h3 { white-space: normal; }
+  .camp .jauge { height: 18px; margin-top: 2px; border-width: 2px; } .camp .jauge span { line-height: 14px; font-size: 11px; }
+  .camp .nums { margin: 3px 0 0; gap: 2px; } .camp .nums > div { flex: 1; } .camp .nums i { width: auto; line-height: 16px; font-size: 11px; border-radius: 5px; }
+  .camp .nums b { font-size: 14px; line-height: 1.15; } .camp .nums em { font-size: 10px; line-height: 11px; min-height: 0; }
+  .camp .main .nums + .pouvoir { display: none; }
+  .camp .main .pouvoir { display: block; grid-area: 2 / 2 / 5 / 3; max-height: 35px; overflow: hidden; margin: 0; font-size: 10px; line-height: 1.15; }
+  .camp .badges { grid-area: 1 / 1 / -1 / -1; position: absolute; top: -9px; left: -3px; margin: 0; gap: 2px; z-index: 2; } .camp .badges span { padding: 0 4px; font-size: 11px; }
+  .degats { top: 8%; font-size: 32px; } .camp .carte .degats { grid-column: auto; }
+
+  .sac { grid-column: 1 / -1; grid-template: auto / repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
+  .sac .objet { min-height: 38px; grid-template-columns: 26px minmax(0, 1fr); padding: 2px 4px; border-width: 2px; border-radius: 10px; box-shadow: 0 2px 0 var(--encre); }
+  .sac svg { width: 26px; height: 26px; } .sac h3, .sac p { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Sac du bot : juste les dessins, à côté de son nom */
+  #sac1 { grid-area: 1 / 2; grid-template-columns: repeat(3, 34px); gap: 4px; }
+  #sac1 .objet { display: grid; place-items: center; grid-template: none; min-height: 28px; padding: 0; } #sac1 svg { grid-row: auto; width: 23px; height: 23px; } #sac1 h3, #sac1 p { display: none; }
+
+  .centre, .centre.multi { grid-template-columns: 44px 136px minmax(0, 1fr); justify-content: stretch; gap: 8px; min-height: 150px; flex: 1; }
+  .pioche { grid-area: 1 / 1; width: 42px; height: 60px; border-width: 3px; border-radius: 9px; box-shadow: 2px 2px 0 var(--encre), 4px 4px 0 #a8453a; }
+  #reste { font-size: 16px; } .pioche small { display: none; }
+  #de { grid-area: 1 / 2; width: 136px; height: auto; }
+  #piochee { grid-area: 1 / 2; } #piochee .carte { width: 136px; max-width: none; flex: none; padding: 4px; font-size: 13px; border-width: 3px; }
+  #piochee .carte { min-height: 0; } #piochee small { display: none; }
+  #piochee .carte svg { width: 46px; height: 46px; } #piochee .carte h3 { font-size: 13.5px; line-height: 1.1; } #piochee .pouvoir { font-size: 11px; line-height: 1.15; margin-top: 2px; }
+  #piochee .nums i { width: 17px; } .avecCarte #de { display: none; }
+  .commandes { grid-area: 1 / 3; } #message { min-height: 60px; padding: 6px; font-size: 13.5px; line-height: 1.25; border-width: 3px; border-radius: 12px; }
+  #actions, .multi #actions { min-height: 46px; margin-top: 7px; flex-direction: column; align-items: stretch; gap: 7px; } #actions button { padding: 9px 4px; font-size: 16px; }
+  .centre.multi { grid-template-columns: auto minmax(0, 1fr); } .multi #piochee { grid-area: 1 / 1; gap: 6px; } .multi .commandes { grid-area: 1 / 2; }
+  .multi #piochee .carte { width: min(122px, 31vw); } .multi .nums { gap: 1px; } .multi #piochee .nums i { width: 15px; }
+
+  #index { width: 98vw; height: 96vh; } #index header { padding: 8px 12px; } #index h1 { font-size: 20px; }
+  #fin > div { padding: 20px; margin: 10px; } .projectile { font-size: 34px; }
 }
+/* Petit téléphone : on grignote encore un peu de hauteur */
+@media (max-width: 700px) and (max-height: 620px) {
+  .camp .carte { padding: 2px 5px; } .centre, .centre.multi { min-height: 116px; } .camp .vide { min-height: 40px; } .joueur { padding: 2px 5px 5px; } .sac .objet { min-height: 32px; }
+  #piochee .carte svg { width: 38px; height: 38px; }
+}
+
+/* Carte agrandie quand on la touche, sur téléphone */
+#zoom { margin: auto; padding: 24px; background: none; border: 0; overflow: visible; color: inherit; text-align: center; }
+#zoom::backdrop { background: #2b1b2ebb; }
+#zoom .carte { width: 230px; max-width: none; margin: 0 auto 18px; transform: none; font-size: 17px; animation: pop .25s; }
+#zoom .carte svg { width: 120px; height: 120px; } #zoom .carte h3 { font-size: 21px; } #zoom .pouvoir { font-size: 16px; } #zoom .nums i { width: 26px; line-height: 26px; } #zoom .nums b { font-size: 20px; }

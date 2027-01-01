@@ -197,9 +197,8 @@ function poserDe(canvas) {
 
 const colorerDe = (canvas, couleur) => dessinerDe(canvas, derniere, couleur);
 
-// Rejoue le lancer simulé à l'écran, puis renvoie la valeur obtenue.
-function lancerDePhysique(canvas, sens, vitesse = 1) {
-  const { images, valeur } = simulerLancer(sens);
+// Rejoue un lancer simulé à l'écran, puis renvoie la valeur obtenue.
+function lancerDePhysique(canvas, { images, valeur }, vitesse = 1) {
   const moi = ++animation;
   derniere = images.at(-1);
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) vitesse = 1000;
