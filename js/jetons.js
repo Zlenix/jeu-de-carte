@@ -1,12 +1,10 @@
-// Jetons et pièces qui tombent, rebondissent et se cognent, puis s'empilent à côté de ses cartes.
+// Jetons qui tombent, rebondissent et se cognent, puis s'empilent à côté de ses cartes.
 // Juste pour l'œil : les vrais nombres sont dans la partie, le compteur les rattrape à l'arrivée.
 // Unités : pixels et secondes.
 const CHUTE = { gravite: 1900, rebond: 0.55, frottement: 0.86, rayon: 15, sol: 1.45 /* secondes avant de rentrer */ };
 
-const VALEUR = { or: 10, jetons: 1 }; // ce que vaut une pièce ou un jeton dessiné
-
 const pieces = [];
-const enVol = [0, 1, 2, 3].map(() => ({ jetons: 0, or: 0 })); // gagnés mais pas encore arrivés
+const enVol = [0, 0, 0, 0]; // gagnés mais pas encore arrivés
 const toile = document.createElement("canvas");
 toile.id = "pluie";
 toile.setAttribute("aria-hidden", "true");
@@ -16,52 +14,44 @@ const milieu = (el) => {
   const r = el.getBoundingClientRect();
   return [r.left + r.width / 2, r.top + r.height / 2];
 };
-const compteur = (i, type) => $("bourse" + i).children[type === "or" ? 0 : 1];
+const compteur = (i) => $("bourse" + i).firstElementChild;
 
 function afficherBourse(i) {
-  const j = partie.joueurs[i];
-  const vu = (type) => Math.max(0, j[type] - enVol[i][type] * VALEUR[type]);
-  $("bourse" + i).innerHTML =
-    `<span title="Or : jeter ou vendre des cartes en rapporte, ${OR.pioche} paient une pioche en plus">💰 ${vu("or")}</span>` +
-    `<span title="Jetons de concentration : un raté en donne 1, ${PRIX_DE} déplacent le dé de 1">🎯 ${vu("jetons")}/${JETONS_MAX}</span>`;
-  for (const type of ["or", "jetons"]) {
-    const pile = piles[i][type];
-    while (pile.length > vu(type) / VALEUR[type]) pile.pop();
-    while (pile.length < vu(type) / VALEUR[type]) pile.push({ h: 16, v: 0, dx: Math.random() * 3 - 1.5 }); // tombe sur la pile
-  }
+  const vu = Math.max(0, partie.joueurs[i].jetons - enVol[i]);
+  $("bourse" + i).innerHTML = `<span title="Jetons de concentration : un raté en donne 1, ${PRIX_DE} déplacent le dé de 1">🎯 ${vu}/${JETONS_MAX}</span>`;
+  const pile = piles[i];
+  while (pile.length > vu) pile.pop();
+  while (pile.length < vu) pile.push({ h: 16, v: 0, dx: Math.random() * 3 - 1.5 }); // tombe sur la pile
   demarrer();
 }
 
-// ---------- Les piles en 3D, entre l'armure et le sac ----------
+// ---------- La pile en 3D, entre l'armure et le sac ----------
 
-// Trois colonnes : deux pour l'or, une pour les jetons. h : hauteur au-dessus de sa place, v : vitesse.
-const piles = [0, 1, 2, 3].map(() => ({ or: [], jetons: [] }));
+// h : hauteur au-dessus de sa place, v : vitesse.
+const piles = [[], [], [], []];
 const PILE = { rayon: 15, epais: 6, plat: 0.42 };
 
-// Où se pose la n-ième pièce, en pixels dans le dessin. m : mesures du dessin.
-function place(type, n, m) {
-  const colonne = type === "jetons" ? 2 : Math.floor(n / m.haut) % 2;
-  return [m.l * (colonne + 0.5) / 3, m.h - m.r * PILE.plat - m.ep - 2 * m.e - (n % m.haut) * m.ep];
-}
+// Où se pose le n-ième jeton, en pixels dans le dessin. m : mesures du dessin.
+const place = (n, m) => [m.l / 2, m.h - m.r * PILE.plat - m.ep - 2 * m.e - n * m.ep];
 
 function mesures(canvas) {
   const [l, h] = [canvas.clientWidth, canvas.clientHeight];
-  const e = l / 104; // échelle : plus petit sur téléphone
+  const e = Math.min(l / 52, h / 54); // échelle : plus petit sur téléphone
   const [r, ep] = [PILE.rayon * e, PILE.epais * e];
-  return { l, h, e, r, ep, haut: Math.min(12, Math.max(6, Math.floor((h - 2 * r * PILE.plat - 10 * e) / ep))) };
+  return { l, h, e, r, ep };
 }
 
 // Le haut d'une pile à l'écran : c'est là que les pièces arrivent et d'où elles repartent.
-function sommet(i, type) {
+function sommet(i) {
   const canvas = $("pile" + i);
   const b = canvas.getBoundingClientRect();
-  const [x, y] = place(type, Math.max(0, piles[i][type].length - 1), mesures(canvas));
+  const [x, y] = place(Math.max(0, piles[i].length - 1), mesures(canvas));
   return [b.left + x, b.top + y];
 }
 
 // Un disque épais vu de biais. ecrase : 1 = vu de face, 0 = vu par la tranche.
-function disque(g, x, y, r, ecrase, epais, type) {
-  const [dessus, dedans, tranche] = type === "jetons" ? ["#e5484d", "#fff", "#a32a35"] : ["#ffd84a", "#f0b429", "#c98a12"];
+function disque(g, x, y, r, ecrase, epais) {
+  const [dessus, dedans, tranche] = ["#e5484d", "#fff", "#a32a35"];
   const ovale = (dy, k, couleur) => {
     g.beginPath();
     g.ellipse(x, y + dy, r * k, Math.max(0.5, r * ecrase * k), 0, 0, 2 * Math.PI);
@@ -82,17 +72,13 @@ function disque(g, x, y, r, ecrase, epais, type) {
   ovale(0, 1, dessus);
   g.stroke();
   ovale(0, 0.64, dedans);
-  if (type === "jetons") ovale(0, 0.32, dessus);
-  else {
-    g.fillStyle = "#ffef9e";
-    g.fillRect(x - r * 0.12, y - r * ecrase * 0.4, r * 0.24, r * ecrase * 0.8);
-  }
+  ovale(0, 0.32, dessus);
 }
 
 // Fait tomber les pièces de la pile les unes sur les autres. Renvoie true tant que ça bouge.
 function tasser(dt) {
   let bouge = false;
-  for (const pile of piles.flatMap((p) => [p.or, p.jetons]))
+  for (const pile of piles)
     for (const [n, d] of pile.entries()) {
       const appui = n ? Math.max(0, pile[n - 1].h) : 0; // jamais à travers celle du dessous
       d.v -= 900 * dt;
@@ -115,32 +101,28 @@ function dessinerPiles() {
     canvas.height = m.h * net;
     const g = canvas.getContext("2d");
     g.scale(net, net);
-    // Les ronds au sol, pour voir où vont l'or et les jetons.
-    for (const type of ["or", "jetons"]) {
-      const [x, y] = place(type, 0, m);
-      g.beginPath();
-      g.ellipse(x, y + m.ep, m.r * 1.12, m.r * 1.12 * PILE.plat, 0, 0, 2 * Math.PI);
-      g.fillStyle = "#0003";
-      g.fill();
+    // Le rond au sol, pour voir où vont les jetons.
+    const [x, y] = place(0, m);
+    g.beginPath();
+    g.ellipse(x, y + m.ep, m.r * 1.12, m.r * 1.12 * PILE.plat, 0, 0, 2 * Math.PI);
+    g.fillStyle = "#0003";
+    g.fill();
+    for (const [n, d] of piles[i].entries()) {
+      const [x, y] = place(n, m);
+      disque(g, x + d.dx * m.e, y - d.h * m.e, m.r, PILE.plat, m.ep);
     }
-    for (const type of ["or", "jetons"])
-      for (const [n, d] of piles[i][type].slice(0, type === "or" ? 2 * m.haut : m.haut).entries()) {
-        const [x, y] = place(type, n, m);
-        disque(g, x + d.dx * m.e, y - d.h * m.e, m.r, PILE.plat, m.ep, type);
-      }
   }
 }
 
 // n jetons gagnés (ils vont vers le compteur) ou dépensés (n négatif : ils en tombent).
-function lancerPieces(i, type, n, [x, y]) {
-  if (calme.matches) return grossir(i, type);
+function lancerPieces(i, n, [x, y]) {
+  if (calme.matches) return grossir(i);
   const gagne = n > 0;
-  n /= VALEUR[type];
-  if (!gagne) [x, y] = sommet(i, type);
+  if (!gagne) [x, y] = sommet(i);
   for (let k = 0; k < Math.abs(n); k++) {
-    if (gagne) enVol[i][type]++;
+    if (gagne) enVol[i]++;
     pieces.push({
-      i, type, gagne, x: x + (Math.random() - 0.5) * 24, y,
+      i, gagne, x: x + (Math.random() - 0.5) * 24, y,
       vx: (Math.random() - 0.5) * 520, vy: gagne ? -420 - Math.random() * 320 : -180 - Math.random() * 160,
       angle: 0, tour: (Math.random() - 0.5) * 14, // roule
       bascule: 0, flip: 9 + Math.random() * 9, // tourne sur la tranche
@@ -150,15 +132,15 @@ function lancerPieces(i, type, n, [x, y]) {
   demarrer();
 }
 
-function grossir(i, type) {
+function grossir(i) {
   afficherBourse(i);
-  compteur(i, type).classList.add("gagne");
+  compteur(i).classList.add("gagne");
 }
 
 function viderPieces() {
   pieces.length = 0;
-  for (const c of enVol) c.jetons = c.or = 0;
-  for (const p of piles) p.or.length = p.jetons.length = 0;
+  enVol.fill(0);
+  for (const p of piles) p.length = 0;
 }
 
 function avancer(dt, bords) {
@@ -168,7 +150,7 @@ function avancer(dt, bords) {
     if (p.age < 0) continue;
     if (p.gagne && p.age > CHUTE.sol) {
       // Retour au compteur, de plus en plus vite.
-      const [cx, cy] = bords.cibles[p.i][p.type];
+      const [cx, cy] = bords.cibles[p.i];
       const part = 1 - Math.exp(-dt * 26 * (p.age - CHUTE.sol));
       p.x += (cx - p.x) * part;
       p.y += (cy - p.y) * part;
@@ -219,7 +201,7 @@ function dessinerPiece(g, p) {
   g.save();
   g.translate(p.x, p.y);
   g.rotate(p.angle);
-  disque(g, 0, 0, CHUTE.rayon, face, PILE.epais * Math.sqrt(1 - face * face), p.type);
+  disque(g, 0, 0, CHUTE.rayon, face, PILE.epais * Math.sqrt(1 - face * face));
   g.restore();
 }
 
@@ -236,7 +218,7 @@ function demarrer() {
     const c = $("centre").getBoundingClientRect();
     const bords = {
       gauche: c.left, droite: c.right, sol: Math.min(c.bottom, innerHeight - 6),
-      cibles: partie.joueurs.map((_, i) => ({ jetons: sommet(i, "jetons"), or: sommet(i, "or") })),
+      cibles: partie.joueurs.map((_, i) => sommet(i)),
     };
     const pas = Math.min(600, Math.ceil(ecoule * 240));
     let bouge = false;
@@ -249,8 +231,8 @@ function demarrer() {
       const p = pieces[n];
       if (p.arrivee) {
         pieces.splice(n, 1);
-        enVol[p.i][p.type]--;
-        grossir(p.i, p.type);
+        enVol[p.i]--;
+        grossir(p.i);
       } else if (!p.gagne && p.y > innerHeight + 40) pieces.splice(n, 1);
     }
 

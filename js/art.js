@@ -70,6 +70,7 @@ const flamme = (x, y, e = 1) =>
   `<g transform="translate(${x} ${y}) scale(${e})"><path d="M0-26q3 12 12 18 10 20-12 26-22-6-12-24 2 6 6 6-2-14 6-26z" fill="#f96e22" stroke-width="2.8"/><path d="M0-6q9 12 0 20-9-8 0-20z" fill="#fac64b" stroke="none"/></g>`;
 const eclair = (x, y) => f(`M${x} ${y}l-10 16h8l-6 16 18-21h-9l7-11z`, "#fbd551", 'stroke-width="2.5"');
 const glacon = (d) => f(d, "#e6f9fe", 'stroke-width="2.5"');
+const jeton = (x, y) => rond(x, y, 9, ROUGE, 'stroke-width="2.8"') + rond(x, y, 5.5, "#fff", 'stroke="none"') + rond(x, y, 2.6, ROUGE, 'stroke="none"');
 const piece = (x, y, r = 9) => rond(x, y, r, OR_, 'stroke-width="2.8"') + rond(x, y, r * 0.62, "none", `stroke="${OR2}" stroke-width="2.2"`);
 
 Object.assign(DESSINS, {
@@ -124,7 +125,7 @@ Object.assign(DESSINS, {
   champignon: f("M42 52h36l6 54q-24 14-48 0z", OS) + f("M6 56Q12 10 60 10t54 46q-54 18-108 0z", ROUGE) + [[32, 38, 7], [58, 24, 6], [84, 40, 8], [56, 48, 5]].map(([x, y, r]) => rond(x, y, r, OS, 'stroke-width="2.2"')).join("") + t_("M48 66v36M60 68v40M72 66v36", 1.3, "#bca878"),
   os: tige("M59 32Q24 24 22 48M61 32q35-8 37 16M59 54q-31-6-33 18M61 54q31-6 33 18M59 76q-25-4-26 18M61 76q25-4 26 18", 6, OS) + f("M54 12h12v98H54z", OS) + t_("M54 26h12M54 40h12M54 54h12M54 68h12M54 82h12M54 96h12", 1.8) + tige("M34 16q26 10 52 0", 5, OS),
   pyjama: f("M36 14l14 6q10 7 20 0l14-6 26 46-15 9-12-15 3 54H34l3-54-12 15-15-9z", "#7ba4d0") + t_("M46 20v88M74 20v88M36 60v48M84 60v48", 1.5, "#5a86b3") + t_("M60 26v82", 2) + [44, 62, 80, 96].map((y) => rond(60, y, 3, OS, 'stroke-width="2.2"')).join("") + f("M50 20l10 14 10-14 4 10-14 12-14-12z", "#a6c5e3"),
-  pieces: cuir("#a35821", "M60 28v20") + [[40, 50], [60, 54], [80, 50], [44, 70], [76, 70], [60, 76], [30, 36], [90, 36]].map(([x, y]) => piece(x, y)).join(""),
+  pieces: cuir("#a35821", "M60 28v20") + [[40, 50], [60, 54], [80, 50], [44, 70], [76, 70], [60, 76], [30, 36], [90, 36]].map(([x, y]) => jeton(x, y)).join(""),
   benie: plaques("#f5f1e6") + t_("M60 42v26M50 50h20", 5, OR_) + `<ellipse cx="60" cy="8" rx="24" ry="5.5" fill="none" stroke="${ENCRE}" stroke-width="8.4"/><ellipse cx="60" cy="8" rx="24" ry="5.5" fill="none" stroke="#fbd054" stroke-width="4.2"/>`,
 
   // Objets à usage unique

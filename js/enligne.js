@@ -4,8 +4,8 @@ const ADRESSE = location.protocol === "file:" ? "https://zlenix.com/jeu-de-carte
 
 // Les deux joueurs doivent avoir les mêmes règles : on compare une empreinte des cartes et du moteur.
 const VERSION = hacher(
-  JSON.stringify([PV_MAX, MAILLES, DEUXIEME, POINGS, ARMES, ARMURES, MAINS, OBJETS, EFFETS, VISITES, VISITEURS, REPAS, OR, GARDE]) +
-    [jouerTour, nouvellePartie, prendreCartes, preparerOffres, conclure, finDeTour, retirerCarte, placeLibre, lireDon, donner, auHasardVisiteur, bonusArme, deroulerTour, suivant, ennemis, botCible, ciblesObjet, melanger, piocher, neuve, equiper, blesser, attaquer, degatsContre, calculerDegats, protection, peutUtiliser, semer].join("").replace(/\r/g, "")
+  JSON.stringify([PV_MAX, MAILLES, DEUXIEME, POINGS, ARMES, ARMURES, MAINS, OBJETS, EFFETS, GARDE]) +
+    [jouerTour, nouvellePartie, placeLibre, lireDon, donner, bonusArme, deroulerTour, suivant, ennemis, botCible, ciblesObjet, melanger, piocher, neuve, equiper, blesser, attaquer, degatsContre, calculerDegats, protection, peutUtiliser, semer].join("").replace(/\r/g, "")
 );
 
 function hacher(texte) {
@@ -16,9 +16,9 @@ function hacher(texte) {
 
 // Résumé de la partie, pareil sur tous les écrans : les joueurs sont pris dans l'ordre des vraies places.
 function empreinte() {
-  const un = (j) => [j.pv, j.arme?.id, j.arme?.charge, j.arme?.lame, j.main?.id, j.armure?.id, j.pvArmure, j.sac.map((c) => c.id), Object.keys(EFFETS).map((e) => j.effets[e] || 0), j.bulle, j.reserve?.id, j.jetons, j.or, j.garde, j.parade];
+  const un = (j) => [j.pv, j.arme?.id, j.arme?.charge, j.main?.id, j.armure?.id, j.pvArmure, j.sac.map((c) => c.id), Object.keys(EFFETS).map((e) => j.effets[e] || 0), j.bulle, j.jetons, j.garde, j.parade];
   const joueurs = partie.joueurs.map((_, s) => un(partie.joueurs[placeVue(s)]));
-  return hacher(JSON.stringify([joueurs, partie.pioche.length, partie.pioche.at(-1)?.id, partie.defausse.length, partie.tour, partie.manche, partie.prochain]));
+  return hacher(JSON.stringify([joueurs, partie.pioche.length, partie.pioche.at(-1)?.id, partie.defausse.length, partie.tour]));
 }
 
 // Un lancer de dé tient dans une liste de nombres entiers. Lancé par quelqu'un d'en face, on le tourne d'un demi-tour.
