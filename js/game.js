@@ -62,13 +62,15 @@ function badges(j) {
   return liste.length ? `<p class="badges">${liste.join("")}</p>` : "";
 }
 
-const PERCANT = "🗡️"; // sous les numéros perçants
+const PERCANT = "🗡️";
+// Le nom d'un effet, dans la couleur des numéros qui le déclenchent.
+const teinte = (id, nom) => `<span class="teinte t-${id}">${nom}</span>`;
 
 // Les six numéros du dé et leurs dégâts, pour une arme.
 function numeros(c) {
-  const icone = (n) => (c.perce?.includes(n) ? PERCANT : c.effet && c.sur.includes(n) ? EFFETS[c.effet].icone : "");
+  const couleur = (n) => (!c.coups[n] ? "" : c.perce?.includes(n) ? "bon t-perce" : c.effet && c.sur.includes(n) ? "bon t-" + c.effet : "bon");
   const cases = [1, 2, 3, 4, 5, 6].map(
-    (n) => `<div><i class="${c.coups[n] ? "bon" : ""}">${n}</i><b>${c.coups[n] || "·"}</b>${c.effet || c.perce ? `<em>${icone(n)}</em>` : ""}</div>`
+    (n) => `<div><i class="${couleur(n)}">${n}</i><b>${c.coups[n] || "·"}</b></div>`
   );
   return `<div class="nums">${cases.join("")}</div>`;
 }
@@ -90,8 +92,8 @@ function htmlCarte(c, j) {
   let infos;
   if (c.type === "arme") {
     infos = j ? attaqueDe(j) : numeros(c);
-    if (c.perce) infos += `<p class="pouvoir">${PERCANT} Perçant : si l'armure casse, les dégâts en trop touchent les PV.</p>`;
-    else if (!c.pouvoir) infos += `<p class="pouvoir">${c.effet ? `${EFFETS[c.effet].nom} : ${EFFETS[c.effet].texte}` : "dé → dégâts"}</p>`;
+    if (c.perce) infos += `<p class="pouvoir">${teinte("perce", "Perçant")} si l'armure casse, les dégâts en trop touchent les PV.</p>`;
+    else if (!c.pouvoir) infos += `<p class="pouvoir">${c.effet ? `${teinte(c.effet, EFFETS[c.effet].nom)} ${EFFETS[c.effet].texte}` : "dé → dégâts"}</p>`;
     if (c.charge) infos += `<p class="badges"><span>Chargée : +${c.charge}</span></p>`;
   } else if (c.type === "armure") {
     infos = j ? jauge(j.pvArmure, c.pv, "metal") : `<p><strong>+${c.pv}</strong> PV</p>`;
@@ -615,12 +617,12 @@ function remplirIndex() {
     `<h2>${titre} <small>(${cartes.length})</small></h2><div class="rayon">${cartes
       .map((c) => `<div>${htmlCarte({ ...c, type })}<p class="copies">×${c.copies ?? 1} dans le jeu</p></div>`)
       .join("")}</div>`;
-  const effets = Object.values(EFFETS).map((e) => `<li>${e.icone} <strong>${e.nom}</strong> : ${e.texte}</li>`).join("");
+  const effets = Object.entries(EFFETS).map(([id, e]) => `<li>${e.icone} ${teinte(id, e.nom)} ${e.texte}</li>`).join("");
   $("cartes").innerHTML =
     `<h2>Effets</h2><ul class="effets">${effets}<li>🎒 <strong>Sac</strong> : jusqu'à ${TAILLE_SAC} objets, à utiliser pendant ton tour avant de lancer le dé.</li>
     <li>🎯 <strong>Concentration</strong> : un raté donne 1 jeton (${JETONS_MAX} maximum). ${PRIX_DE} jetons déplacent le dé de 1.</li>
     <li>🛡️ <strong>Se défendre</strong> : au lieu d'attaquer. Tu gagnes ${GARDE.jetons} jetons, les dégâts reçus sont divisés par deux (arrondis, 1 minimum), et tu lances le dé : avec un ${GARDE.parer}, les coups ne te font aucun dégât. Jamais deux tours de suite.</li>
-    <li>${PERCANT} <strong>Perçant</strong> : sur les numéros marqués ${PERCANT} de certaines armes, si l'armure casse, les dégâts en trop touchent les PV. Par exemple, 9 dégâts sur une armure de 5 PV : elle casse, et 4 dégâts passent.</li>
+    <li>${PERCANT} ${teinte("perce", "Perçant")} Sur les numéros de cette couleur, si l'armure casse, les dégâts en trop touchent les PV. Par exemple, 9 dégâts sur une armure de 5 PV : elle casse, et 4 dégâts passent.</li>
     <li>⚔️ <strong>2 contre 2</strong> : à chaque tour, tu choisis qui attaquer. Avec « 🎁 Donner », ou en piochant, tu offres une carte à ton allié, s'il a une place libre. Un joueur KO ne joue plus, mais son allié peut encore gagner pour deux.</li></ul>` +
     rayon("Armes", "arme", ARMES) + rayon("Seconde main", "main", MAINS) + rayon("Armures", "armure", ARMURES) + rayon("Objets à usage unique", "objet", OBJETS);
 }

@@ -63,6 +63,11 @@ h2 { font-size: 18px; }
 .nums b { display: block; font-size: 17px; line-height: 1.4; }
 .nums i { display: block; width: 21px; line-height: 21px; font-style: normal; font-size: 13px; border-radius: 6px; background: #0001; color: #2b1b2e99; }
 .nums .bon { background: #2e7d32; color: #fff; }
+/* Un numéro qui déclenche un effet prend la couleur de cet effet */
+.nums .t-poison, .t-poison { background: #8e35b5; color: #fff; } .nums .t-feu, .t-feu { background: #d6451b; color: #fff; }
+.nums .t-choc, .t-choc { background: #ffd21f; color: var(--encre); } .nums .t-gel, .t-gel { background: #1f86d1; color: #fff; }
+.nums .t-perce, .t-perce { background: #2b1b2e; color: #fff; }
+.teinte { display: inline-block; padding: 0 6px; border-radius: 6px; font-weight: 700; }
 .nums em { display: block; font-style: normal; font-size: 13px; line-height: 16px; min-height: 16px; }
 .badges { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .badges span { padding: 0 6px; font-size: 13px; background: #fff; border: 2px solid var(--encre); border-radius: 8px; }
