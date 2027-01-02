@@ -1,10 +1,12 @@
+/* Les téléphones n'ont pas Comic Sans : on fournit une police proche */
+@font-face { font-family: "Comic Neue"; src: url("police/comic-neue.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 :root { --encre: #2b1b2e; --papier: #fff6df; --or: #ffd84a; --rouge: #e5484d; --vert: #4caf50; }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 body {
   user-select: none;
   min-height: 100vh; display: grid; grid-template-columns: 1fr 230px; gap: 16px; padding: 14px;
-  color: var(--encre); font: 600 15px/1.3 "Comic Sans MS", "Chalkboard SE", "Comic Neue", cursive;
+  color: var(--encre); font: 600 15px/1.3 "Comic Sans MS", "Comic Neue", "Chalkboard SE", sans-serif;
   background: #6fae5c;
 }
 main { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-width: 0; }

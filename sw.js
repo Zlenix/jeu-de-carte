@@ -15,7 +15,8 @@ async function toutCopier() {
     if (!reponse.ok) throw new Error(adresse);
     const html = await reponse.clone().text();
     const fichiers = [...html.matchAll(/(?:src|href)="([^":#]+\.(?:js|css|png|webmanifest)(?:\?[^"]*)?)"/g)];
-    for (const f of new Set(fichiers.map((m) => new URL(m[1], adresse).href))) {
+    const police = new URL("police/comic-neue.woff2", self.registration.scope).href; // citée dans style.css
+    for (const f of new Set([...fichiers.map((m) => new URL(m[1], adresse).href), police])) {
       const r = await fetch(f);
       if (!r.ok) throw new Error(f);
       await garder(f, r);
