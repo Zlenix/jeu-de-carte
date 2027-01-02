@@ -43,7 +43,7 @@ const aQuatre = () => partie.joueurs.length > 2;
 const qui = (k, tu, bot) => (k === 0 ? tu : avecNom(bot, partie.joueurs[k].nom));
 const viseur = (k) => [partie.joueurs[k], partie.joueurs[partie.cible]]; // celui qui joue et celui qu'il vise
 
-const TYPES = { perso: "Personnage", arme: "Arme", armure: "Armure", main: "Seconde main", objet: "Objet" };
+const TYPES = { arme: "Arme", armure: "Armure", main: "Seconde main", objet: "Objet" };
 
 function jauge(v, max, classe) {
   return `<div class="jauge ${classe}"><b style="width:${(100 * v) / max}%"></b><span>${v} / ${max} PV</span></div>`;
@@ -62,7 +62,7 @@ function badges(j) {
   return liste.length ? `<p class="badges">${liste.join("")}</p>` : "";
 }
 
-// Les six numéros du dé et leurs dégâts, pour une arme ou un personnage.
+// Les six numéros du dé et leurs dégâts, pour une arme.
 function numeros(c) {
   const cases = [1, 2, 3, 4, 5, 6].map(
     (n) => `<div><i class="${c.coups[n] ? "bon" : ""}">${n}</i><b>${c.coups[n] || "·"}</b>${c.effet ? `<em>${c.sur.includes(n) ? EFFETS[c.effet].icone : ""}</em>` : ""}</div>`
@@ -71,17 +71,21 @@ function numeros(c) {
 }
 
 // Carte posée : dégâts réels de l'attaque pour chaque face du dé, bonus des objets compris.
-function numerosReels(c, j) {
+function attaqueDe(j) {
+  const { effet, sur } = armeDe(j);
   const faces = [1, 2, 3, 4, 5, 6].map((n) => [n, modifierDe(j.main, n)]);
-  const coups = Object.fromEntries(faces.map(([n, de]) => [n, calculerDegats(j, de, c.type)]));
-  return numeros({ coups, effet: c.effet, sur: c.effet && faces.filter(([, de]) => c.sur.includes(de)).map(([n]) => n) });
+  const coups = Object.fromEntries(faces.map(([n, de]) => [n, calculerDegats(j, de)]));
+  return numeros({ coups, effet, sur: effet && faces.filter(([, de]) => sur.includes(de)).map(([n]) => n) });
 }
+
+// La vie d'un joueur : un cœur à la place d'une carte.
+const htmlVie = (j) => `<div class="coeur ${j.pv <= 5 ? "faible" : ""}">${dessin("coeur")}<strong class="pv">${j.pv}</strong>${jauge(j.pv, PV_MAX, "vie")}${badges(j)}</div>`;
 
 // Avec j : la carte est posée devant ce joueur, on montre ses PV actuels.
 function htmlCarte(c, j) {
   let infos;
   if (c.type === "arme") {
-    infos = j ? numerosReels(c, j) : numeros(c);
+    infos = j ? attaqueDe(j) : numeros(c);
     if (!c.pouvoir) infos += `<p class="pouvoir">${c.effet ? `${EFFETS[c.effet].nom} : ${EFFETS[c.effet].texte}` : "dé → dégâts"}</p>`;
     if (c.charge) infos += `<p class="badges"><span>Chargée : +${c.charge}</span></p>`;
     if (c.lame) infos += `<p class="badges"><span>🔨 Aiguisée : +${c.lame}</span></p>`;
@@ -89,19 +93,14 @@ function htmlCarte(c, j) {
     infos = j ? jauge(j.pvArmure, c.pv, "metal") : `<p><strong>+${c.pv}</strong> PV</p>`;
   } else if (c.type === "main") {
     infos = c.forge ? numeros({ coups: c.forge }) : "";
-  } else if (c.type === "objet") {
-    infos = `<p class="badges"><span>${c.court}</span></p>`;
-  } else {
-    infos = j ? jauge(j.pv, c.pv, "vie") + badges(j) : `<p><strong>${c.pv}</strong> PV max</p>`;
-    infos += j ? numerosReels(c, j) : numeros(c);
-  }
+  } else infos = `<p class="badges"><span>${c.court}</span></p>`;
   if (c.pouvoir) infos += `<p class="pouvoir">${c.pouvoir}</p>`;
   return `<article class="carte ${c.type}"><small>${TYPES[c.type]}</small>${dessin(c.id)}<h3>${c.nom}</h3>${infos}</article>`;
 }
 
 const armureVide = `<article class="carte armure vide"><small>Armure</small>${dessin("vide")}<h3>Aucune armure</h3></article>`;
 
-const armeVide = `<article class="carte arme vide"><small>Arme</small>${dessin("videArme")}<h3>Mains nues</h3></article>`;
+const armeVide = (j) => `<article class="carte arme nue"><small>Arme</small>${dessin("poing")}<h3>${POINGS.nom}</h3>${attaqueDe(j)}</article>`;
 const mainVide = `<article class="carte main vide"><small>Seconde main</small>${dessin("videMain")}<h3>Main libre</h3></article>`;
 
 // Les trois places du sac d'un joueur, puis sa carte en réserve.
@@ -120,6 +119,7 @@ function afficherSac(i, anciens = [...partie.joueurs[i].sac, partie.joueurs[i].r
 const bouclier = (j) => (j.parade ? " ✨ immunisé" : j.garde ? " 🛡️ ÷2" : "");
 const camp = (i) => $("camp" + i).parentElement; // toute la zone d'un joueur
 
+const VIE = {}; // la place du cœur, toujours la même
 let departOr = null; // d'où partent les prochaines pièces : la carte vendue, sinon le centre
 let vus = []; // ce qui était affiché pour chaque joueur, pour n'animer que ce qui change
 
@@ -135,20 +135,20 @@ function afficher() {
     afficherBourse(i);
     const textes = [...zone.children].map((el) => [...el.querySelectorAll(".nums b")].map((b) => b.textContent));
     zone.innerHTML =
-      htmlCarte(j.perso, j) + (j.arme ? htmlCarte(j.arme, j) : armeVide) + (j.main ? htmlCarte(j.main, j) : mainVide) + (j.armure ? htmlCarte(j.armure, j) : armureVide);
-    [j.perso, j.arme, j.main, j.armure].forEach((carte, n) => {
+      htmlVie(j) + (j.arme ? htmlCarte(j.arme, j) : armeVide(j)) + (j.main ? htmlCarte(j.main, j) : mainVide) + (j.armure ? htmlCarte(j.armure, j) : armureVide);
+    [VIE, j.arme, j.main, j.armure].forEach((carte, n) => {
       if (!carte) return;
       const el = zone.children[n];
       if (carte !== avant.cartes?.[n]) return el.classList.add("posee");
       // Numéros dont les dégâts viennent de changer (Enclume, Torche…)
       el.querySelectorAll(".nums b").forEach((b, x) => b.textContent !== textes[n]?.[x] && b.classList.add("change"));
-      if (n === 0) animerJauge(el, avant.pv, j.pv, j.perso.pv);
+      if (n === 0) animerJauge(el, avant.pv, j.pv, PV_MAX);
       if (n === 3) animerJauge(el, avant.pvArmure, j.pvArmure, j.armure.pv);
     });
     const sac = [...j.sac, j.reserve];
     if (!avant.sac || avant.sac.length !== sac.length || sac.some((c, n) => c !== avant.sac[n])) afficherSac(i, avant.sac ?? []);
     afficherAuras(i);
-    vus[i] = { jetons: j.jetons, or: j.or, sac, cartes: [j.perso, j.arme, j.main, j.armure], pv: j.pv, pvArmure: j.pvArmure };
+    vus[i] = { jetons: j.jetons, or: j.or, sac, cartes: [VIE, j.arme, j.main, j.armure], pv: j.pv, pvArmure: j.pvArmure };
   });
   departOr = null;
   afficherMarchand();
@@ -330,11 +330,11 @@ function animerJauge(el, avant, apres, max) {
 
 let dernierJet = 1;
 
-// La case du numéro qui a touché, sur la carte du perso ou de l'arme.
-function caseTouchee(k, source, de) {
+// La case du numéro qui a touché, sur la carte de l'arme.
+function caseTouchee(k, de) {
   const { main } = partie.joueurs[k];
   const n = [dernierJet, 1, 2, 3, 4, 5, 6].find((x) => modifierDe(main, x) === de);
-  return $("camp" + k).children[source === "arme" ? 1 : 0].querySelectorAll(".nums > div")[n - 1];
+  return $("camp" + k).children[1].querySelectorAll(".nums > div")[n - 1];
 }
 
 function confettis() {
@@ -442,7 +442,7 @@ const commandes = {
     $("de").className = "attente";
     afficher();
     if (k) return astuce("bot", "<strong>C'est au tour du bot.</strong> Il pioche et attaque tout seul : regarde ce qu'il fait. Tout est aussi écrit dans le journal.", $("camp1"));
-    await astuce("camp", "<strong>Voici tes cartes.</strong> À gauche, ton personnage et sa vie. À droite, ton armure, qui prend les coups à ta place. Les places vides attendent une arme et une seconde main : à toi de les piocher !" + (telephone.matches ? " <strong>Touche une carte</strong> pour lire ce qu'elle fait." : ""), $("camp0"));
+    await astuce("camp", "<strong>Voici tes cartes.</strong> Le cœur ❤️, ce sont tes points de vie. À côté, ton arme, qui attaque, et ton armure, qui prend les coups à ta place. La place vide attend une seconde main : à toi de la piocher !" + (telephone.matches ? " <strong>Touche une carte</strong> pour lire ce qu'elle fait." : ""), $("camp0"));
     const { effets } = partie.joueurs[0];
     for (const e in EFFETS) if (effets[e]) await astuce(e, `<strong>${EFFETS[e].icone} Tu es ${EFFETS[e].etat} !</strong> ${EFFETS[e].texte}`, $("camp0").children[0]);
   },
@@ -548,28 +548,6 @@ const commandes = {
     if (moi === numero) montrerCartes([]);
     return tous;
   },
-  // Le perso et l'arme touchent tous les deux : lequel frappe ?
-  async choisirAttaque(k, de, bonus) {
-    const [j, adv] = viseur(k);
-    if (k) return choixAdverse(k, "attaque", () => botAttaque(j, adv, de, bonus), (v) => v === "perso" || v === "arme");
-    const cartes = [...$("camp0").children].slice(0, 2);
-    await astuce("deux", "<strong>Les deux touchent, et ton arme a un effet en plus !</strong> Clique sur la carte qui doit frapper : ton personnage ou ton arme. Regarde les dégâts et les effets pour choisir.", $("camp0"));
-    const option = (s) => {
-      const { effet, sur } = s === "arme" ? j.arme : {};
-      return `${j[s].nom} (${pluriel(degatsContre(j, adv, de, s, bonus))}${sur?.includes(de) && !immunise(adv, effet) ? " " + EFFETS[effet].icone : ""})`;
-    };
-    colorerDe($("de"), "#a5e6a0");
-    const cases = ["perso", "arme"].map((s) => caseTouchee(k, s, de));
-    cases.forEach((c) => c?.classList.add("vise"));
-    $("message").textContent = `${de} : les deux touchent ! ${option("perso")} ou ${option("arme")} ? Clique sur ta carte !`;
-    const source = ["perso", "arme"][await cliquer(cartes, "Attaquer avec")];
-    cases[source === "perso" ? 1 : 0]?.classList.remove("vise");
-    for (const el of cartes) {
-      el.classList.remove("cliquable");
-      el.onclick = el.onkeydown = null;
-    }
-    return partager("attaque", source);
-  },
   async avantLeDe(k, options) {
     const { defendre, echanger, acheter, vendre, donner } = options;
     const [j, adv] = viseur(k);
@@ -578,7 +556,7 @@ const commandes = {
       return choixAdverse(k, "objet", () => botAvantLeDe(j, adv, options, donner && partie.joueurs[allie(partie, k)]), (v) =>
         v === LANCER || (donner && !!lireDon(partie, k, v)) || (v === DEFENDRE && defendre) || (v === ECHANGER && echanger) || (v === ACHETER && acheter) || (Number.isInteger(v) && v <= VENDRE && vendre && !!enVente(j)[VENDRE - v]) || (Number.isInteger(v) && !!j.sac[v] && ciblesObjet(partie, k, j.sac[v]).length > 0), "Le bot va lancer le dé…");
     }
-    await astuce("de", "<strong>C'est l'heure d'attaquer !</strong> Lance le dé : si tu tombes sur un numéro vert de ton personnage ou de ton arme, tu touches.", $("de"));
+    await astuce("de", "<strong>C'est l'heure d'attaquer !</strong> Lance le dé : si tu tombes sur un numéro vert de ton arme, tu touches.", $("de"));
     const places = j.sac.map((c, n) => n).filter((n) => ciblesObjet(partie, k, j.sac[n]).length);
     const plusieurs = ennemis(partie, k).length > 1;
     const boutons = [[plusieurs ? "⚔️ Attaquer" : "Lancer le dé", LANCER]];
@@ -621,7 +599,7 @@ const commandes = {
   async ajusterDe(k, de, possibles, infos) {
     const [j, adv] = viseur(k);
     if (k) return choixAdverse(k, "ajuster", () => botAjuste(j, adv, de, possibles, infos), (v) => Number.isInteger(v) && v >= -1 && v < possibles.length);
-    const degats = (n) => Math.max(...infos.sources.map((s) => degatsContre(j, adv, n, s, infos.bonus)));
+    const degats = (n) => degatsContre(j, adv, n, infos.bonus);
     await astuce("jetons", `<strong>🎯 Concentration !</strong> Chaque raté te donne 1 jeton. Avec ${PRIX_DE} jetons, tu déplaces le dé de 1. Dépense-les maintenant, ou garde-les pour un plus gros coup.`, $("de"));
     $("message").textContent = `Tu as fait ${de} (${degats(de) ? pluriel(degats(de)) : "raté"}). Tu as ${j.jetons} jetons : changer le dé ?`;
     $("actions").classList.add("petits");
@@ -665,7 +643,7 @@ const commandes = {
     if (!r.touche) {
       const retours = (r.retours ?? []).map((x) => ` ${x.texte} ${qui(k, "toi", "le bot")} : ${pluriel(x.degats)} !`).join("");
       dire(r.pare ? `${de} : coup annulé ! (${r.pare})${retours}` : `${de} : raté !`);
-      if (r.pare) caseTouchee(k, r.source, de)?.classList.add("vise");
+      if (r.pare) caseTouchee(k, de)?.classList.add("vise");
       await attendre(250);
       const revenir = await frapper(k, r, cible);
       if (moi !== partie) return;
@@ -680,7 +658,7 @@ const commandes = {
       r.retours?.forEach((x) => secouer(k, x));
       flotter(camps[0].children[0], plein ? "🎯 max !" : "+1 🎯", "effet");
     } else {
-      let t = `${de} : ${partie.joueurs[k][r.source].nom} touche ! ${pluriel(r.degats)} ${r.surArmure ? "sur l'armure" : qui(cible, "sur toi", "sur le bot")}.`;
+      let t = `${de} : ${armeDe(partie.joueurs[k]).nom} ! ${pluriel(r.degats)} ${r.surArmure ? "sur l'armure" : qui(cible, "sur toi", "sur le bot")}.`;
       if (r.casse) t += " L'armure est détruite !";
       for (const x of r.retours) t += ` ${x.texte} ${qui(k, "ton camp", "le bot")} : ${pluriel(x.degats)} !`;
       if (r.effet) t += ` ${EFFETS[r.effet].icone} ${qui(cible, "Tu es", "Le bot est")} ${EFFETS[r.effet].etat} !`;
@@ -689,8 +667,8 @@ const commandes = {
       dire(t);
 
       // 1. Le numéro qui touche grossit, 2. les dégâts s'envolent, 3. la cible encaisse.
-      const attaquant = camps[0].children[r.parArme ? 1 : 0];
-      const numero = caseTouchee(k, r.source, de);
+      const attaquant = camps[0].children[1];
+      const numero = caseTouchee(k, de);
       attaquant.classList.add("choisie");
       numero?.classList.add("vise");
       await attendre(450);
@@ -698,7 +676,7 @@ const commandes = {
       if (moi !== partie) return; // nouvelle partie lancée pendant l'animation
       if (![r, ...r.retours].some((x) => x.casse)) afficher();
       revenir();
-      camps[0].children[r.parArme ? 1 : 0].classList.add("choisie");
+      camps[0].children[1].classList.add("choisie");
       secouer(cible, r);
       r.retours.forEach((x) => secouer(k, x));
       if (partie.joueurs[cible].garde) flotter(camps[1].children[r.surArmure ? 0 : 3], "🛡️ ÷2", "bloque");
@@ -708,7 +686,7 @@ const commandes = {
     await attendre(1200);
     if (moi !== partie) return;
     afficher();
-    if (k === 0 && !r.touche && !r.pare) await astuce("rate", "<strong>Raté !</strong> Ça arrive. Plus tu as de numéros verts différents sur ton personnage et ton arme, plus tu touches souvent.", $("camp0"));
+    if (k === 0 && !r.touche && !r.pare) await astuce("rate", "<strong>Raté !</strong> Ça arrive. Plus tu as de numéros verts différents sur ton arme, plus tu touches souvent.", $("camp0"));
     if (k === 0 && r.pare) await astuce("pare", "<strong>Coup bloqué !</strong> Une carte du bot protège de ce numéro. Lis ses cartes pour savoir lesquels éviter.", $("camp1"));
   },
   async dire(texte) {
@@ -740,12 +718,11 @@ function commandesPour(moi) {
 
 function finir(i) {
   const gagne = i % 2 === 0;
-  const [toi, bot] = partie.joueurs;
-  $("finDessin").innerHTML = dessin(partie.joueurs[i].perso.id);
+  $("finDessin").innerHTML = dessin(partie.joueurs[i].arme?.id ?? "poing");
   $("finTitre").textContent = gagne ? "Victoire !" : "Perdu !";
   $("finTexte").textContent = aQuatre()
     ? gagne ? "Ton équipe a écrasé celle d'en face." : "L'équipe d'en face vous a aplatis."
-    : nommer(gagne ? `${toi.perso.nom} : tu as écrasé le bot.` : `${bot.perso.nom} : le bot t'a aplati.`);
+    : nommer(gagne ? "Tu as écrasé le bot." : "Le bot t'a aplati.");
   const attend = reseau?.equipes && !reseau.hote;
   $("rejouer").textContent = attend ? "Le chef de la partie peut relancer…" : reseau ? "Revanche !" : "Rejouer";
   $("rejouer").disabled = !!attend;
@@ -816,7 +793,7 @@ function remplirIndex() {
       .join("")}</div>`;
   const effets = Object.values(EFFETS).map((e) => `<li>${e.icone} <strong>${e.nom}</strong> : ${e.texte}</li>`).join("");
   $("cartes").innerHTML =
-    `<h2>Effets</h2><ul class="effets">${effets}<li>Changer de personnage enlève tous les effets.</li><li>🎒 <strong>Sac</strong> : jusqu'à ${TAILLE_SAC} objets, à utiliser pendant ton tour avant de lancer le dé.</li>
+    `<h2>Effets</h2><ul class="effets">${effets}<li>🎒 <strong>Sac</strong> : jusqu'à ${TAILLE_SAC} objets, à utiliser pendant ton tour avant de lancer le dé.</li>
     <li>🎯 <strong>Concentration</strong> : un raté donne 1 jeton (${JETONS_MAX} maximum). ${PRIX_DE} jetons déplacent le dé de 1.</li>
     <li>🛡️ <strong>Se défendre</strong> : au lieu d'attaquer. Tu gagnes ${GARDE.jetons} jetons, les dégâts reçus sont divisés par deux (arrondis, 1 minimum), et tu lances le dé : avec un ${GARDE.parer}, les coups ne te font aucun dégât. Jamais deux tours de suite.</li>
     <li>💰 <strong>Or</strong> : une carte piochée puis jetée rapporte ${OR.jetee} pièces, une carte vendue ${OR.vente}. ${OR.pioche} pièces paient une pioche en plus, une fois par tour.</li>
@@ -824,7 +801,7 @@ function remplirIndex() {
     ${Object.values(VISITEURS).map((v) => `<li>${v.icone} <strong>${v.nom}</strong> ${v.role}.</li>`).join("")}
     <li>⚔️ <strong>2 contre 2</strong> : à chaque tour, tu choisis qui attaquer. Avec « 🎁 Donner », tu offres des pièces ou une carte à ton allié, s'il a une place libre. Un joueur KO ne joue plus, mais son allié peut encore gagner pour deux.</li>
     <li>🔁 <strong>Réserve</strong> : une arme ou une seconde main de côté, à échanger une fois par tour avant le dé.</li></ul>` +
-    rayon("Personnages", "perso", PERSOS) + rayon("Armes", "arme", ARMES) + rayon("Seconde main", "main", MAINS) + rayon("Armures", "armure", ARMURES) + rayon("Objets à usage unique", "objet", OBJETS);
+    rayon("Armes", "arme", ARMES) + rayon("Seconde main", "main", MAINS) + rayon("Armures", "armure", ARMURES) + rayon("Objets à usage unique", "objet", OBJETS);
 }
 
 $("ouvrirIndex").onclick = () => {
@@ -847,9 +824,7 @@ document.addEventListener("keydown", (e) => {
   const j = partie.joueurs[0];
   if (tape !== CODE || reseau || j.main?.id === "enclume" || !$("fin").hidden) return;
   equiper(partie, j, { ...MAINS.find((c) => c.id === "enclume"), type: "main" });
-  // Pendant le choix perso/arme, ces deux cartes attendent un clic : on ne redessine que la seconde main.
-  if ($("camp0").querySelector(".cliquable")) $("camp0").children[2].outerHTML = htmlCarte(j.main, j);
-  else afficher();
+  afficher();
   dire("Code secret : l'Enclume tombe du ciel !");
 });
 
@@ -863,7 +838,7 @@ document.querySelectorAll(".camp, .sac").forEach((zone) => {
     if ((!telephone.matches && !aQuatre()) || !el || el.closest(".aViser") || e.target.closest("button") || el.classList.contains("cliquable")) return;
     const j = partie.joueurs[+zone.id.at(-1)];
     const n = [...zone.children].indexOf(el);
-    const c = (zone.classList.contains("sac") ? [0, 1, 2].map((x) => j.sac[x]).concat(j.reserve) : [j.perso, j.arme, j.main, j.armure])[n];
+    const c = (zone.classList.contains("sac") ? [0, 1, 2].map((x) => j.sac[x]).concat(j.reserve) : [null, j.arme, j.main, j.armure])[n];
     if (!c) return;
     $("zoom").innerHTML = htmlCarte(c, zone.classList.contains("sac") ? undefined : j) + "<button>Fermer</button>";
     $("zoom").showModal();

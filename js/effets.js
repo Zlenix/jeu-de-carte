@@ -68,7 +68,7 @@ const TIRS = {
   arc: [FLECHE, 70], arbalete: [FLECHE, 84], baliste: [FLECHE, 130], spectral: [FLECHE, 84, "fantome"], arcFeu: [FLECHE, 78, "enflamme"],
   sarbacane: [FLECHE, 42], fronde: [caillou("#a9a9b5"), 30], catapulte: [caillou("#8d8a94"), 62],
 };
-const BRUITS = { masse: ["BOUM !", "BONG !"], belier: ["BOUM !", "BLAM !"], fleau: ["BONK !"], catapulte: ["BADABOUM !"], baliste: ["TCHAK !"], marteauFoudre: ["ZZZAP !"], forgeron: ["BONG !"], hacheGlace: ["CRRRIC !"], vampire: ["SLURP !"], perso: ["PIF !", "PAF !", "BAFFE !", "BING !"], arme: ["TCHAC !", "SHLAK !", "PAF !", "ZBAM !"] };
+const BRUITS = { masse: ["BOUM !", "BONG !"], belier: ["BOUM !", "BLAM !"], fleau: ["BONK !"], catapulte: ["BADABOUM !"], baliste: ["TCHAK !"], marteauFoudre: ["ZZZAP !"], forgeron: ["BONG !"], hacheGlace: ["CRRRIC !"], vampire: ["SLURP !"], poings: ["PIF !", "PAF !", "BAFFE !", "BING !"], arme: ["TCHAC !", "SHLAK !", "PAF !", "ZBAM !"] };
 
 // Le dessin quitte sa carte : une copie vole, l'original se cache.
 function sortir(k, n) {
@@ -96,17 +96,16 @@ function rentrer(acteur, depuis) {
 // L'attaquant k frappe (r : ce qui s'est passé). Renvoie la fonction qui le fait rentrer, à appeler une fois les cartes redessinées.
 async function frapper(k, r, cible) {
   const j = partie.joueurs[k];
-  const source = r.source ?? (j.arme ? "arme" : "perso");
   const rate = !r.touche && !r.pare;
   if (calme.matches) return () => {};
   const but = r.touche ? carteDuCamp(cible, r.surArmure ? 3 : 0) : carteQuiPare(cible, r.pare);
   const [cx, cy] = milieu(but);
-  const a = sortir(k, source === "arme" ? 1 : 0);
+  const a = sortir(k, 1);
   const cote = Math.random() < 0.5 ? -1 : 1;
   const sens = cx >= a.x ? 1 : -1;
   let [dx, dy] = [cx - a.x, cy - a.y];
   if (rate) [dx, dy] = [dx * 0.8 + cote * 70, dy * 0.72]; // il vise à côté
-  const tir = source === "arme" && TIRS[j.arme.id];
+  const tir = TIRS[j.arme?.id];
   let fin;
 
   if (tir) {
@@ -127,17 +126,11 @@ async function frapper(k, r, cible) {
     await attendre(280);
     if (rate) bouger(p, [c + pos(tx, ty, angle), { transform: c + pos(tx * 1.25, ty * 1.25 + 40, angle + 200, 0.7), opacity: 0 }], 260).onfinish = () => p.remove();
     else p.remove();
-  } else if (source === "arme") {
+  } else {
     // L'arme prend son élan, fonce et donne un grand coup.
     fin = pos(dx * 0.9, dy * 0.88, 75 * sens, 1.8);
     bouger(a.el, [pos(0, 0), { transform: pos(-dx * 0.06, -dy * 0.1, -50 * sens, 1.4), offset: 0.35 }, { transform: pos(dx * 0.85, dy * 0.85, -35 * sens, 1.9), offset: 0.8 }, fin], 560);
     await attendre(550);
-  } else {
-    // Le bonhomme court en sautillant et saute sur sa cible.
-    const pas = [0.2, 0.4, 0.6].flatMap((p, n) => [pos(dx * (p - 0.1), dy * (p - 0.1) - 26, n % 2 ? 12 : -12, 1.3), pos(dx * p, dy * p, n % 2 ? -8 : 8, 1.35)]);
-    fin = pos(dx * 0.92, dy * 0.9, 18 * sens, 1.7);
-    bouger(a.el, [pos(0, 0), ...pas, pos(dx * 0.8, dy * 0.8 - 46, -25 * sens, 1.8), fin], 620, { easing: "linear" });
-    await attendre(610);
   }
 
   if (rate) {
@@ -161,15 +154,15 @@ async function frapper(k, r, cible) {
       fin = rebond;
     }
   } else {
-    bruitage([cx + cote * 30, cy + 30], auHasard(BRUITS[source === "arme" ? j.arme.id : "perso"] ?? BRUITS[source]));
+    bruitage([cx + cote * 30, cy + 30], auHasard(BRUITS[armeDe(j).id] ?? BRUITS.arme));
     gicler([cx, cy], r.surArmure ? ["#9cc3ea", "#c9d3dc", "✨"] : ["⭐", "💥", "#e5484d"], { nombre: 6 + Math.min(12, r.degats) });
     if (r.degats >= 7) trembler(Math.min(16, r.degats));
   }
   return () => rentrer(a, fin);
 }
 
-// La carte qui a bloqué le coup, sinon le personnage.
-const carteQuiPare = (k, nom) => [...$("camp" + k).children].find((el) => el.querySelector("h3").textContent === nom) ?? carteDuCamp(k, 0);
+// La carte qui a bloqué le coup, sinon le cœur.
+const carteQuiPare = (k, nom) => [...$("camp" + k).children].find((el) => el.querySelector("h3")?.textContent === nom) ?? carteDuCamp(k, 0);
 
 // ---------- Les objets ----------
 

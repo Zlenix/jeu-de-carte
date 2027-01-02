@@ -4,13 +4,13 @@ const carteDe = (liste, id, type) => htmlCarte({ ...liste.find((c) => c.id === i
 const PAGES = [
   {
     titre: "Jeu de carte",
-    html: () => `<div class="vitrine">${dessin("barbare")}${dessin("bombe")}${dessin("mage")}</div>
+    html: () => `<div class="vitrine">${dessin("epee")}${dessin("bombe")}${dessin("plaques")}</div>
       <p>Des cartes, un dé, et un bot (l'ordinateur) à aplatir ! Ou des amis, en ligne.</p>`,
   },
   {
     titre: "Le but",
-    html: () => `<div class="vitrine">${carteDe(PERSOS, "chevalier", "perso")}</div>
-      <p>Tu as un <strong>personnage</strong> avec des points de vie (PV). Le bot aussi.</p>
+    html: () => `<div class="vitrine">${dessin("coeur")}</div>
+      <p>Tu as <strong>${PV_MAX} points de vie</strong> (PV). Le bot aussi.</p>
       <p>Fais tomber les PV du bot à <strong>0</strong> avant qu'il fasse pareil avec les tiens !</p>`,
   },
   {
@@ -56,15 +56,9 @@ const PAGES = [
       <p>👋 Toutes les ${VISITES.tous} manches, <strong>quelqu'un passe</strong> voir tout le monde : marchand, forgeron, brocanteur, épicière ou voyante. Garde un peu d'or !</p>`,
   },
   {
-    titre: "Ton personnage et ton arme",
-    html: () => `<div class="vitrine">${carteDe(PERSOS, "chevalier", "perso")}${carteDe(ARMES, "epee", "arme")}</div>
-      <p>Tu lances un seul dé pour les deux. Si un seul touche, il attaque tout seul.</p>
-      <p>Si les deux touchent (ici avec un 3, un 4 ou un 5), le plus fort frappe tout seul. Mais si ton arme a un effet en plus (poison, feu, vol de vie…), <strong>tu choisis</strong> en cliquant sur la carte.</p>`,
-  },
-  {
     titre: "Les autres cartes",
     html: () => `<div class="vitrine">${carteDe(ARMURES, "cuir", "armure")}${carteDe(MAINS, "bouclier", "main")}${carteDe(OBJETS, "tarte", "objet")}</div>
-      <p><strong>Armure</strong> : elle prend les coups à la place de ton personnage.</p>
+      <p><strong>Armure</strong> : elle prend les coups à ta place.</p>
       <p><strong>Seconde main</strong> : un bonus permanent.</p>
       <p><strong>Objet</strong> : il va dans ton sac et sert une seule fois.</p>
       <p>Chaque carte explique ce qu'elle fait. Pendant ta partie, je t'aiderai à chaque nouveauté !</p>`,
@@ -140,7 +134,6 @@ const ASTUCES_CARTES = {
   armure: "<strong>Une armure !</strong> Elle a ses propres PV et prend les coups à ta place. En avoir une est presque toujours mieux que rien.",
   main: "<strong>Une seconde main !</strong> C'est un bonus qui reste avec toi. Lis son texte pour voir ce qu'il fait.",
   objet: "<strong>Un objet !</strong> Si tu le gardes, il va dans ton sac (3 places). Tu pourras l'utiliser une seule fois, avant de lancer le dé.",
-  perso: "<strong>Un nouveau personnage !</strong> Si tu le prends, il remplace le tien. Tu gardes la même proportion de vie, mais ses numéros sont différents.",
 };
 
 $("tuto").onclose = () => {
