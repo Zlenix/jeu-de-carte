@@ -1,8 +1,8 @@
 // Effets visuels : les dessins sortent de leur carte pour taper, les objets volent, ça explose, ça se casse.
 // Juste pour l'œil : rien ici ne change la partie. Tout est posé sur la page avec la classe « vfx ».
 Object.assign(DESSINS, {
-  coeur: `<path d="M60 108C20 78 8 56 12 36c5-24 36-28 48-6 12-22 43-18 48 6 4 20-8 42-48 72z" fill="#ff5a5f"/><path d="M25 38q3-13 15-14" fill="none" stroke="#fff" opacity=".8"/>`,
-  poing: `<path d="M26 56q-4-20 12-22 4-12 18-8 10-8 20 0 14-2 16 12 10 6 6 24-4 30-26 36v14H42V98Q28 86 26 56z" fill="${PEAU}"/><path d="M44 34v18M62 28v22M80 34v18M34 66q20 8 36 0" fill="none"/>${yeux(60, 78, 0.8)}`,
+  coeur: `<path d="M60 108C20 78 8 56 12 36c5-24 36-28 48-6 12-22 43-18 48 6 4 20-8 42-48 72z" fill="#b5363d"/>${o("M84 24q21-3 24 18 4 20-48 66 34-44 24-84z")}<path d="M24 40q2-13 14-16" fill="none" stroke="#fff" stroke-width="4" opacity=".55"/>`,
+  poing: `<path d="M26 56q-4-20 12-22 4-12 18-8 10-8 20 0 14-2 16 12 10 6 6 24-4 30-26 36v14H42V98Q28 86 26 56z" fill="${PEAU}"/>${o("M76 28q14-2 16 12 10 6 6 24-4 30-26 36v14H62q24-40 14-86z", 0.18)}<path d="M44 34v18M62 28v22M80 34v18M30 62q24 10 42 0 8-4 4-10-4-4-14 0" fill="none"/>${f("M40 100h34v12H40z", CUIR)}`,
 });
 
 const duree = (ms) => ms * VITESSE * allure;

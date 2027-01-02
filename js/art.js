@@ -1,197 +1,188 @@
-// Tous les dessins, en SVG : gros traits, yeux qui louchent, langues qui pendent.
+// Tous les dessins, en SVG : traits fins, couleurs sobres, un côté éclairé et un côté dans l'ombre.
 
-const oeil = (x, y, r, dx = 0, dy = 0) =>
-  `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + dx}" cy="${y + dy}" r="${r * 0.38}" fill="#2b1b2e" stroke="none"/>`;
-const yeux = (x, y, e = 1) => oeil(x - 9 * e, y, 9 * e, 3 * e, 2 * e) + oeil(x + 9 * e, y - 2 * e, 6.5 * e, -2 * e, -1.5 * e);
-const langue = (x, y) =>
-  `<path d="M${x - 13} ${y}q13 11 26 -2" fill="none"/><path d="M${x} ${y + 5}q-1 13 6 12q6-1 3-14z" fill="#ff7d9c"/>`;
-const dents = (x, y) =>
-  `<path d="M${x - 14} ${y}h28q-2 15-14 15t-14-15z" fill="#5b1f33"/><path d="M${x - 7} ${y}h7v7h-7zM${x + 3} ${y}h6v5h-6z" fill="#fff" stroke-width="2"/>`;
-const PEAU = "#ffc79a";
+const ENCRE = "#231a1e";
+const PEAU = "#dcae86";
+const ACIER = "#cfd6dd", FER = "#8b95a1", SOMBRE = "#565e69", BOIS = "#8b6040", BOIS2 = "#5f4029", OR_ = "#d6a63c", OR2 = "#9c7226", CUIR = "#7b4f32", ROUGE = "#a5343a", OS = "#e8dfc8";
+
+// Une forme, une ombre (sans trait), un reflet, un simple trait, une pièce ronde.
+const f = (d, c, plus = "") => `<path d="${d}" fill="${c}" ${plus}/>`;
+const o = (d, force = 0.22) => `<path d="${d}" fill="#140c18" opacity="${force}" stroke="none"/>`;
+const l = (d, force = 0.4) => `<path d="${d}" fill="#fff" opacity="${force}" stroke="none"/>`;
+const t_ = (d, e = 2, c = ENCRE) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${e}"/>`;
+const rond = (x, y, r, c, plus = "") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${plus}/>`;
+const tige = (d, e, c) => t_(d, e + 5) + t_(d, e, c); // un trait épais avec son contour
+
+// ---------- Les gens ----------
+const buste = (c) => f("M8 118q3-25 33-31h38q30 6 33 31z", c) + o("M66 87h13q30 6 33 31H76z");
+const visage = (peau = PEAU, sourcils = "#4a3324") =>
+  f("M49 78v14q11 9 22 0V78z", peau) + o("M49 84q11 8 22 0v8q-11 9-22 0z", 0.28) +
+  f("M38 48Q38 28 60 28t22 20l-2 19Q74 85 60 88 46 85 40 67z", peau) + o("M64 28q18 2 18 20l-2 19q-5 16-18 20 9-18 5-31z", 0.16) +
+  t_("M43 51q6-4 12-1M65 50q6-3 12 1", 3, sourcils) +
+  f("M44 57q5-4 11 0-5 3.5-11 0zM65 57q6-4 11 0-6 3.5-11 0z", "#f6f1e8", 'stroke-width="1.3"') + rond(50, 56.8, 2.1, ENCRE, 'stroke="none"') + rond(70, 56.8, 2.1, ENCRE, 'stroke="none"') +
+  t_("M60 56l-3 12q3 2.5 6 .5", 1.8) + t_("M53 77q7 1.5 14 0", 2);
 
 const DESSINS = {
-  mage: `<path d="M28 118q2-34 32-34t32 34z" fill="#7a5cd6"/>
-    <ellipse cx="60" cy="66" rx="25" ry="23" fill="${PEAU}"/>
-    <path d="M37 72q-3 44 25 43q27-3 22-43q-12 12-24 4q-12 8-23-4z" fill="#f4f1ff"/>
-    <path d="M26 50q35-14 70-2L72 34Q80 14 99 17Q70-6 47 30z" fill="#5a3fc0"/>
-    <path d="M62 24l3 5 6 0-4 5 2 6-7-3-5 3 1-6-5-4 7-1z" fill="#ffd84a" stroke-width="2"/>
-    ${yeux(60, 60)}<path d="M57 66q-9 15 5 15q10-1 2-14z" fill="#ff9f7a"/>`,
-  barbare: `<path d="M12 118q2-32 48-32t48 32z" fill="${PEAU}"/><path d="M34 118L74 86l14 4-28 28z" fill="#8a5a35"/>
-    <path d="M30 40Q8 70 26 92q10-4 9-20zM90 40q22 30 4 52q-10-4-9-20z" fill="#e8622c"/>
-    <rect x="33" y="32" width="54" height="60" rx="20" fill="${PEAU}"/>
-    <path d="M31 40q29-24 58 0l-1 9q-28-12-56 0z" fill="#8f98a8"/>
-    <path d="M32 38Q10 36 13 12q8 14 24 14zM88 38q22-2 19-26q-8 14-24 14z" fill="#fff3d6"/>
-    <path d="M38 48l19 5M82 45l-17 7" stroke-width="6"/>${yeux(60, 61)}${dents(60, 74)}`,
-  chevalier: `<path d="M20 118q0-30 40-30t40 30z" fill="#9fb0c4"/>
-    <path d="M58 22Q50 0 76 3q20 4 15 20q-10-9-22 1z" fill="#ff5a5f"/>
-    <path d="M30 94V48q0-28 30-28t30 28v46q-30 10-60 0z" fill="#c9d5e3"/>
-    <rect x="36" y="44" width="48" height="26" rx="10" fill="#3a3350"/>${yeux(60, 57)}
-    <path d="M46 80v8M56 81v9M66 81v9M76 80v8"/><path d="M60 70v7"/>`,
-  voleur: `<path d="M22 118q4-34 38-34t38 34z" fill="#3f6b52"/>
-    <path d="M24 92Q18 22 64 14Q104 24 96 92Q60 108 24 92z" fill="#4f8a68"/>
-    <ellipse cx="60" cy="64" rx="26" ry="27" fill="${PEAU}"/>
-    <path d="M33 52q27-10 54 0v15q-27 8-54 0z" fill="#2f2740"/>${yeux(60, 59)}
-    <path d="M59 66l14 9-13 3z" fill="#ff9f7a"/>${langue(56, 82)}`,
-  nain: `<path d="M22 118q2-26 38-26t38 26z" fill="#a8453a"/>
-    <ellipse cx="60" cy="62" rx="31" ry="25" fill="${PEAU}"/>
-    <path d="M27 66q-9 38 10 40l7 11 9-7 8 9 7-9 10 6 6-12q19-4 9-38q-13 12-26 5q-20 9-40-5z" fill="#f08a2c"/>
-    <path d="M27 50q2-34 33-34t33 34q-33-10-66 0z" fill="#8f98a8"/><circle cx="60" cy="15" r="6" fill="#ffd84a"/>
-    ${yeux(60, 57)}<ellipse cx="61" cy="71" rx="12" ry="9" fill="#ff8b6b"/><path d="M52 87q9 6 18 0" fill="none"/>`,
-  barde: `<path d="M26 118q2-34 34-34t34 34z" fill="#e0559a"/>
-    <path d="M36 92l12-8 12 9 12-9 13 8-12 12-13-7-13 7z" fill="#fff"/>
-    <path d="M35 40Q22 74 36 82h48q14-10 1-42z" fill="#ffd45e"/>
-    <ellipse cx="60" cy="60" rx="23" ry="26" fill="${PEAU}"/>
-    <path d="M26 40q12-26 42-22q28 4 27 20q-36-8-69 2z" fill="#35a7a0"/>
-    <path d="M80 24Q94-4 110 8Q108 24 86 30z" fill="#ff5a5f"/>${yeux(60, 56)}
-    <ellipse cx="61" cy="77" rx="8" ry="9" fill="#5b1f33"/><path d="M12 62v-20l12-4v20" fill="none"/><circle cx="9" cy="63" r="4"/><circle cx="21" cy="59" r="4"/>`,
+  mage: buste("#3f3a6e") + f("M50 92l10 26 10-26z", "#2c284f") + visage(PEAU, "#d9d5cf") +
+    f("M40 64q-4 32 20 50 24-18 20-50-5 9-12 8-8-5-16 0-7 1-12-8z", "#d9d5cf") + t_("M54 79q6 2 12 0", 2) + t_("M50 86q2 12 8 20M70 86q-2 12-7 20", 1.5, "#a29d9a") +
+    f("M34 42Q50 16 66 2q8 18 20 40z", "#3f3a6e") + o("M66 2q8 18 20 40H68z") + f("M24 44q36-15 72 0-36 10-72 0z", "#4d4784") + t_("M37 38q23-7 46 0", 3, OR_),
+  barbare: f("M4 118q4-28 36-32h40q32 4 36 32z", PEAU) + o("M68 86h12q32 4 36 32H80z", 0.16) + f("M4 118q3-28 32-34l12 10-10 24z", "#6b5140") + t_("M12 104l7 3M18 95l7 5M27 90l5 7", 2) +
+    f("M38 36Q24 62 32 92l12-8V48zM82 36q14 26 6 56l-12-8V48z", "#8a4526") + visage(PEAU, "#6e3519") + f("M40 66q0 30 20 38 20-8 20-38-6 8-12 7-8-4-16 0-6 1-12-7z", "#8a4526") + t_("M54 79q6-1.5 12 0", 2) +
+    f("M36 44Q36 20 60 20t24 24q-24-8-48 0z", FER) + o("M62 20q22 1 22 24l-14-4z") + f("M56 20h8v22h-8z", SOMBRE) + f("M36 38Q16 36 18 8q8 16 22 18zM84 38q20-2 18-30-8 16-22 18z", OS) + o("M84 38q20-2 18-30 0 18-16 24z"),
+  chevalier: buste(FER) + f("M14 106q2-20 30-20l-4 32H10zM106 106q-2-20-30-20l4 32h30z", ACIER) + f("M60 20Q62 0 88 4q12 6 10 24Q84 14 66 20z", ROUGE) +
+    f("M34 88V46q0-28 26-28t26 28v42l-26 12z", ACIER) + o("M60 18q26 0 26 28v42l-26 12z", 0.2) + f("M34 50l26 6 26-6v9l-26 6-26-6z", "#1d1820") + t_("M60 18v82", 2.4) + t_("M42 72v9M49 75v9M71 75v9M78 72v9", 2.6) + l("M39 44q1-16 13-20-7 8-7 21z"),
+  voleur: buste("#35423a") + f("M28 96Q18 18 60 10q42 8 32 86-32 14-64 0z", "#414f45") + o("M60 10q42 8 32 86l-20 7Q92 40 60 10z", 0.25) + f("M38 88Q30 34 60 28q30 6 22 60-22 8-44 0z", "#171318", 'stroke-width="2"') +
+    visage("#c4936c", "#2f2018") + f("M38 65q22 6 44 0l-3 17-19 12-19-12z", "#262028") + t_("M44 72q16 7 32 0", 1.5, "#4b424e") + o("M38 46Q40 28 60 28t22 18q-22-7-44 0z", 0.5),
+  nain: buste("#6e3b30") + visage("#d6a17a", "#8f4a20") + f("M38 60q-10 34 2 48l8 2 12 9 12-9 8-2q12-14 2-48-6 13-14 12-8-5-16 0-8 1-14-12z", "#a8592a") + t_("M54 79q6 2 12 0", 2) + t_("M46 84l4 24M60 90v26M74 84l-4 24", 1.8, "#6f3616") + f("M44 102h9v6h-9zM67 102h9v6h-9z", OR_, 'stroke-width="2"') +
+    f("M34 46Q34 18 60 18t26 28q-26-9-52 0z", FER) + o("M62 18q24 1 24 28l-16-4z") + t_("M36 41q24-8 48 0", 4, OR_) + t_("M60 18v20", 4, OR_),
+  barde: buste("#7b3550") + f("M42 88l18 14 18-14 6 10-24 16-24-16z", OS) + f("M37 40q-10 28-2 44l10-6V46zM83 40q10 28 2 44l-10-6V46z", "#b98a45") + visage(PEAU, "#8a6230") +
+    f("M28 42Q34 14 66 18q24 4 24 20-30-6-62 4z", "#2f6462") + o("M66 18q24 4 24 20l-22-1z") + f("M78 24Q86 0 108 4q-2 20-26 26z", OS) + t_("M80 27Q92 16 104 7", 1.5),
+  necromancien: buste("#26222f") + f("M26 98Q16 16 60 8q44 8 34 90-34 14-68 0z", "#322c40") + o("M60 8q44 8 34 90l-20 6Q94 40 60 8z", 0.3) +
+    f("M36 54q0-26 24-26t24 26q0 12-8 17l-2 16H46l-2-16q-8-5-8-17z", "#d8d3bd") + o("M64 28q20 2 20 26 0 12-8 17l-2 16H64q8-28 0-59z", 0.2) + f("M42 55q8-7 14 1-1 10-8 10t-6-11zM78 55q-8-7-14 1 1 10 8 10t6-11z", "#17121a") + rond(50, 59, 2.2, "#86d68f", 'stroke="none"') + rond(70, 59, 2.2, "#86d68f", 'stroke="none"') + f("M60 64l4 8h-8z", "#17121a") + t_("M50 78v9M55 78v9M60 78v9M65 78v9M70 78v9M46 78h28", 1.8),
+  alchimiste: buste("#5d6b4c") + visage(PEAU, "#6d675f") + f("M38 50q-6-26 22-26t22 26q-4-14-14-15-10 3-20 0-8 3-10 15z", "#8f897f") + f("M41 66q2 24 19 28 17-4 19-28-6 7-12 6-7-3-14 0-6 1-12-6z", "#8f897f") + t_("M54 78q6 1.5 12 0", 2) +
+    `<g fill="#cfe3e4" fill-opacity=".45">${rond(49, 57, 8.5, "#cfe3e4")}${rond(71, 57, 8.5, "#cfe3e4")}</g>` + t_("M57.5 56q2.5-2 5 0", 2) + f("M94 84h10v12l10 17q0 5-5 5H89q-5 0-5-5l10-17z", "#dbe7e6") + f("M89 105h20l5 8q0 5-5 5H89q-5 0-5-5z", "#5f9a58", 'stroke-width="1.5"') + f("M92 80h14v5H92z", BOIS),
+  marchande: buste("#8a5a30") + f("M44 88l16 18 16-18 6 6-22 24-22-24z", OS) + f("M36 42q-12 30-2 52l12-6V50zM84 42q12 30 2 52l-12-6V50z", "#3c261c") + visage("#b47c56", "#2e1c14") +
+    f("M32 46Q32 16 60 16t28 30q-28-14-56 0z", ROUGE) + o("M62 16q26 1 26 30l-18-7z") + t_("M34 42q26-13 52 0", 3, OR_) + rond(37, 76, 3, OR_, 'stroke-width="1.5"') + rond(83, 76, 3, OR_, 'stroke-width="1.5"'),
+  paysan: buste("#56718a") + f("M36 88l8 30h10l-8-31zM84 88l-8 30H66l8-31z", "#6b5140") + visage("#d09c72", "#6a4a2a") + t_("M46 80q4 5 14 5t14-5", 1.5, "#8a6446") + f("M38 40q0-28 22-28t22 28z", "#c9a558") + o("M62 12q20 1 20 28H68z") + f("M14 42q46-16 92 0-46 14-92 0z", "#d6b468") + t_("M38 36q22-5 44 0", 4, "#6e3b30") + t_("M24 42q36-7 72 0", 1.3, "#94733a"),
+  bouffon: buste("#4b3d70") + f("M60 87h19q30 6 33 31H60z", ROUGE) + f("M40 88l10 14 10-10 10 10 10-14-20-6z", OR_) + visage("#e3c3a6", "#3d2a22") + f("M36 52Q36 30 14 36 20 8 60 24v14q-14 0-24 14z", "#4b3d70") + f("M84 52Q84 30 106 36 100 8 60 24v14q14 0 24 14z", ROUGE) + rond(14, 39, 5, OR_) + rond(106, 39, 5, OR_),
 
-  necromancien: `<path d="M22 118q4-34 38-34t38 34z" fill="#3a3350"/><path d="M22 96Q14 20 60 10Q106 20 98 96Q60 110 22 96z" fill="#4b4268"/>
-    <path d="M35 58q0-28 25-28t25 28q0 14-9 19v14H44V77q-9-5-9-19z" fill="#d9f0c8"/><path d="M52 80v10M60 80v10M68 80v10"/>${yeux(60, 56, 1.1)}<path d="M59 69l4 6h-7z" fill="#2b1b2e"/>`,
-  alchimiste: `<path d="M24 118q2-34 36-34t36 34z" fill="#f4f1ff"/><path d="M34 44Q14 30 30 22Q26 6 44 14Q54 0 64 12Q80 2 84 18Q102 18 88 42z" fill="#7cc254"/>
-    <ellipse cx="60" cy="60" rx="26" ry="28" fill="${PEAU}"/><path d="M34 54h52" stroke-width="7"/><circle cx="49" cy="55" r="14" fill="#8f98a8"/><circle cx="73" cy="53" r="12" fill="#8f98a8"/>${yeux(61, 55)}${dents(60, 74)}
-    <path d="M92 82h12v12l10 18q0 6-6 6H88q-6 0-6-6l10-18z" fill="#c9f0ff"/><path d="M87 104h22l5 9q0 5-6 5H88q-6 0-6-5z" fill="#e0559a"/>`,
-  marchande: `<path d="M20 118q2-34 40-34t40 34z" fill="#c9762b"/><path d="M36 48Q18 84 30 100h12L48 60zM84 48Q102 84 90 100H78L72 60z" fill="#6b3f2a"/><ellipse cx="60" cy="62" rx="25" ry="27" fill="#c98b62"/>
-    <path d="M28 46Q28 14 60 14t32 32q-32-14-64 0z" fill="#e5484d"/><circle cx="60" cy="13" r="7" fill="#ffd84a"/><circle cx="32" cy="76" r="5" fill="#ffd84a"/><circle cx="88" cy="76" r="5" fill="#ffd84a"/>
-    ${yeux(60, 58)}<path d="M46 74q14 14 28-2q-14 4-28 2z" fill="#fff"/><path d="M64 75l5 0-1 4-4 1z" fill="#ffd84a" stroke-width="2"/><circle cx="96" cy="104" r="11" fill="#ffd84a"/><path d="M96 98v12"/>`,
-  paysan: `<path d="M22 118q2-32 38-32t38 32z" fill="#5b8fd0"/><path d="M42 88v30M78 88v30" stroke-width="7"/><ellipse cx="60" cy="64" rx="27" ry="28" fill="${PEAU}"/>
-    <path d="M8 46q52-20 104 0q-6 10-22 6q-30-8-60 0q-16 4-22-6z" fill="#ffd45e"/><path d="M36 40q0-28 24-28t24 28q-24-8-48 0z" fill="#ffd45e"/><path d="M37 38q23-8 46 0" stroke="#e5484d" stroke-width="6"/>
-    ${yeux(60, 60)}${dents(60, 76)}<path d="M72 80q16 4 28-8" fill="none"/><path d="M98 74l8-8 2 10z" fill="#ffd45e"/>`,
-  bouffon: `<path d="M24 118q2-32 36-32t36 32z" fill="#7a5cd6"/><path d="M60 86v32h36q-2-32-36-32z" fill="#7cc254"/><ellipse cx="60" cy="66" rx="25" ry="25" fill="#fff"/>
-    <path d="M32 56Q34 26 10 30Q22 2 60 34v18q-16-4-28 4z" fill="#e5484d"/><path d="M88 56Q86 26 110 30Q98 2 60 34v18q16-4 28 4z" fill="#ffd84a"/><circle cx="11" cy="34" r="7" fill="#ffd84a"/><circle cx="109" cy="34" r="7" fill="#e5484d"/>
-    ${yeux(60, 62)}<circle cx="60" cy="73" r="6" fill="#e5484d"/>${langue(60, 80)}`,
+  // ---------- Armes ----------
+  fronde: tige("M36 116Q44 84 30 60M36 116Q66 92 88 58", 4, CUIR) + f("M20 46q36 38 78 4-6 30-38 32-32-4-40-36z", "#94643f") + o("M98 50q-6 30-38 32 20-12 22-22z") + f("M40 34q8-16 26-13t16 20-24 20-18-27z", FER) + o("M66 21q18 4 16 20T58 61q16-14 8-40z") + l("M46 34q5-8 13-8-4 6-10 12z"),
+  fourche: f("M56 50h8v68h-8z", BOIS) + o("M60 50h4v68h-4z") + f("M34 4l5 4v32q2 10 17 11V6l4-4 4 4v45q15-1 17-11V8l5-4v38q-2 20-26 20T34 42z", FER) + o("M64 51q15-1 17-11V8l5-4v38q-2 20-26 20v-8z"),
+  masse: f("M55 54h10v62H55z", BOIS) + o("M60 54h5v62h-5z") + t_("M55 92h10M55 99h10M55 106h10", 2) + f("M52 8L30 22v22l22 14zM68 8l22 14v22L68 58z", FER) + f("M52 8l-10 10v30l10 10zM68 8l10 10v30L68 58z", ACIER) + f("M54 6l6-4 6 4v54H54z", ACIER) + o("M60 2l6 4v54h-6zM78 18l12 4v22l-12 4z") + f("M52 60h16v7H52z", SOMBRE),
+  faux: f("M82 10l8 4-38 104-9-3z", BOIS) + o("M86 12l4 2-38 104-4-1z") + f("M90 20Q40-2 6 50 40 22 84 38z", ACIER) + o("M90 20Q46 6 6 50 44 12 88 27z") + f("M80 12l14 5-7 24-13-5z", SOMBRE) + tige("M64 68l14 6", 4, BOIS),
+  trident: f("M56 46h8v72h-8z", BOIS) + o("M60 46h4v72h-4z") + f("M60 2l8 16-5 2v26h13q7-2 7-10V24l-5-1 9-15 8 15-5 1v14q-2 18-22 18H52q-20 0-22-18V24l-5-1 8-15 9 15-5 1v12q0 8 7 10h13V20l-5-2z", OR_) + o("M60 2l8 16-5 2v26h13q7-2 7-10V24l7-16 5 15-5 1v14q-2 18-22 18h-8z"),
+  catapulte: f("M10 86h100v11H10z", BOIS) + o("M10 92h100v5H10z") + f("M44 86l16-46 16 46h-9l-7-22-7 22z", BOIS2) + tige("M96 84L32 34", 6, BOIS) + f("M12 26q4 22 28 16l4-10z", BOIS2) + rond(27, 22, 12, FER) + o("M31 11q10 4 8 14t-15 9q12-8 7-23z") + [26, 94].map((x) => rond(x, 102, 13, BOIS) + rond(x, 102, 4, SOMBRE) + t_(`M${x - 11} 102h7M${x + 4} 102h7M${x} 91v7M${x} 106v7`)).join("") + rond(60, 56, 5, SOMBRE),
 
-  fronde: `<path d="M34 114Q50 84 56 72L30 16M56 72h10L92 16" fill="none" stroke="#2b1b2e" stroke-width="16"/><path d="M34 114Q50 84 56 72L30 16M58 72h6L92 16" fill="none" stroke="#a8703e" stroke-width="8"/><path d="M30 18Q60 66 92 18" fill="none" stroke="#e5484d" stroke-width="6"/><circle cx="61" cy="44" r="18" fill="#a5aec4"/>${yeux(61, 41, 0.8)}<path d="M54 52q7 5 13-1" fill="none"/>`,
-  fourche: `<rect x="54" y="56" width="12" height="60" rx="5" fill="#a8703e"/><path d="M28 6l7 0 3 38h16V4h12v40h16l3-38h7l-2 52q-30 14-60 0z" fill="#a5aec4"/>${yeux(60, 52, 0.85)}<path d="M52 72q8 6 16-1" fill="none"/>`,
-  masse: `<rect x="53" y="58" width="14" height="58" rx="6" fill="#8a5a35"/><path d="M60 2l9 10 14-4 2 14 14 5-7 12 7 12-14 5-2 14-14-3-9 9-9-9-14 3-2-14-14-5 7-12-7-12 14-5 2-14 14 4z" fill="#77809a"/><circle cx="60" cy="39" r="24" fill="#a5aec4"/>${yeux(60, 34)}${dents(60, 45)}`,
-  faux: `<path d="M84 14l10 4-40 98-11-4z" fill="#a8703e"/><path d="M94 22Q46-10 6 48Q46 22 84 46z" fill="#dbe5f0"/>${yeux(62, 24, 0.75)}${langue(56, 33)}`,
-  trident: `<rect x="55" y="60" width="11" height="56" rx="5" fill="#35a7a0"/><path d="M60 2l9 16-4 2v26h13V26l-5-1 11-17 10 17-5 1v22q0 14-14 14H46q-14 0-14-14V26l-5-1 10-17 11 17-5 1v20h12V20l-4-2z" fill="#ffd84a"/>${yeux(60, 54, 0.8)}<path d="M53 65q8 5 14 0" fill="none"/>`,
-  catapulte: `<path d="M14 88h92v14H14z" fill="#8a5a35"/><path d="M36 88L58 56l24 32z" fill="#a8703e"/><path d="M92 86L34 32l-8 8 56 52z" fill="#b9783f"/><path d="M10 32q12 24 34 8q-2-14-34-8z" fill="#8a5a35"/><circle cx="26" cy="21" r="15" fill="#a5aec4"/>${yeux(26, 19, 0.7)}<circle cx="30" cy="104" r="12" fill="#c98b4e"/><circle cx="90" cy="104" r="12" fill="#c98b4e"/>${yeux(61, 78, 0.75)}`,
+  // ---------- Armures ----------
+  cape: f("M44 14h32q28 34 32 100l-16-5-14 6-18-5-18 5-14-6-16 5q4-66 32-100z", "#35304a") + o("M64 14h12q28 34 32 100l-16-5-14 6Q86 50 64 14z", 0.3) + t_("M44 36q-10 34-12 70M60 40v66M76 36q10 34 12 70", 1.8, "#1d1929") + f("M40 14q20 12 40 0l5 12q-25 16-50 0z", "#57406f") + rond(60, 27, 5, OR_),
+  robe: f("M44 12q16 10 32 0l32 42-15 11-13-15 14 60q-34 12-68 0l14-60-13 15-15-11z", "#3d5388") + o("M66 16q6 0 10-4l32 42-15 11-13-15 14 60q-16 6-32 6 12-50-2-100z") + t_("M44 12q4 20 16 26 12-6 16-26", 4, OR_) + t_("M60 38v76", 3, OR_) + f("M41 62h38l1 7H40z", CUIR) + f("M55 60h10v11H55z", OR_) + t_("M28 104q32 11 64 0", 3, OR_),
+  tonneau: t_("M40 28V6M80 28V6", 6, CUIR) + f("M30 24h60q14 42 0 86H30q-14-44 0-86z", BOIS) + o("M68 24h22q14 42 0 86H68q10-42 0-86z") + t_("M46 24q-7 43 0 86M60 24v86M74 24q7 43 0 86", 1.8) + f("M27 34h66l3 9H24zM24 90h72l-3 9H27z", FER) + o("M70 34h23l3 9H71zM71 90h25l-3 9H70z"),
 
-  epines: `<path d="M30 16l4-14 9 18M90 16L86 2l-9 18M14 38L2 30l18-4M106 38l12-8-18-4M29 64L12 60l16-10M91 64l17-4-16-10M29 88l-16 0 15-12M91 88l16 0-15-12" fill="#fff3d6"/><path d="M30 16l18 8q12 8 24 0l18-8 18 24-16 14 2 54q-34 12-68 0l2-54-16-14z" fill="#5b8c4a"/><path d="M52 90l8-14 8 14z" fill="#fff3d6"/>${yeux(60, 48)}<path d="M50 66q10-7 20 1M46 36l12 5M74 34l-12 5" fill="none"/>`,
-  dragon: `<path d="M30 16l18 8q12 8 24 0l18-8 20 26-18 12 2 54q-34 14-68 0l2-54-18-12z" fill="#e5484d"/><path d="M34 74q7 9 13 0q7 9 13 0q7 9 13 0q7 9 13 0M34 88q7 9 13 0q7 9 13 0q7 9 13 0q7 9 13 0M36 102q6 7 11 0q7 9 13 0q7 9 13 0q6 7 11 0" fill="none" stroke-width="3"/><path d="M36 20L28 4l18 14M84 20L92 4 74 18" fill="#ffd84a"/>${yeux(60, 44)}${dents(60, 58)}`,
-  cape: `<path d="M44 14h32q30 34 32 96l-14-8-12 10-11-10-11 10-11-10-11 10-12-10-14 8q2-62 32-96z" fill="#3a3350"/><path d="M42 14q18 14 36 0l4 12q-22 16-44 0z" fill="#7a4fa8"/><circle cx="60" cy="28" r="6" fill="#ffd84a"/>${yeux(60, 56)}<path d="M50 74q12 6 20-4" stroke="#fff" fill="none"/>`,
-  robe: `<path d="M42 12q18 12 36 0l30 40-16 12-10-14 14 62q-36 12-72 0l14-62-10 14-16-12z" fill="#5a7fe0"/><path d="M42 72h36" stroke="#ffd84a" stroke-width="7"/><path d="M42 90l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1zM74 84l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" fill="#ffd84a" stroke-width="2"/>${yeux(60, 42)}${langue(60, 56)}`,
-  tonneau: `<path d="M38 28V8M82 28V8" stroke-width="7"/><path d="M28 24h64q16 44 0 88H28q-16-44 0-88z" fill="#b9783f"/><path d="M46 25q-7 43 0 86M74 25q7 43 0 86" fill="none" stroke-width="3"/><path d="M25 34h70l3 11H22zM22 91h76l-3 11H25z" fill="#8f98a8"/>${yeux(60, 60)}${dents(60, 72)}`,
-  doree: `<path d="M10 40Q12 12 38 18l10 7q12 7 24 0l10-7q26-6 28 22l-18 8 2 44q-34 34-68 0l2-44z" fill="#ffd84a"/><path d="M60 76l9 11-9 12-9-12z" fill="#ff5a5f"/><path d="M20 14v12M14 20h12M104 88v12M98 94h12" stroke="#fff"/>${yeux(60, 48)}<path d="M48 63q12 11 24-1" fill="none"/>`,
-
-  trefle: `<path d="M60 62q4 34 24 50" fill="none" stroke="#2b1b2e" stroke-width="12"/><path d="M60 62q4 34 24 50" fill="none" stroke="#3f8f3a" stroke-width="5"/><path d="M60 54Q30 50 34 26Q42 8 60 26Q78 8 86 26Q90 50 60 54z" fill="#7cc254"/><path d="M58 54Q54 84 30 82Q10 74 28 56Q10 40 30 32Q54 30 58 54zM62 54Q66 84 90 82Q110 74 92 56Q110 40 90 32Q66 30 62 54z" fill="#5fae45"/>${yeux(60, 48)}<path d="M50 64q10 9 20-1" fill="none"/>`,
-  pipe: `<path d="M22 40L64 18l38 20-40 24z" fill="#fff"/><path d="M22 40l40 22v48L24 86z" fill="#ffe9e9"/><path d="M102 38L62 62v48l38-26z" fill="#ffc9cb"/><circle cx="50" cy="38" r="4" fill="#e5484d"/><circle cx="74" cy="40" r="4" fill="#e5484d"/><circle cx="82" cy="66" r="4" fill="#e5484d"/><circle cx="82" cy="82" r="4" fill="#e5484d"/>${yeux(42, 70, 0.85)}${langue(42, 86)}`,
-  gantelet: `<path d="M36 112l-4-40Q16 60 20 46q8-8 18 6V22q2-9 12-6 3-10 13-7 11-5 14 6 12-2 12 10v48l-6 39z" fill="#c9d5e3"/><path d="M50 18v22M63 12v28M77 18v22" fill="none"/><path d="M32 88h56l-2 13H34z" fill="#ffd84a"/>${yeux(62, 56)}<path d="M50 72q12 9 24-1" fill="none"/>`,
-  torche: `<path d="M48 62h24l-6 54H54z" fill="#a8703e"/><path d="M42 54h36v13H42z" fill="#8f98a8"/><path d="M60 2q4 14 18 22 14 18-2 32H42Q24 40 40 22q2 8 8 8 0-18 12-28z" fill="#ff8a3c"/><path d="M60 26q14 14 8 28H50q-6-14 10-28z" fill="#ffd84a" stroke="none"/>${yeux(60, 38, 0.85)}${langue(60, 80)}`,
-  bouclier: `<path d="M60 6q20 14 44 10 4 66-44 98Q12 82 16 16q24 4 44-10z" fill="#5b8fd0"/><path d="M60 6q20 14 44 10 4 66-44 98z" fill="#e5484d"/><path d="M60 18q16 9 32 8 0 48-32 72Q28 74 28 26q16 1 32-8z" fill="none" stroke="#ffd84a"/>${yeux(60, 46, 1.15)}${dents(60, 64)}`,
-  miroir: `<rect x="53" y="78" width="14" height="38" rx="6" fill="#e0559a"/><ellipse cx="60" cy="46" rx="36" ry="41" fill="#ffd84a"/><ellipse cx="60" cy="46" rx="26" ry="31" fill="#c9f0ff"/><path d="M42 40l12-16M44 54l6-8" stroke="#fff"/>${yeux(62, 44)}<path d="M52 62q10-8 18 1" fill="none"/>`,
-  potion: `<path d="M48 14h24v26q26 14 26 40 0 34-38 34T22 80q0-26 26-40z" fill="#eafaff"/><path d="M25 70q17 9 35 0t35 0q8 44-35 44T25 70z" fill="#e5484d"/><rect x="46" y="4" width="28" height="13" rx="4" fill="#a8703e"/><circle cx="42" cy="100" r="4" fill="#ffb3b5"/><circle cx="80" cy="102" r="3" fill="#ffb3b5"/>${yeux(60, 66)}${langue(60, 84)}`,
-  grimoire: `<path d="M22 14h68q8 0 8 8v80H30q-12 0-12-10V22z" fill="#7a4fa8"/><path d="M24 92h72v14H30q-8-2-6-14z" fill="#fff6df"/><path d="M34 14v78" fill="none"/><path d="M98 48H84v18h14z" fill="#ffd84a"/><path d="M66 20l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" fill="#ffd84a" stroke-width="2"/>${yeux(64, 54)}${dents(62, 68)}`,
+  // ---------- Secondes mains ----------
+  trefle: tige("M60 60q2 32 20 52", 4, "#3f6b39") + [0, 120, 240].map((a) => `<g transform="rotate(${a} 60 56)">${f("M60 56Q28 40 38 18q12-12 22 2 10-14 22-2 10 22-22 38z", "#578a4c")}${o("M60 56q32-16 22-38-10-10-20 0 6 20-2 38z", 0.18)}${t_("M60 52V28", 1.5, "#31552c")}</g>`).join(""),
+  pipe: f("M20 40l40-20 40 20-40 22z", "#f2ead8") + f("M20 40l40 22v48L20 88z", "#ddd2ba") + f("M100 40L60 62v48l40-22z", "#b9ad95") + rond(60, 41, 4.5, ROUGE) + [[32, 58], [48, 92], [40, 75]].map(([x, y]) => rond(x, y, 4, ENCRE)).join("") + [[72, 70], [88, 62], [72, 92], [88, 83]].map(([x, y]) => rond(x, y, 4, ENCRE)).join(""),
+  gantelet: f("M38 74L24 56q-2-9 8-9l10 9V18q5-8 11 0V12q6-8 12 0v5q6-7 12 0v8q6-5 10 2v40L80 78z", ACIER) + o("M66 12q6 0 11 5v8q6-5 10 2v40l-7 11H66z") + t_("M42 34h45M42 48h45M53 18v40M65 14v44M77 20v38", 1.8) + f("M38 74h42l10 40H28z", FER) + o("M62 74h18l10 40H64z") + f("M34 82h50l2 7H32z", OR_),
+  torche: f("M53 60h14l-4 58h-6z", BOIS) + o("M61 60h6l-4 58h-3z") + f("M46 46h28l-4 18H50z", SOMBRE) + f("M60 2q2 14 14 24 10 14 0 26H46q-12-12 0-28 2 6 6 7 0-16 8-29z", "#d9692c") + f("M60 24q10 12 6 26H53q-6-12 7-26z", "#f2c14e", 'stroke="none"') + t_("M48 54h24", 2, FER),
+  bouclier: f("M60 6q20 12 42 10 2 64-42 98Q16 80 18 16q22 2 42-10z", FER) + f("M60 15q17 9 34 9 0 52-34 79-34-27-34-79 17 0 34-9z", "#3d5388") + f("M60 15q17 9 34 9 0 20-5 36H60zM31 60h29v43Q38 86 31 60z", ROUGE) + o("M60 6q20 12 42 10 2 64-42 98z", 0.2) + f("M55 14h10v90l-5 5-5-5zM27 54h66v10H27z", OR_, 'stroke-width="2"') + rond(60, 59, 9, ACIER),
+  miroir: f("M54 82h12l-2 34h-8z", OR_) + o("M60 82h6l-2 34h-4z") + `<ellipse cx="60" cy="46" rx="33" ry="40" fill="${OR_}"/><ellipse cx="60" cy="46" rx="25" ry="32" fill="#b9d0d8"/>` + o("M62 14q23 2 23 32T62 78q18-32 0-64z", 0.16) + l("M42 50Q42 28 56 22L46 62z", 0.55) + rond(60, 6, 4, ROUGE),
+  potion: f("M50 16h20v26q26 12 26 38 0 32-36 32T24 80q0-26 26-38z", "#dfe8e6") + f("M27 70q33 10 66 0 10 42-33 42T27 70z", ROUGE, 'stroke-width="1.6"') + o("M76 73q9-1 17-3 8 42-31 42 22-14 14-39z") + l("M34 68q3-12 14-18-6 12-7 32-8 0-7-14z", 0.5) + f("M48 5h24v13H48z", BOIS) + t_("M50 26h20", 3, CUIR),
+  grimoire: f("M22 12h68q8 0 8 8v82H30q-10 0-10-9V20z", "#4c3358") + f("M24 92h74v14H30q-10-3-6-14z", OS) + t_("M28 97h70M28 101h70", 1.2, "#9c9078") + f("M22 12h12v80H24q-4 0-4 4V20z", "#35233f") + t_("M42 22h46v60H42z", 2, OR_) + rond(65, 52, 13, "#35233f", `stroke="${OR_}"`) + f("M65 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z", OR_, 'stroke-width="1.5"') + f("M90 46h12v12H90z", OR_),
   videMain: `<path d="M60 10q20 14 40 10 4 58-40 90Q16 78 20 20q20 4 40-10z" fill="none" stroke-dasharray="7 9" opacity=".35"/>`,
-
-  videArme: `<path d="M60 6q14 24 10 66h22v12H70v28H50V84H28V72h22Q46 30 60 6z" fill="none" stroke-dasharray="7 9" opacity=".35"/>`,
-  dague: `<path d="M60 6q17 26 13 58H47Q42 32 60 6z" fill="#dbe5f0"/><rect x="32" y="63" width="56" height="12" rx="6" fill="#ffd84a"/><rect x="51" y="75" width="18" height="30" rx="6" fill="#8a5a35"/><circle cx="60" cy="108" r="8" fill="#ff5a5f"/>${yeux(60, 42, 0.8)}<path d="M53 54q7 5 14 0" fill="none"/>`,
-  epee: `<path d="M46 80Q36 40 60 3Q80 26 70 50q-4 14 4 30z" fill="#dbe5f0"/><path d="M24 84q36-14 72 0v9q-36-10-72 0z" fill="#ffd84a"/><rect x="51" y="90" width="18" height="20" rx="5" fill="#7a5cd6"/><circle cx="60" cy="112" r="6" fill="#ffd84a"/>${yeux(59, 38, 0.85)}${langue(59, 54)}`,
-  lance: `<path d="M16 110L78 42l8 8-62 67z" fill="#a8703e"/><path d="M68 34Q84 6 113 6q1 30-26 48z" fill="#dbe5f0"/><path d="M64 46l16 16-12 22-4-14-14-2z" fill="#ff5a5f"/>${yeux(91, 30, 0.7)}`,
-  arc: `<path d="M34 8Q106 26 94 64T34 112" fill="none" stroke="#2b1b2e" stroke-width="15"/><path d="M34 8Q106 26 94 64T34 112" fill="none" stroke="#b9783f" stroke-width="8"/><path d="M34 8L22 60l12 52" fill="none"/><path d="M22 60h82" stroke-width="6"/><path d="M100 48l18 12-18 12z" fill="#dbe5f0"/><path d="M22 60l-12-10h13l8 10-8 10H10z" fill="#7cc254"/>${yeux(74, 42, 0.8)}`,
-  fleau: `<rect x="16" y="48" width="14" height="66" rx="6" fill="#8a5a35" transform="rotate(12 23 80)"/><path d="M30 48Q36 18 62 38" fill="none" stroke-width="6" stroke-dasharray="8 5"/><path d="M76 24l7-16 7 16 17-5-4 17 15 9-15 9 4 17-17-4-8 15-8-15-17 5 5-17-15-9 15-10-5-17z" fill="#77809a"/><circle cx="82" cy="46" r="24" fill="#a5aec4"/>${yeux(82, 42, 0.85)}<path d="M72 57q10 7 20-1" fill="none"/>`,
-  hache: `<rect x="53" y="8" width="13" height="108" rx="6" fill="#a8703e"/><path d="M64 20Q88 22 104 6q14 32 0 64Q88 54 64 58z" fill="#dbe5f0"/><path d="M54 24L30 16q-8 22 0 42l24-6z" fill="#a5aec4"/>${yeux(86, 36, 0.85)}${langue(86, 48)}`,
-  arbalete: `<path d="M12 46Q60 4 108 46l-8 9Q60 26 20 55z" fill="#8a5a35"/><path d="M14 52l46 32 46-32" fill="none"/><rect x="48" y="28" width="24" height="86" rx="9" fill="#b9783f"/><path d="M60 2l12 18H48z" fill="#dbe5f0"/>${yeux(60, 56, 0.85)}${dents(60, 72)}`,
-
-  cuir: `<path d="M30 16l18 8q12 8 24 0l18-8 18 24-16 14 2 54q-34 12-68 0l2-54-16-14z" fill="#a8703e"/><path d="M60 78v30M52 84l16 6M52 96l16 6" stroke-width="3"/>${yeux(60, 52)}<path d="M50 68q10-5 20 1" fill="none"/>`,
-  mailles: `<path d="M30 14l18 8q12 8 24 0l18-8 20 28-18 14 2 54-10-6-8 8-8-8-8 8-8-8-8 8-8-8-10 6 2-54-18-14z" fill="#9aa7bd"/><path d="M34 82q6 6 12 0t12 0 12 0 14 0M34 94q6 6 12 0t12 0 12 0 14 0" fill="none" stroke-width="3"/>${yeux(60, 48)}${langue(60, 63)}`,
-  plaques: `<path d="M10 40Q12 12 38 18l10 7q12 7 24 0l10-7q26-6 28 22l-18 8 2 44q-34 34-68 0l2-44z" fill="#d6e0ec"/><path d="M28 86q32 18 64 0" fill="none"/><circle cx="22" cy="32" r="4" fill="#ffd84a"/><circle cx="98" cy="32" r="4" fill="#ffd84a"/>${yeux(60, 48)}${dents(60, 63)}`,
+  videArme: `<path d="M60 4l9 12v62h19v10H68v26H52V88H32V78h19V16z" fill="none" stroke-dasharray="7 9" opacity=".35"/>`,
   vide: `<path d="M30 16l18 8q12 8 24 0l18-8 18 24-16 14 2 54q-34 12-68 0l2-54-16-14z" fill="none" stroke-dasharray="7 9" opacity=".35"/>`,
 };
 
-// Versions élémentaires : on recolore l'arme de base et on ajoute des détails.
-const goutte = (x, y) => `<path d="M${x} ${y}q8 11 0 14q-8-3 0-14z" fill="#9b4fd0" stroke-width="3"/>`;
+// ---------- Les armes et armures qui existent en plusieurs versions ----------
+const dague = (lame = ACIER, garde = OR_, pommeau = ROUGE) =>
+  f("M60 4l12 18-4 42H52l-4-42z", lame) + o("M60 4l12 18-4 42h-8z") + t_("M60 18v38", 1.6) + f("M34 62q26 8 52 0l2 8q-28 9-56 0z", garde) + f("M54 74h12v26H54z", CUIR) + t_("M54 81l12-4M54 88l12-4M54 95l12-4", 1.8) + rond(60, 107, 7.5, pommeau) + l("M55 105q1-4 5-4-1 3-3 5z");
+const epee = (lame = ACIER, garde = OR_, poignee = "#3d5388") =>
+  f("M60 1l10 13v66H50V14z", lame) + o("M60 1l10 13v66H60z") + t_("M60 16v54", 2) + f("M30 78q30 6 60 0l3 9q-33 7-66 0z", garde) + o("M60 81q15 0 30-3l3 9q-16 4-33 4z") + f("M55 89h10v19H55z", poignee) + t_("M55 95l10-3M55 101l10-3M55 107l10-3", 1.6) + rond(60, 112, 6, garde);
+const hache = (lame = ACIER, dos = FER, manche = BOIS) =>
+  f("M54 6h10v111H54z", manche) + o("M59 6h5v111h-5z") + f("M64 22q16-2 30-16 20 32 0 64-14-14-30-16z", lame) + l("M94 6q20 32 0 64l-6-6q14-26 0-52z", 0.55) + o("M64 42q18 0 36 4-1 13-6 24-14-14-30-16z", 0.14) + t_("M88 12q14 26 0 52", 1.6) + f("M54 26L30 38l24 12z", dos) + f("M51 20h16v36H51z", dos) + t_("M54 94h10M54 101h10M54 108h10", 2);
+const arc = (bois = BOIS, plume = ROUGE, pointe = ACIER) =>
+  tige("M36 6Q52 12 74 32 96 60 74 88 52 108 36 114", 6, bois) + t_("M36 6L24 60l12 54", 1.8) + tige("M80 48v24", 8, CUIR) + tige("M20 60h80", 3, "#a98157") + f("M98 50l20 10-20 10 4-10z", pointe) + f("M8 50h13l9 10-9 10H8l8-10z", plume);
+const torse = "M32 14l16 8q12 7 24 0l16-8 22 27-18 13 2 54q-34 12-68 0l2-54-18-13z";
+const moitie = "M62 26q6-1 10-4l16-8 22 27-18 13 2 54q-16 6-32 6z";
+const cuir = (c = CUIR, coutures = "M60 28v84M53 46l14 6M67 46l-14 6M53 62l14 6M67 62l-14 6M53 78l14 6M67 78l-14 6") => f(torse, c) + o(moitie) + t_("M48 22q12 14 24 0", 3, OS) + t_(coutures, 2, "#e0c79a") + f("M27 92h66v9H27z", BOIS2) + f("M53 90h14v13H53z", OR_);
+const mailles = (c = FER) =>
+  f("M32 14l16 8q12 7 24 0l16-8 22 27-18 13 2 52-8 6-9-6-8 6-9-6-9 6-8-6-9 6-8-6 2-52-18-13z", c) + [34, 44, 54, 64, 74, 84, 94].map((y, n) => t_(`M${n < 2 ? 22 : 30} ${y}${"q3.5 6 7 0".repeat(n < 2 ? 11 : 8)}`, 1.5)).join("") + o("M62 26q6-1 10-4l16-8 22 27-18 13 2 52-8 6-9-6-8 6z") + t_("M48 22q12 14 24 0", 5, CUIR);
+const plaques = (c = ACIER) =>
+  f("M36 24q24 12 48 0l6 30-4 44q-26 14-52 0l-4-44z", c) + o("M60 30q12 0 24-6l6 30-4 44q-12 7-26 7z") + t_("M60 30v44", 2) + t_("M34 74q26 14 52 0M34 86q26 14 52 0", 2) + f("M8 46Q6 16 38 18l4 14-10 22zM112 46q2-30-30-28l-4 14 10 22z", c) + o("M112 46q2-30-30-28 18 8 20 32z") + t_("M12 38q8-10 26-10M108 38q-8-10-26-10", 2) + [[20, 42], [100, 42], [40, 66], [80, 66]].map(([x, y]) => rond(x, y, 2.5, OR_, 'stroke-width="1.5"')).join("") + l("M40 36q5 2 9 3l-4 26-8-8z", 0.45);
+
+const goutte = (x, y) => f(`M${x} ${y}q8 11 0 14q-8-3 0-14z`, "#5c9440", 'stroke-width="1.8"');
 const flamme = (x, y, e = 1) =>
-  `<g transform="translate(${x} ${y}) scale(${e})"><path d="M0-26q3 12 12 18 10 20-12 26-22-6-12-24 2 6 6 6-2-14 6-26z" fill="#ff8a3c"/><path d="M0-6q9 12 0 20-9-8 0-20z" fill="#ffd84a" stroke="none"/></g>`;
-const eclair = (x, y) => `<path d="M${x} ${y}l-10 16h8l-6 16 18-21h-9l7-11z" fill="#ffd84a" stroke-width="3"/>`;
-Object.assign(DESSINS, {
-  daguePoison: DESSINS.dague.replace("#dbe5f0", "#9be06a").replace("#ff5a5f", "#9b4fd0") + goutte(38, 34) + goutte(84, 22) + goutte(86, 44),
-  sarbacane: `<path d="M12 96L92 16l12 12-80 80z" fill="#7cc254"/><path d="M36 72l12 12M66 42l12 12" stroke-width="5"/><path d="M8 92l12-4 12 12-4 12z" fill="#b9783f"/>${yeux(60, 60, 0.9)}${langue(66, 74)}${goutte(100, 40)}${goutte(86, 58)}`,
-  epeeFeu: flamme(36, 44, 1.1) + flamme(84, 40, 1.2) + flamme(80, 68, 0.8) + DESSINS.epee.replace("#dbe5f0", "#ffb066").replace("#7a5cd6", "#e5484d"),
-  arcFeu: DESSINS.arc.replace("#b9783f", "#e5484d").replace("#7cc254", "#ff8a3c") + flamme(104, 56, 1),
-  marteauFoudre: `<rect x="53" y="50" width="14" height="66" rx="6" fill="#8a5a35"/><rect x="20" y="14" width="80" height="46" rx="10" fill="#8fa8d8"/><path d="M34 14v46M86 14v46" stroke="#ffd84a" stroke-width="6"/>${yeux(60, 34)}${dents(60, 44)}${eclair(22, 66)}${eclair(100, 66)}`,
-  hacheGlace: DESSINS.hache.replace("#dbe5f0", "#a8ecff").replace("#a5aec4", "#7fd0f0").replace("#a8703e", "#5b8fd0") + `<path d="M74 60l5 18 6-14zM88 64l5 20 6-15zM32 60l4 16 6-14z" fill="#e6fbff" stroke-width="3"/>`,
-});
+  `<g transform="translate(${x} ${y}) scale(${e})"><path d="M0-26q3 12 12 18 10 20-12 26-22-6-12-24 2 6 6 6-2-14 6-26z" fill="#d9692c" stroke-width="2"/><path d="M0-6q9 12 0 20-9-8 0-20z" fill="#f2c14e" stroke="none"/></g>`;
+const eclair = (x, y) => f(`M${x} ${y}l-10 16h8l-6 16 18-21h-9l7-11z`, "#f0cf5a", 'stroke-width="1.8"');
+const glacon = (d) => f(d, "#dff1f6", 'stroke-width="1.8"');
+const piece = (x, y, r = 9) => rond(x, y, r, OR_, 'stroke-width="2"') + rond(x, y, r * 0.62, "none", `stroke="${OR2}" stroke-width="1.6"`);
 
-// Armes à passif.
 Object.assign(DESSINS, {
-  vampire: `<path d="M50 70Q14 40 6 74q14-6 18 6 10-8 26 4zM70 70q36-30 44 4-14-6-18 6-10-8-26 4z" fill="#3a3350"/>` + DESSINS.epee.replace("#dbe5f0", "#e5484d").replace("#ffd84a", "#4b4268") + `<path d="M50 53l3 9 4-8zM62 54l3 9 4-9z" fill="#fff" stroke-width="2"/>`,
-  belier: `<path d="M8 44h70v34H8z" fill="#a8703e"/><path d="M24 44v34M50 44v34" stroke-width="8"/><path d="M70 32q36-10 44 26-2 34-44 30z" fill="#c9d5e3"/><path d="M78 40Q60 8 90 12q22 6 8 24-10 4-8-8" fill="none" stroke="#2b1b2e" stroke-width="14"/><path d="M78 40Q60 8 90 12q22 6 8 24-10 4-8-8" fill="none" stroke="#fff3d6" stroke-width="7"/>${yeux(90, 54, 0.85)}${dents(92, 68)}<circle cx="24" cy="94" r="12" fill="#c98b4e"/><circle cx="60" cy="94" r="12" fill="#c98b4e"/>`,
-  spectral: `<g opacity=".8">${DESSINS.arc.replace("#b9783f", "#9fe8ff").replace("#7cc254", "#c9b8ff").replace("#dbe5f0", "#e6fbff")}</g><path d="M10 98q6-16 14-4t12-2q8 4 2 18-6-6-10 2-6-8-12 2-8-6-6-16z" fill="#e6fbff" stroke-width="3"/><circle cx="22" cy="100" r="1.5"/><circle cx="29" cy="99" r="1.5"/>`,
-  jumelles: `<g transform="rotate(-24 60 110) translate(-6 14) scale(.86)">${DESSINS.dague}</g><g transform="rotate(24 60 110) translate(23 14) scale(.86)">${DESSINS.dague.replace("#ff5a5f", "#35a7a0")}</g>`,
-  maudite: (flamme(36, 40, 1.1) + flamme(84, 42, 1.2) + flamme(38, 68, 0.8)).replaceAll("#ff8a3c", "#7a4fa8").replaceAll("#ffd84a", "#e0a8ff") + DESSINS.epee.replace("#dbe5f0", "#5a4a78").replace("#ffd84a", "#8f98a8") + `<path d="M44 26l12 6M76 24l-12 5" stroke-width="5"/>`,
-  desespoir: DESSINS.hache.replace("#dbe5f0", "#ff8a8d").replace("#a5aec4", "#e5484d").replace("#a8703e", "#4b4268") + `<path d="M74 44q-5 9 0 12 6-3 0-12zM98 42q-5 9 0 12 6-3 0-12z" fill="#7fd0f0" stroke-width="2.5"/>`,
-  forgeron: `<rect x="53" y="50" width="14" height="66" rx="6" fill="#a8703e"/><path d="M18 18h66l22 20-22 20H18z" fill="#8f98a8"/><path d="M18 18h14v40H18z" fill="#ffd84a"/><path d="M96 74l4 8 8 1-6 6 2 8-8-4-8 4 2-8-6-6 8-1zM24 74l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#ffd84a" stroke-width="3"/>${yeux(60, 34)}<path d="M49 48q11 7 22-1" fill="none"/>`,
-  baliste: `<path d="M20 100h80v12H20z" fill="#8a5a35"/><path d="M50 60h20l12 42H38z" fill="#b9783f"/><path d="M8 58Q60 6 112 58l-10 8Q60 30 18 66z" fill="#a8453a"/><path d="M14 62l46 26 46-26" fill="none"/><path d="M55 22h10v66H55z" fill="#a8703e"/><path d="M60 0l14 24H46z" fill="#dbe5f0"/>${yeux(60, 50)}${langue(60, 64)}`,
-  grappin: `<path d="M60 60q-34 14-14 30t-22 24" fill="none" stroke="#2b1b2e" stroke-width="12"/><path d="M60 60q-34 14-14 30t-22 24" fill="none" stroke="#d9b77a" stroke-width="5"/><path d="M54 62V34Q30 40 28 14l-10 8Q16 0 34 2q8 20 26 20T86 2q18-2 16 20l-10-8q-2 26-26 20v28z" fill="#a5aec4"/>${yeux(60, 32, 0.9)}<path d="M53 48q7 6 14 0" fill="none"/>`,
-});
+  dague: dague(),
+  epee: epee(),
+  lance: tige("M10 114L80 40", 6, BOIS) + f("M70 42Q74 16 114 4q-10 40-36 46z", ACIER) + o("M114 4q-10 40-36 46l-4-4z") + t_("M80 40L104 14", 1.6) + f("M64 46l10 10-16 30-4-13-14-2z", ROUGE) + o("M74 56L58 86l-4-13z") + tige("M68 46l8 8", 5, OR_),
+  arc: arc(),
+  fleau: tige("M22 112L36 42", 8, BOIS) + f("M30 38l14 3-2 10-14-3z", SOMBRE) + [[44, 32], [51, 25], [60, 24]].map(([x, y]) => rond(x, y, 5, "none", 'stroke-width="2.6"')).join("") + f("M78 16l6-14 6 14 15-8-3 17 15 5-15 9 6 16-17-3-6 16-8-15-16 5 4-17-14-8 15-8-4-16z", SOMBRE) + rond(82, 36, 21, FER) + o("M86 15q17 5 17 21T82 57q18-16 4-42z", 0.3) + l("M68 32q3-9 12-10-5 5-7 12z") + [[76, 44], [90, 34], [80, 28]].map(([x, y]) => f(`M${x - 4} ${y + 3}l4-8 4 8z`, ACIER, 'stroke-width="1.6"')).join(""),
+  hache: hache(),
+  arbalete: f("M54 26h12v68l6 22H48l6-22z", BOIS) + o("M60 26h6v68l6 22H60z") + tige("M8 52Q28 26 60 28 92 26 112 52", 6, FER) + t_("M8 52l52 24 52-24", 1.8) + tige("M60 76V14", 3, "#a98157") + f("M60 0l8 18H52z", ACIER) + f("M52 72h16v8H52z", SOMBRE) + tige("M66 92l10 12", 3, SOMBRE),
 
-// Seconde main, deuxième fournée.
-Object.assign(DESSINS, {
-  enclume: `<path d="M6 34h22v-8h80v20q-24 4-30 22v14l18 12v14H26V94l18-12V68Q40 52 26 50 8 48 6 34z" fill="#77809a"/><path d="M28 26h80v9H28z" fill="#a5aec4"/>${yeux(62, 52)}${dents(61, 66)}`,
-  sablier: `<path d="M32 18h56q0 28-22 42 22 14 22 42H32q0-28 22-42-22-14-22-42z" fill="#eafaff"/><path d="M38 34h44q-4 14-19 24h-6Q42 48 38 34zM38 102q4-16 22-22 18 6 22 22z" fill="#ffd84a" stroke-width="3"/><path d="M24 8h72v12H24zM24 100h72v12H24z" fill="#8a5a35"/>${yeux(60, 34)}${langue(60, 84)}`,
-  orbe: flamme(28, 62, 1.1) + flamme(92, 62, 1.1) + flamme(60, 30, 1.2) + `<circle cx="60" cy="64" r="34" fill="#e5484d"/><path d="M38 56q4-14 16-18" fill="none" stroke="#fff"/><path d="M34 98h52l8 16H26z" fill="#ffd84a"/>${yeux(61, 60, 1.1)}<path d="M50 78q11 9 22-1" fill="none"/>`,
-  fiole: `<path d="M46 16h28v28l26 54q4 16-12 16H32q-16 0-12-16l26-54z" fill="#eafaff"/><path d="M36 68h48l15 32q3 14-11 14H32q-14 0-11-14z" fill="#9be06a"/><rect x="42" y="6" width="36" height="12" rx="4" fill="#a8703e"/><circle cx="36" cy="100" r="4" fill="#d6ffb8"/><circle cx="84" cy="98" r="5" fill="#d6ffb8"/>${yeux(60, 74)}${dents(60, 88)}${goutte(98, 30)}`,
-  cloche: `<circle cx="60" cy="100" r="11" fill="#c98b4e"/><path d="M52 14q8-14 16 0 24 8 24 44 0 24 12 36H16q12-12 12-36 0-36 24-44z" fill="#ffd84a"/><path d="M20 86h80" stroke-width="4"/>${yeux(60, 48)}${dents(60, 62)}${eclair(14, 20)}${eclair(108, 20)}`,
-  casserole: `<path d="M80 48l34-26 6 9-32 30z" fill="#8a5a35"/><path d="M10 46h80v32q0 28-40 28T10 78z" fill="#77809a"/><ellipse cx="50" cy="46" rx="40" ry="11" fill="#a5aec4"/>${yeux(50, 68)}${langue(50, 84)}`,
-  trompette: `<path d="M14 52h50q20-4 42-28v68Q84 72 64 68H14z" fill="#ffd84a"/><ellipse cx="106" cy="58" rx="8" ry="34" fill="#c9962b"/><path d="M28 68q0 24 18 24t18-24" fill="none"/><path d="M30 52V40M42 52V40M54 52V40" stroke-width="7"/><rect x="4" y="50" width="12" height="20" rx="4" fill="#fff"/>${yeux(76, 52, 0.85)}<path d="M66 64q9 6 18 0" fill="none"/>`,
-  pelle: `<path d="M46 6h28v11H46z" fill="#e5484d"/><rect x="54" y="14" width="12" height="50" fill="#a8703e"/><path d="M30 58h60v26q-6 24-30 32-24-8-30-32z" fill="#a5aec4"/>${yeux(60, 76)}${langue(60, 92)}`,
-});
+  cuir: cuir(),
+  mailles: mailles(),
+  plaques: plaques(),
+  doree: plaques(OR_) + f("M60 46l9 11-9 13-9-13z", ROUGE) + l("M60 46l-9 11h9z"),
+  epines: f("M28 22L20 2l18 16M92 22l8-20-18 16M14 42L0 36l16-10M106 42l14-6-16-10M28 66L8 64l20-10M92 66l20-2-20-10M27 92l-19-2 19-10M93 92l19-2-19-10", OS) + cuir("#4d6040", "M60 28v84M44 42l6 6M76 42l-6 6M44 70l6 6M76 70l-6 6") + [[44, 56], [76, 56], [60, 46], [60, 74]].map(([x, y]) => f(`M${x - 6} ${y + 6}l6-16 6 16z`, OS, 'stroke-width="1.8"')).join(""),
+  dragon: f(torse, "#7d2b30") + [36, 50, 64, 78, 92].map((y, n) => f(`M${n ? 29 : 24} ${y}${"q6 13 12.4 0".repeat(n ? 5 : 6)}`, n % 2 ? "#93363a" : "#842e33", 'stroke-width="1.8"')).join("") + o(moitie) + f("M34 20L24 0l24 20M86 20l10-20-24 20", OS) + t_("M48 22q12 14 24 0", 4, OR_),
 
-// Armures, deuxième fournée.
-Object.assign(DESSINS, {
-  givre: DESSINS.plaques.replace("#d6e0ec", "#a8ecff") + `<path d="M16 48l5 20 6-18zM93 50l6 18 5-20zM44 104l5 14 6-13zM66 105l6 13 5-14z" fill="#e6fbff" stroke-width="3"/>`,
-  braise: flamme(26, 30, 0.9) + flamme(94, 30, 0.9) + flamme(60, 20, 0.8) + DESSINS.cuir.replace("#a8703e", "#a8453a").replace("M60 78v30M52 84l16 6M52 96l16 6", "M38 84l10 8 8-10 10 12 8-10 8 6"),
-  orage: DESSINS.plaques.replace("#d6e0ec", "#8fa8d8") + eclair(20, 54) + eclair(104, 54),
-  champignon: `<path d="M34 54h52l4 50q-30 16-60 0z" fill="#fff6df"/><path d="M6 56Q10 10 60 10t54 46q-54 16-108 0z" fill="#e5484d"/><circle cx="34" cy="34" r="8" fill="#fff"/><circle cx="62" cy="24" r="7" fill="#fff"/><circle cx="90" cy="38" r="8" fill="#fff"/>${yeux(60, 74)}${langue(60, 90)}`,
-  os: `<path d="M56 14h9v94h-9z" fill="#fff6df"/><path d="M58 34Q22 24 18 50M62 34q36-10 40 16M58 60Q26 52 24 74M62 60q32-8 34 14M58 84q-24-6-24 14M62 84q24-6 24 14" fill="none" stroke="#2b1b2e" stroke-width="14"/><path d="M58 34Q22 24 18 50M62 34q36-10 40 16M58 60Q26 52 24 74M62 60q32-8 34 14M58 84q-24-6-24 14M62 84q24-6 24 14" fill="none" stroke="#fff6df" stroke-width="7"/>${yeux(60, 46)}${dents(60, 60)}`,
-  pyjama: `<path d="M34 14l16 6q10 8 20 0l16-6 26 46-16 10-10-14 2 52H32l2-52-10 14L8 60z" fill="#9cc3ea"/><path d="M60 26v82" stroke-width="3"/><circle cx="60" cy="84" r="4" fill="#fff"/><circle cx="60" cy="98" r="4" fill="#fff"/><path d="M40 80q8 2 6 12 8-8-6-12zM78 80q8 2 6 12 8-8-6-12z" fill="#ffd84a" stroke-width="2"/><path d="M42 50q8 7 15 0M64 48q8 7 14 0" fill="none"/>${langue(60, 60)}<path d="M92 8h12L92 20h12" fill="none"/>`,
-  pieces: DESSINS.mailles.replace("#9aa7bd", "#8a5a35") + [[40, 84], [60, 88], [80, 84], [38, 34], [82, 34]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#ffd84a" stroke-width="3"/><path d="M${x} ${y - 4}v8" stroke-width="3"/>`).join(""),
-  benie: DESSINS.plaques.replace("#d6e0ec", "#ffffff") + `<ellipse cx="60" cy="9" rx="24" ry="6" fill="none" stroke="#2b1b2e" stroke-width="9"/><ellipse cx="60" cy="9" rx="24" ry="6" fill="none" stroke="#ffd84a" stroke-width="4"/><path d="M22 60Q-4 54 4 34M98 60q26-6 18-26" fill="none"/>`,
-});
+  // Versions élémentaires
+  daguePoison: dague("#8fb56a", SOMBRE, "#5b4a86") + goutte(36, 30) + goutte(86, 20) + goutte(88, 44),
+  sarbacane: tige("M14 102L100 18", 9, "#8d9a55") + t_("M36 74l9 9M58 52l9 9M80 31l9 9", 3) + tige("M14 102l6-6", 11, BOIS) + goutte(104, 38) + goutte(90, 58) + tige("M62 104l34-16", 2, BOIS) + f("M94 84l14-2-10 10z", ACIER) + f("M62 104l-12-2 4 12z", ROUGE),
+  epeeFeu: flamme(36, 44, 1.1) + flamme(84, 40, 1.2) + flamme(80, 66, 0.8) + epee("#e2b07a", OR_, ROUGE),
+  arcFeu: arc("#7d2b30", "#d9692c") + flamme(108, 54, 0.9),
+  marteauFoudre: f("M54 50h12v66H54z", BOIS) + o("M60 50h6v66h-6z") + f("M20 14h80l5 8v28l-5 8H20l-5-8V22z", "#8296b4") + o("M15 42h90v8l-5 8H20l-5-8z") + f("M32 14h9v44h-9zM79 14h9v44h-9z", OR_) + t_("M60 22l-7 15h13l-7 15", 3, "#f0cf5a") + eclair(24, 66) + eclair(102, 66),
+  hacheGlace: hache("#b4dbe8", "#7fb0c6", "#46617d") + glacon("M74 54l4 18 6-14zM88 60l4 20 6-16zM34 42l4 14 5-10z"),
 
-// Objets à usage unique
-Object.assign(DESSINS, {
-  tarte: `<path d="M14 62h92l-12 40q-34 12-68 0z" fill="#d99a4e"/><path d="M8 62Q12 26 60 24t52 38q-52 14-104 0z" fill="#f2c06b"/><path d="M34 38l16 18M58 32l16 24M82 36l12 18M86 34L66 58M60 32L38 58" stroke="#c07a35"/><path d="M44 16q-6-6 0-12M62 14q-6-6 0-12M80 16q-6-6 0-12" fill="none" stroke="#fff"/>${yeux(60, 76, 0.9)}${langue(60, 88)}`,
-  colle: `<path d="M26 44h68v58q0 12-34 12T26 102z" fill="#fff"/><path d="M26 58h68v32H26z" fill="#5b8fd0"/><path d="M20 30h80v16H20z" fill="#e5484d"/><path d="M70 30V16q0-10-10-10t-10 10v14z" fill="#ffd84a"/><path d="M84 46q0 26 8 26t8-14v-12z" fill="#eafaff"/>${yeux(58, 68)}${langue(58, 80)}`,
-  bombe: `<circle cx="56" cy="72" r="42" fill="#3d3a52"/><path d="M78 30l14 14-10 8-14-14z" fill="#8f98a8"/><path d="M88 36q6-22 20-16" fill="none"/><path d="M108 4l3 10 9 3-8 6 1 10-8-6-9 4 3-10-6-8h10z" fill="#ff9f2e" stroke-width="3"/>${yeux(54, 66, 1.3)}${dents(54, 84)}`,
-  piment: `<path d="M34 30q-8 84 74 76Q70 92 78 38 58 18 34 30z" fill="#e5484d"/><path d="M28 34q10-20 28-12 18-6 26 14-28 12-54-2z" fill="#4caf50"/><path d="M56 22Q52 8 64 4" fill="none" stroke="#4caf50" stroke-width="8"/>${yeux(56, 54)}${langue(58, 68)}`,
-  patte: `<path d="M40 8h40v54q20 6 20 28 0 24-40 24T20 90q0-22 20-28z" fill="#f4e6d2"/><path d="M36 6h48v18H36z" fill="#ffd84a"/><path d="M42 112V98M60 114V98M78 112V98" fill="none"/>${yeux(60, 66, 1.1)}<path d="M50 80q10 10 20 0" fill="none"/>`,
-  cafe: `<path d="M84 52q26-4 26 18T82 92" fill="none" stroke-width="10"/><path d="M84 52q26-4 26 18T82 92" fill="none" stroke="#fff" stroke-width="4"/><path d="M18 40h70v46q0 24-35 24T18 86z" fill="#fff"/><ellipse cx="53" cy="40" rx="35" ry="10" fill="#7a4a2a"/><path d="M38 24q-8-8 0-18M58 24q-8-8 0-18" fill="none" stroke="#8f98a8"/>${oeil(40, 66, 12, 0, 0)}${oeil(66, 64, 12, 0, 0)}${dents(53, 84)}`,
-  bulle: `<circle cx="60" cy="60" r="50" fill="#cdeffc"/><path d="M26 44q8-20 28-26" fill="none" stroke="#fff" stroke-width="8"/><path d="M94 76q-6 18-24 24" fill="none" stroke="#f5b8e4" stroke-width="6"/>${yeux(60, 58, 1.2)}<circle cx="62" cy="80" r="6" fill="#5b1f33"/>`,
-  savon: `<rect x="12" y="44" width="96" height="58" rx="22" fill="#ff9fc4"/><rect x="26" y="54" width="68" height="38" rx="14" fill="#ffc2da" stroke-width="3"/><circle cx="28" cy="36" r="12" fill="#eafaff"/><circle cx="50" cy="24" r="16" fill="#eafaff"/><circle cx="76" cy="34" r="11" fill="#eafaff"/><circle cx="92" cy="18" r="7" fill="#eafaff"/>${yeux(60, 66, 0.9)}${langue(60, 78)}`,
-  neige: `<circle cx="60" cy="64" r="46" fill="#f4fbff"/><path d="M24 86q30 28 70 4" fill="none" stroke="#b5dcf2" stroke-width="7"/><path d="M14 22l6 6M104 14l-6 8M100 40h10M36 8v8" stroke="#9cc3ea"/>${yeux(60, 56, 1.3)}${dents(60, 74)}`,
-  oeuf: `<path d="M60 8q42 30 42 66 0 38-42 38T18 74Q18 38 60 8z" fill="#d9e8a0"/><path d="M34 40l12 10 8-12 12 14 10-12 12 10" fill="none"/><circle cx="34" cy="84" r="6" fill="#8fae4a" stroke="none"/><circle cx="84" cy="92" r="8" fill="#8fae4a" stroke="none"/><path d="M104 30q10-8 2-18M14 34q-10-8-2-18" fill="none" stroke="#7ba83c"/>${yeux(60, 68, 1.1)}${langue(60, 84)}`,
-  parchemin: `<path d="M26 22h68v76H26z" fill="#f6e3b4"/><rect x="14" y="10" width="92" height="18" rx="9" fill="#e5c987"/><rect x="14" y="92" width="92" height="18" rx="9" fill="#e5c987"/><path d="M38 80h44M38 40h14" stroke="#a8703e"/>${yeux(62, 52)}<path d="M50 66q12 8 24-2" fill="none"/>`,
-  banane: `<path d="M60 20q-10 34-48 62 6 14 22 12 20-12 24-30 0 26 4 46 14 4 20-6 0-24-6-42 10 18 28 22 10-8 4-18Q80 50 74 20z" fill="#ffd84a"/><path d="M58 22l2-16h12l4 16q-8 6-18 0z" fill="#8a5a35"/>${yeux(66, 42, 0.95)}${langue(67, 54)}`,
+  // Armes à passif
+  vampire: f("M50 62Q18 34 4 70q12-6 17 5 9-8 29 3zM70 62q32-28 46 8-12-6-17 5-9-8-29 3z", "#2d2735") + t_("M46 66Q26 52 12 66M74 66q20-14 34 0", 1.6, "#54495f") + epee("#9c3a42", "#3b3346", "#231a1e") + rond(60, 84, 4.5, "#d0454c"),
+  belier: f("M4 46h76v28H4z", BOIS) + o("M4 62h76v12H4z") + f("M18 44h9v32h-9zM48 44h9v32h-9z", SOMBRE) + f("M72 38q30-10 42 16 4 20-14 28-16 2-28-8z", FER) + o("M114 54q4 20-14 28-16 2-28-8 30 2 42-20z") + tige("M80 42Q62 12 88 10q22 4 14 24-8 8-12-4", 7, OS) + f("M94 52q6-3 9 1-5 3-9-1z", ENCRE) + t_("M108 72q-6 2-10 0", 2) + [22, 64].map((x) => rond(x, 94, 13, BOIS) + rond(x, 94, 4, SOMBRE) + t_(`M${x - 11} 94h7M${x + 4} 94h7M${x} 83v7M${x} 98v7`)).join(""),
+  spectral: `<g opacity=".8">${arc("#9cc9d6", "#a9a0cf", "#e4f3f6")}</g>` + t_("M14 92q10-10 20 0t20 0M30 104q9-8 18 0t18 0", 3, "#8fb9c9"),
+  jumelles: `<g transform="rotate(-24 60 110) translate(-6 14) scale(.86)">${dague()}</g><g transform="rotate(24 60 110) translate(23 14) scale(.86)">${dague(ACIER, OR_, "#2f6462")}</g>`,
+  maudite: (flamme(36, 40, 1.1) + flamme(84, 42, 1.2) + flamme(38, 66, 0.8)).replaceAll("#d9692c", "#4f3a72").replaceAll("#f2c14e", "#a688c9") + epee("#4a4058", FER, "#231a1e") + t_("M60 22v8l-4 4 8 6-8 6 4 6v10", 2, "#b99be0"),
+  desespoir: hache("#b5565a", "#7d2b30", "#3b3346") + f("M78 66q-5 9 0 12 6-3 0-12zM94 72q-5 9 0 12 6-3 0-12z", "#7d2b30", 'stroke-width="1.8"'),
+  forgeron: f("M54 48h12v68H54z", BOIS) + o("M60 48h6v68h-6z") + f("M18 18h62l24 14v6L80 52H18z", FER) + o("M18 40h84l-22 12H18z") + f("M18 18h14v34H18z", ACIER) + f("M50 16h20v38H50z", SOMBRE) + t_("M94 62l6 8M104 56l8 4M86 66l1 9", 2.6, "#e0a030"),
+  baliste: f("M16 102h88v10H16z", BOIS2) + f("M50 58h20l14 46H36z", BOIS) + o("M60 58h10l14 46H64z") + tige("M8 60Q28 32 60 34 92 32 112 60", 7, BOIS2) + t_("M8 60l52 28 52-28", 1.8) + f("M55 20h10v70H55z", "#a98157") + o("M60 20h5v70h-5z") + f("M60 0l12 24H48z", ACIER) + o("M60 0l12 24H60z") + rond(60, 96, 4, SOMBRE),
+  grappin: tige("M60 64q-34 12-14 28t-24 24", 5, "#b89b6a") + f("M55 60V34Q32 38 29 16l-9 7Q20 4 34 2q6 20 26 20T86 2q14 2 14 21l-9-7q-3 22-26 18v26z", FER) + o("M60 22q20 0 26-20 14 2 14 21l-9-7q-3 22-26 18v26h-5z") + rond(60, 64, 6, "none", 'stroke-width="4"'),
+
+  // Seconde main, deuxième fournée
+  enclume: f("M4 34h24v-8h84v16q-26 4-34 22v14l14 12v14H30V90l14-12V66Q38 50 22 48 6 46 4 34z", SOMBRE) + f("M28 26h84v9H28z", FER) + o("M64 36h48v6q-26 4-34 22v14l14 12v14H64z") + l("M30 27h60v3H30z", 0.5),
+  sablier: f("M34 20h52q0 28-21 40 21 12 21 40H34q0-28 21-40-21-12-21-40z", "#d5e3e4") + f("M40 38h40q-5 12-18 20h-4Q45 50 40 38zM38 100q3-14 22-20 19 6 22 20z", "#d2ac62", 'stroke-width="1.6"') + t_("M60 58v24", 2, "#d2ac62") + l("M40 24h8q0 14 6 24-12-8-14-24z", 0.5) + f("M26 8h68v12H26zM26 100h68v12H26z", BOIS) + o("M60 8h34v12H60zM60 100h34v12H60z") + t_("M30 20v80M90 20v80", 4, BOIS2),
+  orbe: flamme(30, 58, 1) + flamme(90, 58, 1) + flamme(60, 26, 1.1) + rond(60, 62, 32, "#a8401f") + f("M60 84q-22-8-12-30 4 8 9 8-2-14 8-22 4 12 10 18 6 18-15 26z", "#e39a3c", 'stroke="none"') + o("M68 31q24 6 24 31T60 94q32-24 8-63z") + l("M36 56q3-14 16-20-7 9-9 20z", 0.5) + f("M34 96h52l8 18H26z", OR_) + o("M62 96h24l8 18H62z"),
+  fiole: f("M48 18h24v26l24 52q4 16-12 16H36q-16 0-12-16l24-52z", "#dfe8e6") + f("M37 70h46l13 28q2 14-12 14H36q-14 0-12-14z", "#6f9a45", 'stroke-width="1.6"') + o("M68 70h15l13 28q2 14-12 14H64q16-14 4-42z") + l("M50 22h5v24L38 84q-3-4 0-10l12-28z", 0.5) + f("M46 6h28v13H46z", BOIS) + rond(50, 92, 3, "#c5dd9c", 'stroke="none"') + rond(66, 82, 2.5, "#c5dd9c", 'stroke="none"') + rond(60, 101, 3.5, "#c5dd9c", 'stroke="none"'),
+  cloche: rond(60, 102, 9, SOMBRE) + t_("M60 16V4", 6, SOMBRE) + f("M60 12q26 2 28 42 0 24 14 40H18q14-16 14-40 2-40 28-42z", OR_) + o("M66 13q20 5 22 41 0 24 14 40H70q12-44-4-81z") + t_("M28 78h64M33 56h54", 2.4) + l("M42 50q1-20 11-28-4 12-4 30z", 0.45),
+  casserole: tige("M84 50l30-18", 7, BOIS) + f("M10 46h78v32q-4 26-39 26T10 78z", SOMBRE) + o("M62 46h26v32q-4 26-34 26 18-22 8-58z") + `<ellipse cx="49" cy="46" rx="39" ry="11" fill="${FER}"/><ellipse cx="49" cy="47" rx="31" ry="7" fill="#33353d" stroke-width="1.6"/>` + l("M18 62q3 20 12 28-4-12-5-26z", 0.25),
+  trompette: f("M10 54h58q22-4 38-28v66Q90 70 68 66H10z", OR_) + o("M10 60h62q20 0 34 12v20Q90 70 68 66H10z") + `<ellipse cx="106" cy="59" rx="7" ry="33" fill="${OR2}"/>` + f("M4 50h8v20H4z", ACIER) + f("M30 64h32v36l-8-6-8 6-8-6-8 6z", ROUGE) + f("M46 70l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z", OR_, 'stroke-width="1.5"'),
+  pelle: f("M55 12h10v54H55z", BOIS) + o("M60 12h5v54h-5z") + f("M44 4h32v10H44z", BOIS2) + f("M34 62h52v26q-4 22-26 30-22-8-26-30z", FER) + o("M60 62h26v26q-4 22-26 30z") + t_("M60 66v34", 2) + l("M39 67h6v28q-6-6-6-14z"),
+
+  // Armures, deuxième fournée
+  givre: plaques("#a9d3e2") + glacon("M14 50l5 20 6-17zM95 52l6 18 5-20zM42 100l5 17 6-14zM66 103l6 14 5-17z"),
+  braise: flamme(28, 26, 0.9) + flamme(92, 26, 0.9) + cuir("#5c2c24", "M40 40l10 10-6 12 12 12-6 12M78 38l-8 14 8 10-10 12 6 12").replace("#e0c79a", "#f08a35"),
+  orage: plaques("#7b8fb3") + t_("M62 36l-10 18h14l-10 20", 3, "#f0cf5a") + eclair(18, 58) + eclair(108, 58),
+  champignon: f("M42 52h36l6 54q-24 14-48 0z", OS) + o("M62 52h16l6 54q-10 6-20 6z") + f("M6 56Q12 10 60 10t54 46q-54 18-108 0z", ROUGE) + o("M70 11q40 6 44 45-20 7-40 8 14-28-4-53z") + [[32, 38, 7], [58, 24, 6], [84, 40, 8], [56, 48, 5]].map(([x, y, r]) => rond(x, y, r, OS, 'stroke-width="1.6"')).join("") + t_("M48 66v36M60 68v40M72 66v36", 1.3, "#a89c80"),
+  os: tige("M59 32Q24 24 22 48M61 32q35-8 37 16M59 54q-31-6-33 18M61 54q31-6 33 18M59 76q-25-4-26 18M61 76q25-4 26 18", 6, OS) + f("M54 12h12v98H54z", OS) + o("M60 12h6v98h-6z") + t_("M54 26h12M54 40h12M54 54h12M54 68h12M54 82h12M54 96h12", 1.8) + tige("M34 16q26 10 52 0", 5, OS),
+  pyjama: f("M36 14l14 6q10 7 20 0l14-6 26 46-15 9-12-15 3 54H34l3-54-12 15-15-9z", "#8ba3bd") + o("M64 24l20-10 26 46-15 9-12-15 3 54H64z") + t_("M46 20v88M74 20v88M36 60v48M84 60v48", 1.5, "#5f7891") + t_("M60 26v82", 2) + [44, 62, 80, 96].map((y) => rond(60, y, 3, OS, 'stroke-width="1.6"')).join("") + f("M50 20l10 14 10-14 4 10-14 12-14-12z", "#a9bdd1"),
+  pieces: cuir("#5f4029", "M60 28v20") + [[40, 50], [60, 54], [80, 50], [44, 70], [76, 70], [60, 76], [30, 36], [90, 36]].map(([x, y]) => piece(x, y)).join(""),
+  benie: plaques("#ece9e0") + t_("M60 42v26M50 50h20", 5, OR_) + `<ellipse cx="60" cy="8" rx="24" ry="5.5" fill="none" stroke="${ENCRE}" stroke-width="6"/><ellipse cx="60" cy="8" rx="24" ry="5.5" fill="none" stroke="#e8c766" stroke-width="3"/>`,
+
+  // Objets à usage unique
+  tarte: f("M12 62h96l-14 36q-34 12-68 0z", "#a87442") + o("M70 62h38l-14 36q-14 5-30 6 14-20 6-42z") + t_("M26 66l8 32M44 68l4 36M62 68v36M78 68l-4 36M94 66l-8 32", 1.6) + `<ellipse cx="60" cy="58" rx="54" ry="20" fill="#cf9a55"/><ellipse cx="60" cy="56" rx="44" ry="14" fill="#a8502d" stroke-width="1.8"/>` + t_("M24 48l60 20M44 43l52 17M20 60l44 10M96 48L36 68M76 43L24 60M100 57l-44 13", 4, "#dcae6b"),
+  colle: f("M28 44h64v58q0 12-32 12T28 102z", "#c9bfa8") + o("M70 44h22v58q0 10-26 12 10-30 4-70z") + f("M28 60h64v28H28z", "#8a7a55") + t_("M38 70h44M38 78h32", 2) + f("M24 32h72v14H24z", BOIS) + tige("M68 32L82 4", 5, BOIS2) + f("M82 46q0 22 6 22t6-12V46z", "#e0d2a0"),
+  bombe: rond(56, 72, 40, "#3a3a44") + o("M66 33q30 8 30 39T56 112q36-32 10-79z", 0.4) + l("M28 62q4-18 20-22-10 10-12 24z", 0.28) + f("M76 28l16 16-10 9-15-15z", SOMBRE) + tige("M86 34q6-20 20-14", 2.5, "#b89b6a") + f("M108 4l3 9 9 2-8 6 1 9-7-5-8 4 3-9-6-7h9z", "#e8a13a", 'stroke-width="1.8"'),
+  piment: f("M36 30q-10 84 72 78Q72 92 76 40 56 18 36 30z", ROUGE) + o("M76 40q-4 52 32 68-26 2-44-8 14-14 12-60z") + l("M42 40q-4 30 12 48-4-26-3-46z", 0.3) + f("M30 34q8-18 26-12 18-4 24 16-10 2-14-4-6 8-12 2-8 8-24-2z", "#4d7a42") + tige("M56 22q-4-10 6-17", 4, "#4d7a42"),
+  patte: f("M44 20h32l2 46q16 8 14 28-2 20-32 20T28 94q-2-20 14-28z", "#b08a62") + o("M64 20h12l2 46q16 8 14 28-2 20-28 20 18-30 0-94z") + t_("M46 112q-2-10 2-18M60 114V94M74 112q2-10-2-18", 2.4) + f("M40 8h40v16H40z", OR_) + o("M60 8h20v16H60z") + rond(60, 3, 4, "none", 'stroke-width="3"') + t_("M50 40l4 6M64 36l3 6M54 60l4 6", 1.6, "#7a5a3a"),
+  cafe: tige("M84 54q24-4 24 16T82 88", 5, "#a49a88") + f("M18 42h68v44q-2 22-34 22T18 86z", "#b9ae9a") + o("M62 42h24v44q-2 22-30 22 16-24 6-66z") + `<ellipse cx="52" cy="42" rx="34" ry="10" fill="#cfc5b2"/><ellipse cx="52" cy="43" rx="27" ry="6.5" fill="#3d2618" stroke-width="1.6"/>` + t_("M40 26q-7-8 0-18M58 24q-7-8 0-18", 3, "#a9a5ad"),
+  bulle: `<circle cx="60" cy="60" r="48" fill="#b7d9e6" fill-opacity=".55"/>` + o("M76 16q32 14 32 44T60 108q44-34 16-92z", 0.1) + `<path d="M24 50q6-22 28-30" fill="none" stroke="#fff" stroke-width="6"/><path d="M96 74q-8 18-26 24" fill="none" stroke="#c9a9cf" stroke-width="4"/>` + f("M60 36q11 7 22 6 1 30-22 46-23-16-22-46 11 1 22-6z", "#e9f4f7", 'stroke-width="2" opacity=".8"'),
+  savon: f("M12 62l24-16h72v34L86 98H12z", "#c7b98f") + f("M12 62h74v36H12z", "#d9cda6") + o("M86 62l22-16v34L86 98z") + t_("M24 72h50v16H24z", 1.8, "#9b8c60") + t_("M86 62l22-16", 2) + [[30, 32, 11], [54, 22, 14], [80, 30, 9], [94, 16, 6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#dcebf0" fill-opacity=".8" stroke-width="2"/>` + l(`M${x - r * 0.6} ${y}q0-${r * 0.6} ${r * 0.6}-${r * 0.6}l-1 3z`, 0.9)).join(""),
+  neige: rond(60, 62, 44, "#eaf2f6") + o("M72 20q32 10 32 42T60 106q46-28 12-86z", 0.16) + t_("M36 46q6-4 12 0M56 76q7-4 14 0M70 42q5-3 10 0M34 72q5-3 9 0", 2, "#a9c3d1") + t_("M14 20v12M8 26h12M106 10v12M100 16h12M12 100v10M7 105h10", 2, "#8fb0c2"),
+  oeuf: f("M60 8q38 32 38 66 0 38-38 38T22 74Q22 40 60 8z", "#cfcaa0") + o("M66 13q32 30 32 61 0 38-38 38 34-32 6-99z") + [[42, 62, 5], [74, 84, 7], [50, 92, 5], [66, 48, 4]].map(([x, y, r]) => rond(x, y, r, "#7f8a50", 'stroke="none"')).join("") + t_("M58 10l-6 14 10 8-6 12 8 8", 2.2) + t_("M100 34q8-8 2-18M20 34q-8-8-2-18", 2.4, "#7f9a4a"),
+  parchemin: f("M28 20h64v80H28z", "#e3d2a4") + o("M72 20h20v80H72z", 0.12) + f("M16 10h88q6 9 0 18H16q-6-9 0-18zM16 92h88q6 9 0 18H16q-6-9 0-18z", "#c9b27c") + o("M16 21h88l-2 7H16zM16 103h88l-2 7H16z") + t_("M38 40h44M38 50h44M38 60h36M38 70h42", 2, "#6e5536") + rond(76, 84, 8, ROUGE, 'stroke-width="2"') + t_("M76 80v8M72 84h8", 1.5),
+  banane: f("M84 10q24 52-12 84-28 20-58 6 2-10 12-10 50-4 44-76z", "#d9b545") + o("M84 10q24 52-12 84-28 20-58 6 62 2 70-90z") + t_("M78 16q8 62-50 80", 2, "#8f7226") + f("M70 14l4-12 10 2v10q-8 6-14 0z", BOIS2) + f("M14 100q-4-8 4-10l6 1-3 11z", BOIS2),
 });
 
 // Les visiteurs, et ce qu'ils vendent.
 Object.assign(DESSINS, {
-  "v-marchand": `<path d="M10 118q2-40 50-40t50 40z" fill="#2f8f7d"/><path d="M46 80l14 38 14-38z" fill="#fff6df"/><circle cx="60" cy="102" r="4" fill="#ffd84a"/>
-    <ellipse cx="60" cy="56" rx="32" ry="29" fill="${PEAU}"/><path d="M22 36q38-16 76 0l-4 8q-34-12-68 0z" fill="#8a3fa0"/><path d="M36 32q0-28 26-26 24 2 22 26-24-8-48 0z" fill="#a855c4"/><path d="M80 14Q92-6 106 6 104 20 84 24z" fill="#ffd84a"/>
-    ${yeux(60, 50)}<ellipse cx="61" cy="62" rx="8" ry="6" fill="#ff8b6b"/><path d="M60 69q-14-8-30 6 16 10 30-2 14 12 30 2-16-14-30-6z" fill="#5b3a24"/>`,
-  "v-forgeron": `<path d="M8 118q2-38 52-38t52 38z" fill="#d99368"/><path d="M34 84h52v34H34z" fill="#6b4a35"/><path d="M34 84l-8-8M86 84l8-8" />
-    <rect x="30" y="22" width="60" height="62" rx="26" fill="#e0a07a"/><path d="M30 60q-6 36 30 40 36-4 30-40-10 12-30 10-20 2-30-10z" fill="#3a3038"/>
-    <path d="M36 44l20 5M84 41l-18 7" stroke-width="7"/>${yeux(60, 55)}<circle cx="42" cy="32" r="4" fill="#5b4a45" stroke="none"/><circle cx="80" cy="70" r="3" fill="#8a7a75" stroke="none"/>${dents(60, 78)}
-    <path d="M100 116V62" stroke-width="12"/><path d="M100 116V62" stroke="#8a5a35" stroke-width="5"/><rect x="82" y="44" width="36" height="22" rx="5" fill="#8f98a8"/>`,
-  "v-brocanteur": `<path d="M6 110V58q0-20 20-20h68q20 0 20 20v52z" fill="#8a6a3f"/><path d="M14 40L6 12M6 12l10 6M104 40l8-30M98 14l18-4" /><circle cx="104" cy="52" r="11" fill="#c9d5e3"/><path d="M104 46v6l4 3"/>
-    <path d="M24 118q2-32 36-32t36 32z" fill="#5f7a4a"/><path d="M50 98h16v14H50z" fill="#e5487d"/><ellipse cx="60" cy="62" rx="26" ry="27" fill="${PEAU}"/>
-    <path d="M30 42h60q-2-26-30-26T30 42z" fill="#9aa3b3"/><path d="M90 40l26-8" stroke-width="8"/>${yeux(60, 57)}<path d="M58 64q18 2 14 12-8 4-15-4z" fill="#ff9f7a"/>${dents(56, 78)}`,
-  "v-epiciere": `<path d="M12 118q4-38 48-38t48 38z" fill="#e5484d"/><path d="M36 86h48l6 32H30z" fill="#fff"/><path d="M22 92Q16 18 60 14q44 4 38 78-20 8-38 8t-38-8z" fill="#ffb52e"/>
-    <circle cx="38" cy="30" r="4" fill="#fff" stroke="none"/><circle cx="62" cy="22" r="4" fill="#fff" stroke="none"/><circle cx="84" cy="34" r="4" fill="#fff" stroke="none"/><ellipse cx="60" cy="62" rx="27" ry="27" fill="${PEAU}"/>
-    <path d="M40 46q20-16 40 0" fill="none" stroke="#b5b0bd" stroke-width="7"/>${yeux(60, 58)}<circle cx="42" cy="72" r="6" fill="#ff8f8f" stroke="none"/><circle cx="79" cy="72" r="6" fill="#ff8f8f" stroke="none"/>${langue(60, 76)}
-    <path d="M98 118l-8-34q12-6 16 2z" fill="#ff8a2c"/><path d="M96 82l-6-16M98 82l4-18M99 83l12-10" stroke="#4caf50" stroke-width="6"/>`,
-  "v-voyante": `<path d="M12 118q4-42 48-42t48 42z" fill="#5a3fc0"/><path d="M30 50Q18 88 34 92h52q16-6 4-42z" fill="#2b2436"/><ellipse cx="60" cy="56" rx="24" ry="27" fill="#d39a76"/>
-    <path d="M28 40Q28 8 62 10q32 2 30 30-32-12-64 0z" fill="#e0559a"/><path d="M30 38q30-16 62 2" fill="none" stroke="#ffd84a" stroke-width="5"/><circle cx="60" cy="24" r="7" fill="#35c7b4"/>
-    ${yeux(60, 52, 1.1)}<path d="M50 70q10 8 20-1" fill="none"/><circle cx="33" cy="74" r="6" fill="#ffd84a"/><circle cx="88" cy="73" r="6" fill="#ffd84a"/>
-    <path d="M40 112h40l6 8H34z" fill="#8a5a35"/><circle cx="60" cy="98" r="18" fill="#b9ecff"/><path d="M50 92q4-8 12-7" fill="none" stroke="#fff" stroke-width="5"/>${oeil(62, 100, 6, 1, 1)}`,
-  pomme: `<path d="M60 34Q40 18 24 36 8 62 30 96q14 18 30 8 16 10 30-8 22-34 6-60-16-18-36-2z" fill="#e5484d"/><path d="M60 34q0-16 8-24" fill="none" stroke="#8a5a35" stroke-width="7"/><path d="M68 20q20-14 34 0-18 14-34 0z" fill="#6cc04a"/>${yeux(60, 58, 1.1)}${langue(60, 76)}`,
-  soupe: `<path d="M12 56h96q0 50-48 50T12 56z" fill="#6f8fd6"/><ellipse cx="60" cy="56" rx="48" ry="14" fill="#f2a03d"/><circle cx="40" cy="54" r="6" fill="#e5602c"/><circle cx="74" cy="59" r="5" fill="#6cc04a"/><path d="M84 52l22-36" stroke-width="10"/><path d="M84 52l22-36" stroke="#c9a06a" stroke-width="4"/><path d="M40 34q-8-8 0-18M60 32q-8-8 0-18" fill="none" stroke="#8f98a8"/>${yeux(60, 80, 0.9)}<path d="M50 94q10 7 20 0" fill="none"/>`,
-  gigot: `<path d="M84 84l16 16" stroke-width="20"/><path d="M84 84l14 14" stroke="#fff3d6" stroke-width="12"/><circle cx="108" cy="96" r="9" fill="#fff3d6"/><circle cx="97" cy="108" r="9" fill="#fff3d6"/><path d="M14 52Q14 12 54 12q44 4 42 46-2 36-34 36-44-2-48-42z" fill="#b5652f"/><path d="M26 44q4-20 24-20" fill="none" stroke="#e09a5a" stroke-width="6"/>${yeux(56, 50, 1.1)}${dents(56, 66)}`,
-  mire: `<circle cx="60" cy="60" r="50" fill="#fff"/><circle cx="60" cy="60" r="36" fill="#e5484d"/><circle cx="60" cy="60" r="22" fill="#fff"/><path d="M36 60q24-22 48 0-24 22-48 0z" fill="#eafaff"/><circle cx="62" cy="61" r="9" fill="#7a5cd6"/><circle cx="62" cy="61" r="3" fill="#2b1b2e" stroke="none"/><path d="M60 4v14M60 102v14M4 60h14M102 60h14"/>`,
-  meule: `<path d="M22 112l20-50M98 112L78 62" stroke-width="10"/><path d="M22 112l20-50M98 112L78 62" stroke="#8a5a35" stroke-width="4"/><circle cx="60" cy="66" r="38" fill="#a9a9b5"/><circle cx="60" cy="66" r="6" fill="#5b5563"/>${yeux(60, 50, 0.9)}<path d="M50 84q10 8 20 0" fill="none"/><path d="M6 26l70-14 6 10-70 16z" fill="#dfe8f0"/><path d="M84 24l14 2M88 34l12 8M80 40l8 12" stroke="#ffb02e"/>`,
+  "v-marchand": buste("#2f5a54") + f("M42 88l18 30 18-30-8-4H50z", OS) + f("M28 90l12-4 14 32H38zM92 90l-12-4-14 32h16z", "#8a5a30") + visage(PEAU, "#4a3324") + f("M42 70q8 2 18-2 10 4 18 2-3 20-18 25-15-5-18-25z", "#4a3324") + t_("M54 79q6 1.5 12 0", 2, "#b07a5a") +
+    f("M32 44Q28 14 62 14q32 2 26 30-28-12-56 0z", "#57406f") + o("M64 14q30 3 24 30l-18-6z") + t_("M33 42q27-12 54 0", 4, OR_) + f("M80 22Q88 2 106 4q0 16-22 24z", OS) + piece(60, 106, 7),
+  "v-forgeron": f("M4 118q4-28 36-32h40q32 4 36 32z", "#c48f68") + f("M36 86h10v12h28V86h10v32H36z", CUIR) + o("M62 98h12V86h10v32H62z") + visage("#c48f68", "#2b211f") + f("M40 62q-2 34 20 40 22-6 20-40-6 9-12 8-8-5-16 0-6 1-12-8z", "#2f2624") + t_("M54 79q6-1.5 12 0", 2, "#c48f68") + f("M38 46q-2-20 22-20t22 20q-8-9-22-9t-22 9z", "#2f2624") + o("M70 62l6 2-3 4zM44 66l4 3-5 1z", 0.35) +
+    tige("M102 118V60", 6, BOIS) + f("M84 42h34v22H84z", FER) + o("M84 54h34v10H84z"),
+  "v-brocanteur": f("M6 110V54q0-18 18-18h72q18 0 18 18v56z", "#6f5636") + o("M78 36h18q18 0 18 18v56H92z") + tige("M14 38L8 8M104 38l6-28", 4, BOIS) + f("M2 10l6-10 6 10zM100 12h18V4h-18z", FER) + rond(104, 62, 8, OR_) + buste("#58664a") + visage(PEAU, "#7c766c") + f("M42 68q2 22 18 26 16-4 18-26-5 6-11 5-7-3-14 0-6 1-11-5z", "#9a948a") + t_("M54 78q6 1.5 12 0", 2) + f("M34 44q0-28 26-28t26 28z", "#5b5148") + o("M62 16q24 1 24 28H72z") + f("M24 46q36-12 72 0-36 9-72 0z", "#6e6257"),
+  "v-epiciere": buste(ROUGE) + f("M42 88h36l6 30H36z", OS) + o("M64 88h14l6 30H66z", 0.15) + f("M30 90Q24 16 60 14t30 76q-8 6-14 2V50H44v42q-6 4-14-2z", "#c08a3c") + o("M62 14q34 2 28 76-8 6-14 2V50q0-24-14-36z") + visage("#d9a884", "#8d8782") + t_("M40 47q20-20 40 0", 5, "#a8a29c") + t_("M46 68q2 4 4 5M74 68q-2 4-4 5", 1.3, "#a87a5c") +
+    f("M98 118l-8-28q10-7 16 1z", "#c9692f") + t_("M96 88l-5-14M98 88l3-16M100 89l9-11", 3.4, "#4d7a42"),
+  "v-voyante": buste("#453a72") + f("M36 42q-14 32-2 52h52q12-20-2-52z", "#221b26") + visage("#b9835f", "#221b26") + f("M32 44Q30 12 60 12t28 32q-28-16-56 0z", "#7b3550") + o("M62 12q28 1 26 32l-18-8z") + t_("M34 41q26-15 52 0", 3.4, OR_) + f("M60 20l6 8-6 9-6-9z", "#3f8f86") + rond(38, 78, 3.5, OR_, 'stroke-width="1.5"') + rond(82, 78, 3.5, OR_, 'stroke-width="1.5"') +
+    f("M44 112h32l6 7H38z", BOIS2) + rond(60, 100, 15, "#a9cbd8") + o("M64 86q11 4 11 14t-15 15q16-12 4-29z") + l("M49 98q1-7 8-9-4 4-5 10z", 0.8) + t_("M54 104q5-6 9-1t6-3", 1.6, "#5f7f9c"),
+  pomme: f("M60 34Q40 20 24 38 10 64 32 96q14 16 28 8 14 8 28-8 22-32 8-58-16-18-36-4z", ROUGE) + o("M76 28q12 0 20 10 14 26-8 58-14 16-28 8 40-20 16-76z") + l("M30 50q4-12 14-14-6 8-8 20z", 0.4) + tige("M60 36q0-16 7-24", 4, BOIS) + f("M68 20q18-14 32 0-16 12-32 0z", "#5b8a4a") + t_("M70 20h22", 1.4),
+  soupe: f("M12 54h96q-2 48-48 50Q14 102 12 54z", BOIS) + o("M76 54h32q-2 48-48 50 24-18 16-50z") + t_("M18 74q42 16 84 0", 1.8) + `<ellipse cx="60" cy="54" rx="48" ry="14" fill="#a97a4f"/><ellipse cx="60" cy="55" rx="40" ry="10" fill="#c98a3c" stroke-width="1.6"/>` + rond(42, 55, 4, "#a8502d", 'stroke-width="1.4"') + rond(58, 59, 4, "#5b8a4a", 'stroke-width="1.4"') + tige("M78 54l26-36", 4, "#a98157") + t_("M40 34q-7-8 0-18M60 32q-7-8 0-18", 3, "#a9a5ad"),
+  gigot: tige("M82 82l20 20", 7, OS) + rond(107, 98, 7.5, OS) + rond(98, 107, 7.5, OS) + f("M12 52Q12 12 52 12q44 4 44 48-2 32-34 34-46-2-50-42z", "#94512c") + o("M62 13q34 8 34 47-2 32-34 34-20-1-33-10 56 0 33-71z") + l("M22 48q3-22 24-26-14 10-15 28z", 0.3) + t_("M44 38l16 16M36 50l16 16M58 32l14 14", 2.4, "#5c2f18"),
+  mire: rond(60, 56, 46, "#d9c79c") + rond(60, 56, 34, ROUGE) + rond(60, 56, 22, "#e6d8b4") + rond(60, 56, 10, ROUGE) + o("M70 11q36 8 36 45t-46 46q54-34 10-91z", 0.14) + t_("M28 94l-10 24M92 94l10 24", 5, BOIS2) + tige("M62 54l36-34", 3, BOIS) + f("M94 24l4-14 12-8-2 12-8 10z", OS),
+  meule: tige("M24 116l18-52M96 116L78 64", 6, BOIS) + rond(60, 66, 36, "#a39f9c") + o("M70 32q26 8 26 34t-36 36q40-24 10-70z") + rond(60, 66, 27, "none", 'stroke-width="1.5" stroke="#76716f"') + rond(60, 66, 6, SOMBRE) + f("M4 26l72-14 10 8-78 18z", ACIER) + o("M8 38l78-18-4-4-76 16z") + tige("M4 32l-2 0", 8, CUIR) + t_("M86 28l14 2M84 34l14 9M78 36l8 13", 2.4, "#e0a030"),
 });
 
 const dessin = (id) =>
-  `<svg viewBox="0 0 120 120" aria-hidden="true" stroke="#2b1b2e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${DESSINS[id]}</svg>`;
+  `<svg viewBox="0 0 120 120" aria-hidden="true" stroke="${ENCRE}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${DESSINS[id]}</svg>`;
