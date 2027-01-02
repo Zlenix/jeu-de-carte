@@ -14,20 +14,21 @@ const EFFETS = {
 
 // coups : { numéro du dé: dégâts }. Un numéro absent = raté.
 // effet : l'élément de l'arme, sur : les numéros qui le déclenchent.
+// perce : les numéros perçants. Si l'armure casse, les dégâts en trop touchent les PV.
 const ARMES = [
   { id: "dague", nom: "Dague", coups: { 2: 3, 3: 3, 4: 3, 5: 4, 6: 4 }, copies: 2 },
   { id: "epee", nom: "Épée", coups: { 3: 3, 4: 4, 5: 4, 6: 5 }, copies: 2 },
-  { id: "fronde", nom: "Fronde", coups: { 1: 2, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3 }, copies: 2 },
-  { id: "lance", nom: "Lance", coups: { 2: 4, 4: 5, 6: 6 }, copies: 2 },
+  { id: "fronde", nom: "Fronde", coups: { 1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3 }, copies: 2 },
+  { id: "lance", nom: "Lance", coups: { 2: 4, 4: 4, 6: 6 }, perce: [6], copies: 2 },
   { id: "masse", nom: "Masse", coups: { 1: 5, 4: 4, 5: 6 }, copies: 2 },
   { id: "fourche", nom: "Fourche", coups: { 2: 3, 3: 4, 4: 4, 5: 5 }, copies: 2 },
   { id: "fleau", nom: "Fléau", coups: { 1: 6, 6: 7 }, copies: 2 },
   { id: "arc", nom: "Arc", coups: { 4: 5, 5: 5, 6: 6 }, copies: 2 },
   { id: "faux", nom: "Faux", coups: { 1: 6, 2: 5, 3: 4 }, copies: 2 },
   { id: "trident", nom: "Trident", coups: { 1: 4, 3: 5, 5: 6 }, copies: 2 },
-  { id: "hache", nom: "Hache", coups: { 5: 6, 6: 7 }, copies: 2 },
-  { id: "arbalete", nom: "Arbalète", coups: { 6: 13 }, copies: 1 },
-  { id: "catapulte", nom: "Catapulte", coups: { 2: 6, 5: 8 }, copies: 1 },
+  { id: "hache", nom: "Hache", coups: { 5: 6, 6: 7 }, perce: [6], copies: 2 },
+  { id: "arbalete", nom: "Arbalète", coups: { 6: 11 }, perce: [6], copies: 1 },
+  { id: "catapulte", nom: "Catapulte", coups: { 2: 6, 5: 7 }, perce: [5], copies: 1 },
   { id: "daguePoison", nom: "Dague empoisonnée", coups: { 1: 1, 2: 2, 3: 2, 4: 4 }, effet: "poison", sur: [2, 3, 4], copies: 1 },
   { id: "sarbacane", nom: "Sarbacane", coups: { 1: 1, 3: 2, 5: 2, 6: 3 }, effet: "poison", sur: [1, 3, 5, 6], copies: 1 },
   { id: "epeeFeu", nom: "Épée de feu", coups: { 2: 2, 3: 3, 6: 4 }, effet: "feu", sur: [3, 6], copies: 1 },
@@ -42,7 +43,7 @@ const ARMES = [
   { id: "maudite", nom: "Épée maudite", coups: { 1: 4, 2: 4, 3: 5, 4: 5, 5: 6 }, copies: 1, valeur: -1, pouvoir: "Chaque touche te coûte 1 PV (sans pouvoir en mourir)." },
   { id: "desespoir", nom: "Hache du désespoir", coups: { 2: 5, 6: 5 }, copies: 1, valeur: 0.5, pouvoir: "+1 dégât tous les 4 PV qu'il te manque." },
   { id: "forgeron", nom: "Marteau du forgeron", coups: { 1: 2, 3: 2, 4: 3, 6: 4 }, copies: 1, valeur: 0.5, pouvoir: "Te défendre le chauffe : +4 dégâts à sa prochaine touche." },
-  { id: "baliste", nom: "Baliste", coups: { 4: 10 }, copies: 1, valeur: 3, pouvoir: "Chaque attaque où elle ne tire pas la charge : +3 dégâts au prochain tir." },
+  { id: "baliste", nom: "Baliste", coups: { 4: 7 }, perce: [4], copies: 1, valeur: 3, pouvoir: "Chaque attaque où elle ne tire pas la charge : +3 dégâts au prochain tir." },
   { id: "grappin", nom: "Grappin", coups: { 2: 4, 4: 4, 5: 6 }, copies: 1, valeur: 1, pouvoir: "S'il touche, il vole la seconde main adverse." },
 ];
 
@@ -252,13 +253,14 @@ function equiper(partie, j, carte) {
   }
 }
 
-// L'armure absorbe tout le coup : le surplus est perdu. Renvoie ce qui s'est passé.
-function blesser(partie, j, degats, pvMin = 0, traverse = false) {
+// L'armure absorbe tout le coup : le surplus est perdu, sauf si le coup est perçant. Renvoie ce qui s'est passé.
+function blesser(partie, j, degats, pvMin = 0, traverse = false, perce = false) {
   if (!j.armure || traverse) {
     j.pv = Math.max(pvMin, j.pv - degats);
     return { degats, surArmure: false, casse: null, mort: j.pv === 0 };
   }
-  j.pvArmure = Math.max(0, j.pvArmure - degats);
+  const surplus = degats - j.pvArmure;
+  j.pvArmure = Math.max(0, -surplus);
   if (j.pvArmure === 0 && j.armure.id === "os" && !j.armure.recollee) {
     j.armure.recollee = true;
     j.pvArmure = 2;
@@ -269,7 +271,9 @@ function blesser(partie, j, degats, pvMin = 0, traverse = false) {
     defausser(partie, casse);
     j.armure = null;
   }
-  return { degats, surArmure: true, casse, mort: false };
+  const perces = casse && perce ? surplus : 0;
+  j.pv = Math.max(pvMin, j.pv - perces);
+  return { degats, surArmure: true, casse, perces, mort: j.pv === 0 };
 }
 
 // Objets qui changent le résultat du dé.
@@ -340,10 +344,10 @@ function attaquer(partie, att, def, de, bonus = 0) {
   }
   const traverse = att.arme?.id === "spectral";
   const { contact } = def.armure ?? {};
-  const { effet, sur } = armeDe(att);
+  const { effet, sur, perce } = armeDe(att);
   const protege = immunise(def, effet);
   const epines = def.armure?.id === "epines";
-  const r = { touche: true, ...blesser(partie, def, degats, 0, traverse), retours: [] };
+  const r = { touche: true, ...blesser(partie, def, degats, 0, traverse, perce?.includes(de)), retours: [] };
   if (epines) r.retours.push({ texte: "Les épines piquent", ...blesser(partie, att, def.garde ? 4 : 2, 1) });
   if (def.main?.id === "miroir" && de === 6) r.retours.push({ texte: "Le miroir frappe", ...blesser(partie, att, 3, 1) });
   if (effet && sur.includes(de) && !r.mort && !protege) {
@@ -715,8 +719,8 @@ const FACES_DE = [1, 2, 3, 4, 5, 6];
 function gainAttaque(j, de, adv, bonus = 0) {
   const degats = adv ? degatsContre(j, adv, de, bonus) : calculerDegats(j, de);
   if (!degats) return 0;
-  const { effet, sur, valeur = 0 } = armeDe(j);
-  return Math.max(0.1, degats + valeur + (sur?.includes(de) && !(adv && immunise(adv, effet)) ? EFFETS[effet].valeur : 0));
+  const { effet, sur, perce, valeur = 0 } = armeDe(j);
+  return Math.max(0.1, degats + valeur + (perce?.includes(de) ? 1.5 : 0) + (sur?.includes(de) && !(adv && immunise(adv, effet)) ? EFFETS[effet].valeur : 0));
 }
 
 // Force d'attaque globale : la moyenne des six numéros, relances du Trèfle comprises.
@@ -733,7 +737,11 @@ function moyenneContre(j, adv) {
 
 // Les jetons : dépenser si le nouveau numéro rapporte plus que ce que valent les jetons. -1 = garder le dé.
 function botAjuste(j, adv, de, choix, { bonus }) {
-  const acheve = (n) => degatsContre(j, adv, n, bonus) >= adv.pv && (!adv.armure || j.arme?.id === "spectral");
+  const acheve = (n) => {
+    const degats = degatsContre(j, adv, n, bonus);
+    if (!adv.armure || j.arme?.id === "spectral") return degats >= adv.pv;
+    return !!j.arme?.perce?.includes(n) && degats - adv.pvArmure >= adv.pv;
+  };
   const gain = (n) => gainAttaque(j, n, adv, bonus) + (acheve(n) ? 100 : 0);
   const notes = choix.map((c) => gain(c.de) - gain(de) - c.prix * 0.9);
   const max = Math.max(...notes);

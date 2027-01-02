@@ -62,20 +62,24 @@ function badges(j) {
   return liste.length ? `<p class="badges">${liste.join("")}</p>` : "";
 }
 
+const PERCANT = "🗡️"; // sous les numéros perçants
+
 // Les six numéros du dé et leurs dégâts, pour une arme.
 function numeros(c) {
+  const icone = (n) => (c.perce?.includes(n) ? PERCANT : c.effet && c.sur.includes(n) ? EFFETS[c.effet].icone : "");
   const cases = [1, 2, 3, 4, 5, 6].map(
-    (n) => `<div><i class="${c.coups[n] ? "bon" : ""}">${n}</i><b>${c.coups[n] || "·"}</b>${c.effet ? `<em>${c.sur.includes(n) ? EFFETS[c.effet].icone : ""}</em>` : ""}</div>`
+    (n) => `<div><i class="${c.coups[n] ? "bon" : ""}">${n}</i><b>${c.coups[n] || "·"}</b>${c.effet || c.perce ? `<em>${icone(n)}</em>` : ""}</div>`
   );
   return `<div class="nums">${cases.join("")}</div>`;
 }
 
 // Carte posée : dégâts réels de l'attaque pour chaque face du dé, bonus des objets compris.
 function attaqueDe(j) {
-  const { effet, sur } = armeDe(j);
+  const { effet, sur, perce } = armeDe(j);
   const faces = [1, 2, 3, 4, 5, 6].map((n) => [n, modifierDe(j.main, n)]);
   const coups = Object.fromEntries(faces.map(([n, de]) => [n, calculerDegats(j, de)]));
-  return numeros({ coups, effet, sur: effet && faces.filter(([, de]) => sur.includes(de)).map(([n]) => n) });
+  const places = (liste) => liste && faces.filter(([, de]) => liste.includes(de)).map(([n]) => n);
+  return numeros({ coups, effet, sur: places(sur), perce: places(perce) });
 }
 
 // La vie d'un joueur : un cœur à la place d'une carte.
@@ -86,7 +90,8 @@ function htmlCarte(c, j) {
   let infos;
   if (c.type === "arme") {
     infos = j ? attaqueDe(j) : numeros(c);
-    if (!c.pouvoir) infos += `<p class="pouvoir">${c.effet ? `${EFFETS[c.effet].nom} : ${EFFETS[c.effet].texte}` : "dé → dégâts"}</p>`;
+    if (c.perce) infos += `<p class="pouvoir">${PERCANT} Perçant : si l'armure casse, les dégâts en trop touchent les PV.</p>`;
+    else if (!c.pouvoir) infos += `<p class="pouvoir">${c.effet ? `${EFFETS[c.effet].nom} : ${EFFETS[c.effet].texte}` : "dé → dégâts"}</p>`;
     if (c.charge) infos += `<p class="badges"><span>Chargée : +${c.charge}</span></p>`;
   } else if (c.type === "armure") {
     infos = j ? jauge(j.pvArmure, c.pv, "metal") : `<p><strong>+${c.pv}</strong> PV</p>`;
@@ -271,7 +276,12 @@ function secouer(i, r) {
   cible.classList.add(r.casse ? "casse" : "aie");
   flotter(cible, r.casse ? "CRAC !" : "-" + r.degats);
   if (r.casse) briser(cible);
-  if (r.mort) cible.classList.add("terrasse");
+  const coeur = $("camp" + i).children[0];
+  if (r.perces) {
+    coeur.classList.add("aie");
+    flotter(coeur, "-" + r.perces);
+  }
+  if (r.mort) coeur.classList.add("terrasse");
 }
 
 function conseil(j, c) {
@@ -474,6 +484,7 @@ const commandes = {
     } else {
       let t = `${de} : ${armeDe(partie.joueurs[k]).nom} ! ${pluriel(r.degats)} ${r.surArmure ? "sur l'armure" : qui(cible, "sur toi", "sur le bot")}.`;
       if (r.casse) t += " L'armure est détruite !";
+      if (r.perces) t += ` ${PERCANT} Perçant : ${pluriel(r.perces)} ${r.perces > 1 ? "passent" : "passe"} à travers !`;
       for (const x of r.retours) t += ` ${x.texte} ${qui(k, "ton camp", "le bot")} : ${pluriel(x.degats)} !`;
       if (r.effet) t += ` ${EFFETS[r.effet].icone} ${qui(cible, "Tu es", "Le bot est")} ${EFFETS[r.effet].etat} !`;
       if (r.contact) t += ` ${EFFETS[r.contact].icone} ${qui(k, "Tu es", "Le bot est")} ${EFFETS[r.contact].etat} !`;
@@ -609,6 +620,7 @@ function remplirIndex() {
     `<h2>Effets</h2><ul class="effets">${effets}<li>🎒 <strong>Sac</strong> : jusqu'à ${TAILLE_SAC} objets, à utiliser pendant ton tour avant de lancer le dé.</li>
     <li>🎯 <strong>Concentration</strong> : un raté donne 1 jeton (${JETONS_MAX} maximum). ${PRIX_DE} jetons déplacent le dé de 1.</li>
     <li>🛡️ <strong>Se défendre</strong> : au lieu d'attaquer. Tu gagnes ${GARDE.jetons} jetons, les dégâts reçus sont divisés par deux (arrondis, 1 minimum), et tu lances le dé : avec un ${GARDE.parer}, les coups ne te font aucun dégât. Jamais deux tours de suite.</li>
+    <li>${PERCANT} <strong>Perçant</strong> : sur les numéros marqués ${PERCANT} de certaines armes, si l'armure casse, les dégâts en trop touchent les PV. Par exemple, 9 dégâts sur une armure de 5 PV : elle casse, et 4 dégâts passent.</li>
     <li>⚔️ <strong>2 contre 2</strong> : à chaque tour, tu choisis qui attaquer. Avec « 🎁 Donner », ou en piochant, tu offres une carte à ton allié, s'il a une place libre. Un joueur KO ne joue plus, mais son allié peut encore gagner pour deux.</li></ul>` +
     rayon("Armes", "arme", ARMES) + rayon("Seconde main", "main", MAINS) + rayon("Armures", "armure", ARMURES) + rayon("Objets à usage unique", "objet", OBJETS);
 }
